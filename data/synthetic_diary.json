@@ -1,0 +1,258 @@
+{
+  "patient_id": "synthetic-001",
+  "note": "Entirely synthetic knee-recovery diary. Not real patient data.",
+  "entries": [
+    {
+      "date": "2026-09-01",
+      "pain": 7,
+      "mobility": 1,
+      "text": "Rested most of the day with the leg raised."
+    },
+    {
+      "date": "2026-09-02",
+      "pain": 6,
+      "mobility": 2,
+      "text": "Short shuffle round the flat with the frame. Leg felt heavy."
+    },
+    {
+      "date": "2026-09-03",
+      "pain": 7,
+      "mobility": 3,
+      "text": "Did the ankle pumps and heel slides as shown. Sore but manageable."
+    },
+    {
+      "date": "2026-09-04",
+      "pain": 6,
+      "mobility": 2,
+      "text": "Rested most of the day with the leg raised."
+    },
+    {
+      "date": "2026-09-05",
+      "pain": 6,
+      "mobility": 3,
+      "text": "Rested most of the day with the leg raised."
+    },
+    {
+      "date": "2026-09-06",
+      "pain": 8,
+      "mobility": 2,
+      "text": "Did the ankle pumps and heel slides as shown. Sore but manageable."
+    },
+    {
+      "date": "2026-09-07",
+      "pain": 7,
+      "mobility": 3,
+      "text": "Rested most of the day with the leg raised."
+    },
+    {
+      "date": "2026-09-08",
+      "pain": 7,
+      "mobility": 3,
+      "text": "Did the ankle pumps and heel slides as shown. Sore but manageable."
+    },
+    {
+      "date": "2026-09-09",
+      "pain": 6,
+      "mobility": 3,
+      "text": "Knee swollen and warm after the walk to the shops. Had to sit down and ice it for an hour."
+    },
+    {
+      "date": "2026-09-10",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Short shuffle round the flat with the frame. Leg felt heavy."
+    },
+    {
+      "date": "2026-09-11",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Dressing change went fine. Bit stiff in the morning."
+    },
+    {
+      "date": "2026-09-12",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Did the ankle pumps and heel slides as shown. Sore but manageable."
+    },
+    {
+      "date": "2026-09-13",
+      "pain": 5,
+      "mobility": 4,
+      "text": "Did the ankle pumps and heel slides as shown. Sore but manageable."
+    },
+    {
+      "date": "2026-09-14",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Rested most of the day with the leg raised."
+    },
+    {
+      "date": "2026-09-15",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Cycled gently on the exercise bike for ten minutes."
+    },
+    {
+      "date": "2026-09-16",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Stiff first thing then loosened up after a warm shower."
+    },
+    {
+      "date": "2026-09-17",
+      "pain": 4,
+      "mobility": 6,
+      "text": "Managed the stairs at home without the rail for the first time, slow but no sharp pain."
+    },
+    {
+      "date": "2026-09-18",
+      "pain": 6,
+      "mobility": 5,
+      "text": "Stiff first thing then loosened up after a warm shower."
+    },
+    {
+      "date": "2026-09-19",
+      "pain": 5,
+      "mobility": 5,
+      "text": "Knee clicks when I straighten it but it does not hurt."
+    },
+    {
+      "date": "2026-09-20",
+      "pain": 5,
+      "mobility": 5,
+      "text": "Physio changed the exercises to include single leg raises. Sore the next morning but I kept going."
+    },
+    {
+      "date": "2026-09-21",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Stiff first thing then loosened up after a warm shower."
+    },
+    {
+      "date": "2026-09-22",
+      "pain": 5,
+      "mobility": 6,
+      "text": "Knee clicks when I straighten it but it does not hurt."
+    },
+    {
+      "date": "2026-09-23",
+      "pain": 5,
+      "mobility": 6,
+      "text": "Did the exercise sheet twice today. Bending is getting a bit easier."
+    },
+    {
+      "date": "2026-09-24",
+      "pain": 4,
+      "mobility": 5,
+      "text": "Stiff first thing then loosened up after a warm shower."
+    },
+    {
+      "date": "2026-09-25",
+      "pain": 5,
+      "mobility": 4,
+      "text": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
+    },
+    {
+      "date": "2026-09-26",
+      "pain": 4,
+      "mobility": 6,
+      "text": "Did the exercise sheet twice today. Bending is getting a bit easier."
+    },
+    {
+      "date": "2026-09-27",
+      "pain": 6,
+      "mobility": 5,
+      "text": "Tired by the afternoon, had a nap after lunch."
+    },
+    {
+      "date": "2026-09-28",
+      "pain": 5,
+      "mobility": 7,
+      "text": "Stiff first thing then loosened up after a warm shower."
+    },
+    {
+      "date": "2026-09-29",
+      "pain": 4,
+      "mobility": 6,
+      "text": "Drove a short distance and was careful at the junctions."
+    },
+    {
+      "date": "2026-09-30",
+      "pain": 4,
+      "mobility": 6,
+      "text": "Longer walk around the block today, felt steadier."
+    },
+    {
+      "date": "2026-10-01",
+      "pain": 3,
+      "mobility": 8,
+      "text": "Walked to the park and back without the stick. Tired but pleased."
+    },
+    {
+      "date": "2026-10-02",
+      "pain": 5,
+      "mobility": 7,
+      "text": "Longer walk around the block today, felt steadier."
+    },
+    {
+      "date": "2026-10-03",
+      "pain": 3,
+      "mobility": 7,
+      "text": "Back at the desk for a half day. Sat for a while without stiffness."
+    },
+    {
+      "date": "2026-10-04",
+      "pain": 5,
+      "mobility": 8,
+      "text": "A bit sore at the end of the day but eased by evening."
+    },
+    {
+      "date": "2026-10-05",
+      "pain": 4,
+      "mobility": 8,
+      "text": "A bit sore at the end of the day but eased by evening."
+    },
+    {
+      "date": "2026-10-06",
+      "pain": 3,
+      "mobility": 7,
+      "text": "Did the full set of exercises and added a few more reps."
+    },
+    {
+      "date": "2026-10-07",
+      "pain": 4,
+      "mobility": 7,
+      "text": "Did the full set of exercises and added a few more reps."
+    },
+    {
+      "date": "2026-10-08",
+      "pain": 4,
+      "mobility": 7,
+      "text": "Did the full set of exercises and added a few more reps."
+    },
+    {
+      "date": "2026-10-09",
+      "pain": 3,
+      "mobility": 8,
+      "text": "Drove a short distance and was careful at the junctions."
+    },
+    {
+      "date": "2026-10-10",
+      "pain": 2,
+      "mobility": 8,
+      "text": "Back at the desk for a half day. Sat for a while without stiffness."
+    },
+    {
+      "date": "2026-10-11",
+      "pain": 3,
+      "mobility": 7,
+      "text": "Drove a short distance and was careful at the junctions."
+    },
+    {
+      "date": "2026-10-12",
+      "pain": 4,
+      "mobility": 8,
+      "text": "Drove a short distance and was careful at the junctions."
+    }
+  ]
+}

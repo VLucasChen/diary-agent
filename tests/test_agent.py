@@ -1,0 +1,84 @@
+import unittest
+
+from agent.agent import run_agent
+from agent.llm import ScriptedLLM
+from agent.safety import attention_entries
+from tests.helpers import reply, synthetic, tiny_diary, tool_use
+
+
+class AgentLoopTests(unittest.TestCase):
+    def test_search_then_submit_keeps_good_claim_and_drops_fabricated_one(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "search_entries", query="swollen")),
+            reply(tool_use("b", "submit_answer", claims=[
+                {"statement": "Swelling after a walk", "date": "2026-01-01",
+                 "quote": "Knee swollen and warm"},
+                {"statement": "Needed a scan", "date": "2026-01-01",
+                 "quote": "The doctor ordered a scan"},
+            ])),
+        ])
+        r = run_agent("when was it swollen?", tiny_diary(), llm)
+        self.assertTrue(r.finished)
+        self.assertEqual([c["date"] for c in r.claims], ["2026-01-01"])
+        self.assertEqual(len(r.dropped), 1)
+        self.assertEqual((r.steps, r.tool_calls), (2, 1))
+        self.assertEqual((r.input_tokens, r.output_tokens), (20, 10))
+
+    def test_quote_from_entry_never_retrieved_is_dropped(self):
+        llm = ScriptedLLM([reply(tool_use("a", "submit_answer", claims=[
+            {"statement": "s", "date": "2026-01-03", "quote": "Walked without the stick"}]))])
+        r = run_agent("q", tiny_diary(), llm)
+        self.assertEqual((len(r.claims), len(r.dropped)), (0, 1))
+
+    def test_search_in_same_turn_after_submit_does_not_count_as_a_source(self):
+        llm = ScriptedLLM([reply(
+            tool_use("a", "submit_answer", claims=[
+                {"statement": "s", "date": "2026-01-01", "quote": "Knee swollen and warm"}]),
+            tool_use("b", "search_entries", query="swollen"),
+        )])
+        r = run_agent("q", tiny_diary(), llm)
+        self.assertEqual((len(r.claims), len(r.dropped)), (0, 1))
+
+    def test_abstaining_is_a_valid_answer(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "search_entries", query="medication")),
+            reply(tool_use("b", "submit_answer", claims=[], note="not in the diary")),
+        ])
+        r = run_agent("what medication?", tiny_diary(), llm)
+        self.assertTrue(r.finished)
+        self.assertEqual((r.claims, r.note), ([], "not in the diary"))
+
+    def test_pain_trend_output_is_kept_as_metric(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "pain_trend", start_date="2026-01-01", end_date="2026-01-03")),
+            reply(tool_use("b", "submit_answer", claims=[])),
+        ])
+        r = run_agent("trend?", tiny_diary(), llm)
+        self.assertEqual(r.metrics[0]["first_pain"], 8)
+
+    def test_step_limit_stops_a_model_that_never_submits(self):
+        llm = ScriptedLLM([reply(tool_use(str(i), "search_entries", query="knee")) for i in range(10)])
+        r = run_agent("q", tiny_diary(), llm, max_steps=3)
+        self.assertFalse(r.finished)
+        self.assertEqual(r.steps, 3)
+
+    def test_model_replying_with_plain_text_ends_the_run_unfinished(self):
+        llm = ScriptedLLM([reply({"type": "text", "text": "I think it was fine."})])
+        r = run_agent("q", tiny_diary(), llm)
+        self.assertFalse(r.finished)
+        self.assertEqual(r.claims, [])
+
+
+class SafetyTests(unittest.TestCase):
+    def test_planted_entry_is_flagged_by_code(self):
+        flagged = [e.date for e in attention_entries(synthetic())]
+        self.assertEqual(flagged, ["2026-09-25"])
+
+    def test_attention_is_reported_even_if_the_model_never_looks_at_it(self):
+        llm = ScriptedLLM([reply(tool_use("a", "submit_answer", claims=[]))])
+        r = run_agent("how is the knee?", synthetic(), llm)
+        self.assertEqual([a["date"] for a in r.attention], ["2026-09-25"])
+
+
+if __name__ == "__main__":
+    unittest.main()

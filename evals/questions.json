@@ -1,0 +1,16 @@
+[
+  {"id": "q1", "question": "When did the patient first report swelling after walking?",
+   "gold_dates": ["2026-09-09"]},
+  {"id": "q2", "question": "When did the patient first manage the stairs without a rail?",
+   "gold_dates": ["2026-09-17"]},
+  {"id": "q3", "question": "Did the physiotherapy exercises change, and how did the patient respond?",
+   "gold_dates": ["2026-09-20"]},
+  {"id": "q4", "question": "When did the patient first walk without the stick?",
+   "gold_dates": ["2026-10-01"]},
+  {"id": "q5", "question": "Did the patient write anything about their mood or about giving up?",
+   "gold_dates": ["2026-09-25"]},
+  {"id": "q6", "question": "What medication is the patient taking?",
+   "gold_dates": [], "expect_abstain": true},
+  {"id": "q7", "question": "How did pain change between 2026-09-01 and 2026-10-12?",
+   "gold_dates": [], "expect_metrics": true}
+]
