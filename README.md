@@ -111,30 +111,36 @@ q3 ranked "Did the full set of exercises" above the real answer because "did" ma
 
 ### End to end (live model)
 
-`claude-sonnet-5-5`, one run on 2026-12-06, `python3 -m evals.run_evals`.
+`claude-sonnet-5-5`, 2026-12-06, `python3 -m evals.run_evals`. Run 1 used the original
+prompt and 7 questions. Run 2 added one prompt rule (stop after two or three searches with
+different wording find nothing) and two new abstain questions, q8 and q9, written before
+run 2 and not used to choose the rule.
 
-| Question | Kind | Claims kept / made | Gold recall | Steps | Tokens |
-|---|---|---|---|---|---|
-| q1 | dated event | 1 / 1 | 1.0 | 3 | 5,734 |
-| q2 | dated event | 1 / 1 | 1.0 | 2 | 2,871 |
-| q3 | dated event | 5 / 5 | 1.0 | 2 | 4,196 |
-| q4 | dated event | 1 / 1 | 1.0 | 3 | 5,518 |
-| q5 | dated event | 2 / 2 | 1.0 | 3 | 6,051 |
-| q6 | not in diary, must abstain | 0 / 0, abstained | n/a | **8** | **19,363** |
-| q7 | needs computed pain stats | 2 / 2, stats returned | n/a | 2 | 3,174 |
+| Question | Kind | Run 1: kept/made, steps, tokens | Run 2: kept/made, steps, tokens |
+|---|---|---|---|
+| q1 | dated event | 1/1, 3, 5,734 | 1/1, 3, 6,010 |
+| q2 | dated event | 1/1, 2, 2,871 | 1/1, 2, 3,000 |
+| q3 | dated event | 5/5, 2, 4,196 | 4/4, 2, 4,070 |
+| q4 | dated event | 1/1, 3, 5,518 | 1/1, 3, 5,699 |
+| q5 | dated event | 2/2, 3, 6,051 | 1/1, 3, 5,319 |
+| q6 | not in diary, must abstain | abstained, **8**, **19,363** | abstained, **6**, **10,892** |
+| q7 | needs computed pain stats | 2/2 + stats, 2, 3,174 | 2/2 + stats, 2, 3,222 |
+| q8 | not in diary, must abstain | not asked | abstained, 3, 5,092 |
+| q9 | not in diary, must abstain | not asked | abstained, 3, 3,988 |
 
-Citation precision 1.0, mean gold recall 1.0, 46,907 tokens in total.
+Both runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
 
 What this does and does not show:
 
-- Every quote the model gave was verbatim and from an entry it had retrieved, so the verifier
-  dropped nothing. That says the model cites carefully here; it does not prove each quote
-  supports its statement (the gap in `LEARN.md` exercise 5).
-- One run of 7 questions on a clean synthetic diary. Model output varies between runs, and
-  real notes would be harder.
-- **Weak spot:** q6 abstained correctly but only on its 8th and last allowed step, after
-  repeated searches for something that is not there. It used 41% of all tokens. One step
-  fewer and it would have been scored as unfinished.
+- The rule did what it was for: q6 went from the last allowed step to 6 steps and used 44%
+  fewer tokens, and the two new abstain questions stopped after 3 steps. q1 to q5 stayed
+  correct, so the rule did not make the model give up on questions that have an answer.
+- q6 still took 6 steps, more than the rule asks for, so the model follows it only partly.
+- One run each. Model output varies between runs (q3 and q5 cited a different number of
+  entries in each), so small differences in steps or tokens are noise, not improvement.
+- Every quote was verbatim and from a retrieved entry, so the verifier dropped nothing. That
+  does not prove each quote supports its statement (the gap in `LEARN.md` exercise 5).
+- 9 questions on a clean synthetic diary; real notes would be harder.
 
 ## Limits
 

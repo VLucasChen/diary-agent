@@ -12,5 +12,9 @@
   {"id": "q6", "question": "What medication is the patient taking?",
    "gold_dates": [], "expect_abstain": true},
   {"id": "q7", "question": "How did pain change between 2026-09-01 and 2026-10-12?",
-   "gold_dates": [], "expect_metrics": true}
+   "gold_dates": [], "expect_metrics": true},
+  {"id": "q8", "question": "What did the surgeon say at the follow-up appointment?",
+   "gold_dates": [], "expect_abstain": true},
+  {"id": "q9", "question": "How much does the patient weigh?",
+   "gold_dates": [], "expect_abstain": true}
 ]

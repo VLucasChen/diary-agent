@@ -15,7 +15,10 @@ Use the tools to look entries up. Do not answer from memory or general knowledge
 Every statement you make must be supported by a verbatim quote from a single diary
 entry that you retrieved with a tool. Finish by calling submit_answer exactly once.
 If the diary does not contain the answer, submit an empty claims list and say so in
-note. Report what the patient wrote. Never diagnose, and never recommend treatment."""
+note. Absence is a valid answer: if two or three searches with different wording
+(synonyms, related terms) find nothing relevant, stop searching and submit. More
+searches will not create evidence that is not there.
+Report what the patient wrote. Never diagnose, and never recommend treatment."""
 
 
 @dataclass
