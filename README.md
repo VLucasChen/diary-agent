@@ -1,120 +1,125 @@
-# diary-agent
+<h1 align="center">diary-agent</h1>
 
-A small agent that answers a clinician's questions about one patient's recovery diary,
-where **every statement must carry a verbatim quote from an entry the agent actually
-retrieved, and the code drops any statement that cannot show it.**
+<p align="center">
+  <b>What did the patient actually write? Answered with a quote for every claim.</b><br>
+  A tool-use LLM agent that answers a clinician's questions about a recovery diary, where code, not the model, decides
+  which claims survive.
+</p>
 
-> Synthetic data only. Not a medical device. It reports what a patient wrote; it does not
-> diagnose, treat or advise.
+<p align="center">
+  <a href="#run-it"><b>Run it</b></a> ·
+  <a href="#how-it-works"><b>How it works</b></a> ·
+  <a href="#engineering-decisions"><b>Decisions</b></a> ·
+  <a href="#evaluation"><b>Evaluation</b></a> ·
+  <a href="LEARN.md"><b>Learning notes</b></a>
+</p>
 
-## Why it exists
+<p align="center">
+  <a href="https://github.com/VLucasChen/diary-agent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/VLucasChen/diary-agent/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Claude API" src="https://img.shields.io/badge/LLM-Claude%20%7C%20Gemini-D97757">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-brightgreen">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-blue"></a>
+</p>
 
-Language models make plausible claims that nothing supports. In a clinical setting a
-shorter answer you can check beats a fluent one you cannot. This project is a small,
-readable implementation of that idea, with an evaluation harness to measure it.
+A clinician has a few minutes before an appointment and a patient's diary of several weeks. A language model can
+summarise it fluently, and that is the problem: it will also state things the diary never says, and nobody has time
+to check. diary-agent lets the model search the diary with tools, but every statement it returns must carry a
+verbatim quote from an entry it actually retrieved, and the code drops any statement that cannot show one. The hard
+part is not getting an answer but knowing which parts of it to trust, and measuring that.
+
+*A personal project (2026) to learn agents, retrieval and LLM evaluation by building them without a framework.*
+
+> **Synthetic data only. Not a medical device.** It reports what a patient wrote. It does not diagnose, treat or
+> give advice, and its safety keyword list would need clinical review before any real use.
+
+## Highlights
+
+- **Unsupported claims are removed by code.** A claim is kept only if its quote appears verbatim in an entry the
+  agent retrieved before answering; the model cannot talk its way past a string match.
+- **All answerable questions correct, all unanswerable ones refused** on a 9-question benchmark with Claude Sonnet,
+  with every citation verified.
+- **Token use on an unanswerable question down 44%**, from the step limit (8 steps) to 6, after the evaluation showed
+  the agent searching repeatedly for something that is not there; checked on two held-out questions.
+- **44 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification and
+  both API adapters are tested without a key.
+
+## What it looks like
+
+A real run with `claude-sonnet-5-5`:
+
+```text
+$ python3 -m agent.cli "When did the patient first walk without the stick?"
+NEEDS CLINICIAN ATTENTION (found by code, shown verbatim):
+  2026-09-25: Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this.
+
+- The earliest diary entry mentioning walking without the stick is 2026-10-01, when the patient walked to the park and back without it.
+    [2026-10-01] "Walked to the park and back without the stick."
+
+note: Searches for "stick" up to 2026-10-01 found only this entry. The diary doesn't explicitly say it was the first time, so earlier unrecorded attempts are possible.
+
+3 steps, 3 tool calls, 5058 in / 491 out tokens
+```
+
+The attention block comes from code over the whole diary, not from the model, so it appears whatever was asked.
 
 ## How it works
 
+```mermaid
+flowchart LR
+    Q[Question] --> L[Agent loop]
+    L -->|tool call| T["Tools<br/>search_entries · get_entry · pain_trend"]
+    T -->|results, recorded as seen| L
+    L -->|submit_answer| V{"Verify each claim<br/>date retrieved? quote verbatim?"}
+    V -->|yes| K[Kept claims with quotes]
+    V -->|no| D[Dropped, with the reason]
+    S[Safety keywords over whole diary] --> O[Answer]
+    K --> O
+    M[pain_trend numbers, from code] --> O
 ```
-question -> agent loop -> model asks for tools -> code runs them -> ... -> submit_answer
-                                                                            |
-                         claims (statement, date, quote) -> verify -> kept / dropped
-```
+
+1. The model gets the question and four tools. It searches the diary (BM25 with date filters), opens single entries
+   and asks for pain statistics; each entry it sees is recorded.
+2. It finishes by calling `submit_answer` with claims of the form *statement, date, quote*, or no claims if the diary
+   does not answer the question.
+3. Code checks each claim: the date must have been retrieved before the submit call, and the quote must appear in that
+   entry (ignoring case and whitespace, at least 8 characters). Failures are dropped with a reason.
+4. Safety flags and pain statistics are added from code and shown as returned.
 
 | Piece | File | Job |
 |---|---|---|
-| Retrieval | `agent/retrieval.py` | BM25 keyword search with light stemming and date filters |
-| Tools | `agent/tools.py` | `search_entries`, `get_entry`, `pain_trend`, `submit_answer` |
-| Loop | `agent/agent.py` | Calls the model, runs tools, enforces a step limit |
-| Verification | `agent/verify.py` | Keeps a claim only if its date was retrieved and its quote is verbatim |
-| Safety flags | `agent/safety.py` | Finds worrying entries by code over the whole diary, shown verbatim |
-| Model client | `agent/llm.py` | Plain HTTPS to Gemini or Claude behind one interface; a scripted fake for tests |
-| Evaluation | `evals/` | Retrieval-only recall/MRR (no model), and end-to-end precision, recall, abstention, cost |
+| Loop | [`agent/agent.py`](agent/agent.py) | Calls the model, runs tools, enforces a step limit |
+| Tools | [`agent/tools.py`](agent/tools.py) | Tool schemas and their implementations; errors go back to the model as data |
+| Retrieval | [`agent/retrieval.py`](agent/retrieval.py) | BM25 with light stemming, written from scratch |
+| Verification | [`agent/verify.py`](agent/verify.py) | Keeps a claim only if its date was retrieved and its quote is verbatim |
+| Safety flags | [`agent/safety.py`](agent/safety.py) | Finds worrying entries by keyword, shown verbatim |
+| Model client | [`agent/llm.py`](agent/llm.py) | Claude and Gemini over plain HTTPS behind one interface |
+| Evaluation | [`evals/`](evals) | Retrieval-only recall/MRR, and end-to-end precision, recall, abstention, cost |
 
-Design decisions worth knowing:
+## Engineering decisions
 
-- **Numbers come from code.** Pain statistics are computed by the `pain_trend` tool and
-  reported as returned; the model never writes a number.
-- **Sources must be retrieved first.** A quote from an entry the model never looked up is
-  dropped even if the text happens to match. Tools run in order, and only entries seen
-  *before* the `submit_answer` block count as sources.
-- **Safety is not left to the model.** Worrying entries are found by keyword over the whole
-  diary and shown verbatim, so a summary cannot soften or omit them. The keyword list is
-  crude and would need clinical review before real use.
-- **Abstaining is a valid answer.** If the diary does not contain the answer the model
-  submits no claims. One evaluation question tests exactly that.
-- **No framework, no dependencies.** Standard library only, so the tool-use protocol is
-  visible in about 100 lines.
+- **Verification by string matching, not by another model.** A second model judging the first would be another
+  thing to trust. An exact match is crude but cannot be argued with, and the tests prove it: removing the quote check,
+  the retrieved-first check or the same-turn rule each makes tests fail.
+- **Sources must be retrieved first.** A quote that happens to match an entry the model never looked up is still
+  dropped, because the model could only have known it from somewhere else.
+- **Numbers come from code.** Pain trends are computed by the `pain_trend` tool and reported as returned; the model
+  never writes a number.
+- **Safety is not left to the model.** Worrying entries are found over the whole diary, whatever was asked, so a
+  summary cannot soften or omit them.
+- **Abstaining is a valid answer,** and three evaluation questions exist only to check that the agent refuses.
+- **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
+  "the model ignored it", and costs nothing to run.
+- **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
+  visible in about 600 lines of standard-library Python.
 
-## Run it
+## Evaluation
 
-```bash
-python3 -m unittest discover -s tests -t .      # 44 tests, no network
-python3 -m evals.run_evals --dry-run            # validate the question file
-python3 -m evals.retrieval_eval                 # retrieval quality, no model needed
-```
+### End to end, live model
 
-With a live model (set the key in your own shell; never commit it):
-
-```bash
-export GEMINI_API_KEY=...                       # or ANTHROPIC_API_KEY=...
-python3 -m agent.cli "When did the patient first walk without the stick?"
-python3 -m evals.run_evals --pause 10           # writes results/latest.json
-```
-
-The provider is Gemini if only `GEMINI_API_KEY` is set, otherwise Claude; force one with
-`DIARY_AGENT_PROVIDER=gemini|anthropic`. Models: `GEMINI_MODEL` (default `gemini-2.5-flash`)
-and `DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`). `--pause` spaces out questions for
-free-tier rate limits; 429 responses are retried using the server's suggested delay.
-
-> On the Gemini free tier, Google may use prompts and responses to improve its products.
-> This repository only ever sends the synthetic diary. Do not point it at real patient data.
-
-## What has and has not been checked
-
-Checked:
-
-- 44 unit tests pass. The agent loop is tested with a scripted stand-in model, so they cover
-  the loop, tools, retrieval, verification and the evaluation scoring, **not model quality**.
-- The Gemini translation (tool calls out, function results back, ids, roles) is tested both
-  unit by unit and through a full agent run with HTTP faked out. Mutation-checked: breaking
-  the role mapping, the call ids or the result-to-call matching each makes tests fail.
-- The verification tests were mutation-checked: removing the quote check, the
-  retrieved-first check or the same-turn rule each makes tests fail.
-
-Not checked:
-
-- **No run against a live model yet.** Both clients follow the published request formats but
-  neither has been exercised against the real API. Run the evaluation and record numbers below.
-- The synthetic diary is small and clean (42 entries, templated filler). Real notes have
-  typos, negation and near-duplicate events, so expect lower scores there.
-- BM25 only matches shared words. Stemming links "walked" and "walking" but not "swelling"
-  and "swollen", and nothing links "physio" to "physiotherapy". Different vocabulary will
-  miss; that is the first exercise in `LEARN.md`.
-
-## Results
-
-### Retrieval only (no model), `python3 -m evals.retrieval_eval`
-
-Top-k BM25 results checked against the gold dates of the 5 questions that have one.
-
-| Change | recall@1 | recall@5 | MRR | missed |
-|---|---|---|---|---|
-| Plain BM25 | 0.60 | 0.60 | 0.60 | q1, q3 |
-| + light stemming | 0.80 | 0.80 | 0.80 | q3 |
-| + question words as stopwords | 1.00 | 1.00 | 1.00 | none |
-
-Read this with care: 5 questions, and both changes were made while looking at these same
-questions, so the last row is a tuned score, not an estimate of quality on new questions.
-What it does show is the failure each change fixed: q1 missed on "walking" vs "walk", and
-q3 ranked "Did the full set of exercises" above the real answer because "did" matched.
-
-### End to end (live model)
-
-`claude-sonnet-5-5`, 2026-12-06, `python3 -m evals.run_evals`. Run 1 used the original
-prompt and 7 questions. Run 2 added one prompt rule (stop after two or three searches with
-different wording find nothing) and two new abstain questions, q8 and q9, written before
-run 2 and not used to choose the rule.
+`claude-sonnet-5-5`, 2026-12-06, `python3 -m evals.run_evals`. Run 1 used the original prompt and 7 questions. Run 2
+added one prompt rule (stop after two or three differently worded searches find nothing) and two new abstain
+questions, q8 and q9, written before run 2 and not used to choose the rule.
 
 | Question | Kind | Run 1: kept/made, steps, tokens | Run 2: kept/made, steps, tokens |
 |---|---|---|---|
@@ -130,18 +135,78 @@ run 2 and not used to choose the rule.
 
 Both runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
 
-What this does and does not show:
+- **The rule did what it was for.** q6 went from the last allowed step to 6 and used 44% fewer tokens, the two new
+  abstain questions stopped after 3 steps, and q1 to q5 stayed correct, so the rule did not make the model give up on
+  questions that have an answer.
+- **Only partly followed.** q6 still took 6 steps, more than the rule asks for.
+- **One run each.** Output varies between runs (q3 and q5 cited a different number of entries), so small differences
+  in steps or tokens are noise.
 
-- The rule did what it was for: q6 went from the last allowed step to 6 steps and used 44%
-  fewer tokens, and the two new abstain questions stopped after 3 steps. q1 to q5 stayed
-  correct, so the rule did not make the model give up on questions that have an answer.
-- q6 still took 6 steps, more than the rule asks for, so the model follows it only partly.
-- One run each. Model output varies between runs (q3 and q5 cited a different number of
-  entries in each), so small differences in steps or tokens are noise, not improvement.
-- Every quote was verbatim and from a retrieved entry, so the verifier dropped nothing. That
-  does not prove each quote supports its statement (the gap in `LEARN.md` exercise 5).
-- 9 questions on a clean synthetic diary; real notes would be harder.
+### Retrieval only, no model
 
-## Limits
+`python3 -m evals.retrieval_eval`: top-k BM25 results against the gold dates of the 5 questions that have one.
 
-No authentication, no persistence, one patient per run, English only.
+| Change | recall@1 | recall@5 | MRR | missed |
+|---|---|---|---|---|
+| Plain BM25 | 0.60 | 0.60 | 0.60 | q1, q3 |
+| + light stemming | 0.80 | 0.80 | 0.80 | q3 |
+| + question words as stopwords | 1.00 | 1.00 | 1.00 | none |
+
+Both changes were made while looking at these same 5 questions, so the last row is a tuned score, not an estimate on
+new questions. What it shows is the failure each change fixed: q1 missed on "walking" against "walk", and q3 ranked
+"Did the full set of exercises" above the real answer because "did" matched.
+
+## Run it
+
+Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
+
+```bash
+python3 -m unittest discover -s tests -t .      # 44 tests, no network
+python3 -m evals.run_evals --dry-run            # check the question file against the diary
+python3 -m evals.retrieval_eval                 # retrieval quality, no model
+```
+
+With a live model, set the key in your own shell and never commit it:
+
+```bash
+export ANTHROPIC_API_KEY=...                    # or GEMINI_API_KEY=...
+python3 -m agent.cli "When did the patient first walk without the stick?"
+python3 -m evals.run_evals                      # writes results/latest.json
+```
+
+Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_PROVIDER=anthropic|gemini`. Models:
+`DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-2.5-flash`). For the Gemini free
+tier, `--pause 10` spaces out questions, and 429 responses are retried after the delay the server suggests.
+
+> On the Gemini free tier, Google may use prompts and responses to improve its products. This repository only ever
+> sends the synthetic diary. Do not point it at real patient data.
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.10+, standard library only |
+| Models | Anthropic Messages API and Google Gemini `generateContent`, called over raw HTTPS with `urllib` |
+| Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
+| Retrieval | BM25 written from scratch, light stemming, date filters |
+| Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval |
+| Quality | `unittest` with a scripted model and mocked HTTP, mutation-checked; GitHub Actions on Python 3.10 and 3.13 |
+
+## Status and limitations
+
+- **Small, clean, synthetic data.** 42 templated entries and 9 questions. Real notes have typos, negation ("no
+  swelling today") and near-duplicate events, so expect lower scores on them.
+- **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
+  statement; a real quote attached to a wrong claim would pass.
+- **Keyword retrieval only.** Stemming links "walked" and "walking" but not "swelling" and "swollen", and nothing links
+  "physio" to "physiotherapy". An embedding retriever compared against BM25 is the first exercise in
+  [LEARN.md](LEARN.md).
+- **The Gemini adapter has not been run against the live API.** It is tested against the published format with HTTP
+  mocked; the evaluation numbers above are from Claude.
+- No authentication, no persistence, one patient per run, English only, command line only.
+
+## Contact
+
+**Lucas Huang** · [github.com/VLucasChen](https://github.com/VLucasChen) · [linkedin.com/in/lucasvchen](https://www.linkedin.com/in/lucasvchen)
+
+MIT licence, see [LICENSE](LICENSE).
