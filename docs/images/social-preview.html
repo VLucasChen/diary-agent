@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: radial-gradient(120% 140% at 0% 0%, #1b2a44 0%, #111a2c 55%, #0c1322 100%);
+    font-family: Inter, -apple-system, sans-serif; color: #e8edf5; position: relative;
+  }
+  .left { position: absolute; left: 64px; top: 62px; width: 560px; }
+  .eyebrow { font-size: 19px; letter-spacing: 3px; color: #9fb0c8; font-weight: 500; }
+  h1 { font-size: 72px; font-weight: 800; letter-spacing: -1.5px; margin-top: 14px; color: #fff; }
+  .sub { font-size: 24px; line-height: 1.45; color: #c3cfdf; margin-top: 18px; }
+  .sub b { color: #fff; font-weight: 600; }
+  .stats { display: flex; gap: 40px; margin-top: 40px; }
+  .num { font-size: 32px; font-weight: 700; color: #f2b562; }
+  .lbl { font-size: 16px; color: #c3cfdf; margin-top: 4px; }
+  .foot { position: absolute; left: 64px; bottom: 50px; font-size: 17px; color: #7f91ab; font-family: "JetBrains Mono", monospace; }
+
+  .term {
+    position: absolute; left: 668px; top: 104px; width: 660px; height: 432px;
+    background: #0a0f1a; border: 1px solid #26344d; border-radius: 14px 0 0 14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.45); overflow: hidden;
+    font-family: "JetBrains Mono", monospace; font-size: 15.5px; line-height: 1.6;
+  }
+  .bar { height: 38px; background: #141c2b; display: flex; align-items: center; padding-left: 16px; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .body { padding: 22px 26px; color: #c9d4e3; white-space: pre-wrap; }
+  .prompt { color: #7f91ab; }
+  .cmd { color: #e8edf5; }
+  .warn { color: #ff8a7a; font-weight: 500; }
+  .claim { color: #e8edf5; }
+  .quote { color: #8fe3a8; }
+  .date { color: #f2b562; }
+  .dim { color: #6c7d96; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="eyebrow">LLM AGENT · RETRIEVAL · EVALUATION</div>
+    <h1>diary-agent</h1>
+    <div class="sub">Answers clinician questions about a recovery diary. <b>Every claim must quote its source</b>, and code drops the ones that can't.</div>
+    <div class="stats">
+      <div><div class="num">9 / 9</div><div class="lbl">benchmark questions</div></div>
+      <div><div class="num">−44%</div><div class="lbl">tokens on abstain</div></div>
+      <div><div class="num">0 deps</div><div class="lbl">plain Python</div></div>
+    </div>
+  </div>
+  <div class="foot">github.com/VLucasChen/diary-agent</div>
+
+  <div class="term">
+    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span></div>
+<div class="body"><span class="prompt">$</span> <span class="cmd">agent.cli "When did the patient first
+  walk without the stick?"</span>
+
+<span class="warn">NEEDS CLINICIAN ATTENTION</span> <span class="dim">(found by code)</span>
+  <span class="date">2026-09-25</span>: Skipped the exercises. Feels
+  hopeless, I keep thinking there is no point…
+
+<span class="claim">- The earliest entry mentioning walking
+  without the stick is 2026-10-01.</span>
+    <span class="date">[2026-10-01]</span> <span class="quote">"Walked to the park and back
+    without the stick."</span>
+
+<span class="dim">3 steps · 3 tool calls · claude-sonnet-5-5</span></div>
+  </div>
+</body>
+</html>
