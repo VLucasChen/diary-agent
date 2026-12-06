@@ -111,8 +111,30 @@ q3 ranked "Did the full set of exercises" above the real answer because "did" ma
 
 ### End to end (live model)
 
-_None yet. Run `python3 -m evals.run_evals` and paste the summary here, with the model name
-and date. Do not publish numbers you have not produced._
+`claude-sonnet-5-5`, one run on 2026-12-06, `python3 -m evals.run_evals`.
+
+| Question | Kind | Claims kept / made | Gold recall | Steps | Tokens |
+|---|---|---|---|---|---|
+| q1 | dated event | 1 / 1 | 1.0 | 3 | 5,734 |
+| q2 | dated event | 1 / 1 | 1.0 | 2 | 2,871 |
+| q3 | dated event | 5 / 5 | 1.0 | 2 | 4,196 |
+| q4 | dated event | 1 / 1 | 1.0 | 3 | 5,518 |
+| q5 | dated event | 2 / 2 | 1.0 | 3 | 6,051 |
+| q6 | not in diary, must abstain | 0 / 0, abstained | n/a | **8** | **19,363** |
+| q7 | needs computed pain stats | 2 / 2, stats returned | n/a | 2 | 3,174 |
+
+Citation precision 1.0, mean gold recall 1.0, 46,907 tokens in total.
+
+What this does and does not show:
+
+- Every quote the model gave was verbatim and from an entry it had retrieved, so the verifier
+  dropped nothing. That says the model cites carefully here; it does not prove each quote
+  supports its statement (the gap in `LEARN.md` exercise 5).
+- One run of 7 questions on a clean synthetic diary. Model output varies between runs, and
+  real notes would be harder.
+- **Weak spot:** q6 abstained correctly but only on its 8th and last allowed step, after
+  repeated searches for something that is not there. It used 41% of all tokens. One step
+  fewer and it would have been scored as unfinished.
 
 ## Limits
 
