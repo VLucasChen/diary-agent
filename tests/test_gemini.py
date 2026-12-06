@@ -1,0 +1,137 @@
+import json
+import unittest
+from unittest import mock
+
+from agent import llm
+from agent.llm import LLMError, from_gemini_response, make_llm, to_gemini_request, _retry_delay
+from agent.agent import run_agent
+from agent.corpus import load_diary
+from agent.tools import TOOL_SCHEMAS
+from evals.run_evals import ROOT
+
+
+class ToGeminiTest(unittest.TestCase):
+    def test_round_trip_of_a_tool_call(self):
+        messages = [
+            {"role": "user", "content": "How is the knee?"},
+            {"role": "assistant", "content": [
+                {"type": "text", "text": "Searching."},
+                {"type": "tool_use", "id": "call_1", "name": "search_entries",
+                 "input": {"query": "knee"}}]},
+            {"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": "call_1", "content": "[...]"}]},
+        ]
+        body = to_gemini_request("SYS", messages, TOOL_SCHEMAS)
+        self.assertEqual(body["systemInstruction"], {"parts": [{"text": "SYS"}]})
+        roles = [c["role"] for c in body["contents"]]
+        self.assertEqual(roles, ["user", "model", "user"])
+        self.assertEqual(body["contents"][1]["parts"][1],
+                         {"functionCall": {"name": "search_entries", "args": {"query": "knee"}}})
+        # the result is matched back to its call by name, since Gemini has no ids
+        self.assertEqual(body["contents"][2]["parts"][0]["functionResponse"]["name"],
+                         "search_entries")
+        decls = body["tools"][0]["functionDeclarations"]
+        self.assertEqual([d["name"] for d in decls], [t["name"] for t in TOOL_SCHEMAS])
+        self.assertIn("parameters", decls[0])
+
+
+class FromGeminiTest(unittest.TestCase):
+    def test_function_calls_become_tool_use_blocks(self):
+        data = {"candidates": [{"content": {"parts": [
+            {"text": "ok"},
+            {"functionCall": {"name": "get_entry", "args": {"date": "2026-09-20"}}},
+            {"functionCall": {"name": "pain_trend"}}]}}],
+            "usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 3}}
+        r = from_gemini_response(data)
+        self.assertEqual(r["stop_reason"], "tool_use")
+        uses = [b for b in r["content"] if b["type"] == "tool_use"]
+        self.assertEqual([u["id"] for u in uses], ["call_1", "call_2"])  # unique ids
+        self.assertEqual(uses[1]["input"], {})
+        self.assertEqual(r["usage"], {"input_tokens": 10, "output_tokens": 3})
+
+    def test_text_only_is_end_turn(self):
+        r = from_gemini_response({"candidates": [{"content": {"parts": [{"text": "hi"}]}}]})
+        self.assertEqual(r["stop_reason"], "end_turn")
+
+    def test_blocked_or_empty_response_is_an_error_not_a_crash(self):
+        with self.assertRaises(LLMError):
+            from_gemini_response({"promptFeedback": {"blockReason": "SAFETY"}})
+
+
+class RetryDelayTest(unittest.TestCase):
+    def test_uses_server_hint_when_present(self):
+        self.assertEqual(_retry_delay(b'{"retryDelay": "12s"}', 0), 13.0)
+
+    def test_falls_back_to_backoff_and_caps(self):
+        self.assertEqual(_retry_delay(b"{}", 2), 4.0)
+        self.assertEqual(_retry_delay(b'{"retryDelay": "300s"}', 0), 60.0)
+
+
+class FakeResponse:
+    def __init__(self, data):
+        self._body = json.dumps(data).encode()
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def gemini_call(name, args):
+    return {"candidates": [{"content": {"parts": [
+        {"functionCall": {"name": name, "args": args}}]}}]}
+
+
+class GeminiAgentLoopTest(unittest.TestCase):
+    """The whole loop through the Gemini translation, with HTTP faked out."""
+
+    def test_search_then_cited_answer(self):
+        quote = "Physio changed the exercises to include single leg raises"
+        replies = [
+            gemini_call("search_entries", {"query": "physio exercises changed"}),
+            gemini_call("submit_answer", {"claims": [
+                {"statement": "Exercises changed", "date": "2026-09-20", "quote": quote}]}),
+        ]
+        sent = []
+
+        def fake_urlopen(req, timeout):
+            sent.append(json.loads(req.data))
+            return FakeResponse(replies.pop(0))
+
+        diary = load_diary(ROOT / "data" / "synthetic_diary.json")
+        with mock.patch("urllib.request.urlopen", fake_urlopen):
+            result = run_agent("Did the exercises change?", diary, llm.GeminiLLM(api_key="k"))
+        self.assertTrue(result.finished)
+        self.assertEqual([c["date"] for c in result.claims], ["2026-09-20"])
+        # second request must carry the search result back as a functionResponse
+        last = sent[1]["contents"][-1]["parts"][0]
+        self.assertEqual(last["functionResponse"]["name"], "search_entries")
+
+
+class MakeLLMTest(unittest.TestCase):
+    def test_gemini_chosen_when_only_its_key_is_set(self):
+        with mock.patch.dict("os.environ", {"GEMINI_API_KEY": "x"}, clear=True):
+            self.assertIsInstance(make_llm(), llm.GeminiLLM)
+
+    def test_explicit_provider_wins(self):
+        env = {"GEMINI_API_KEY": "x", "ANTHROPIC_API_KEY": "y", "DIARY_AGENT_PROVIDER": "gemini"}
+        with mock.patch.dict("os.environ", env, clear=True):
+            self.assertIsInstance(make_llm(), llm.GeminiLLM)
+
+    def test_no_key_is_a_clear_error(self):
+        with mock.patch.dict("os.environ", {}, clear=True):
+            with self.assertRaises(LLMError):
+                make_llm()
+
+    def test_unknown_provider(self):
+        with mock.patch.dict("os.environ", {"DIARY_AGENT_PROVIDER": "nope"}, clear=True):
+            with self.assertRaises(LLMError):
+                make_llm()
+
+
+if __name__ == "__main__":
+    unittest.main()

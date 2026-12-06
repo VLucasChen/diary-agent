@@ -20,6 +20,8 @@ Work the formula by hand for two entries.
 
 - *Why does a rare word count for more than a common one?*
 - *When does keyword search fail where meaning-based search would not?*
+- *The retrieval score went from 0.60 to 1.00 by changes chosen while looking at the same 5
+  questions. Why is 1.00 not a trustworthy number, and how would you get one?*
 
 ## 3. Verification (`agent/verify.py`)
 
@@ -41,7 +43,9 @@ precision, recall, abstention, steps and tokens.
 ## Exercises (the part that makes it yours)
 
 1. **Embeddings.** Add a second retriever that uses embeddings, keep BM25, and compare
-   recall on the same questions. Record the numbers, including if embeddings are not better.
+   with `python3 -m evals.retrieval_eval`. BM25 already scores 1.00 on the 5 tuned questions,
+   so first write new questions in vocabulary the diary does not use ("physiotherapy",
+   "oedema") and measure both on those. Record the numbers, including if embeddings lose.
 2. **Harder data.** Add entries with typos, a negated statement ("no swelling today") and two
    similar events. Add questions that need them. Watch what breaks.
 3. **A new tool.** Add `compare_periods(start1, end1, start2, end2)` computed by code.

@@ -14,12 +14,32 @@ from collections import Counter
 from .corpus import Diary, Entry
 
 _STOP = frozenset(
-    "a an and are as at be but by for from had has have i in is it its me my of on or so that the to was were with".split()
+    "a an and are as at be but by for from had has have i in is it its me my of on or so that the to was were with did do does how what when why which who where".split()
 )
 
 
+_SUFFIXES = ("ing", "ed", "es", "ly", "s")
+
+
+def stem(word: str) -> str:
+    """Crude suffix stripping so "walking", "walked" and "walk" match.
+
+    Deliberately simple and applied to documents and queries alike, so the stems only
+    need to agree with each other, not be real words. It does NOT link different words
+    ("swelling" vs "swollen"); that needs synonyms or embeddings.
+    """
+    if len(word) > 4:
+        for suffix in _SUFFIXES:
+            if word.endswith(suffix) and not word.endswith("ss"):
+                word = word[: -len(suffix)]
+                break
+    if len(word) > 3 and word.endswith("e"):
+        word = word[:-1]
+    return word
+
+
 def tokenize(text: str) -> list[str]:
-    return [t for t in re.findall(r"[a-z0-9']+", text.lower()) if t not in _STOP]
+    return [stem(t) for t in re.findall(r"[a-z0-9']+", text.lower()) if t not in _STOP]
 
 
 class BM25Index:

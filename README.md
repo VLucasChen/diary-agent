@@ -23,13 +23,13 @@ question -> agent loop -> model asks for tools -> code runs them -> ... -> submi
 
 | Piece | File | Job |
 |---|---|---|
-| Retrieval | `agent/retrieval.py` | BM25 keyword search over entries, with date filters |
+| Retrieval | `agent/retrieval.py` | BM25 keyword search with light stemming and date filters |
 | Tools | `agent/tools.py` | `search_entries`, `get_entry`, `pain_trend`, `submit_answer` |
 | Loop | `agent/agent.py` | Calls the model, runs tools, enforces a step limit |
 | Verification | `agent/verify.py` | Keeps a claim only if its date was retrieved and its quote is verbatim |
 | Safety flags | `agent/safety.py` | Finds worrying entries by code over the whole diary, shown verbatim |
-| Model client | `agent/llm.py` | Plain HTTPS to the Messages API; a scripted fake for tests |
-| Evaluation | `evals/` | Questions with known answers; precision, recall, abstention, cost |
+| Model client | `agent/llm.py` | Plain HTTPS to Gemini or Claude behind one interface; a scripted fake for tests |
+| Evaluation | `evals/` | Retrieval-only recall/MRR (no model), and end-to-end precision, recall, abstention, cost |
 
 Design decisions worth knowing:
 
@@ -49,34 +49,67 @@ Design decisions worth knowing:
 ## Run it
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 31 tests, no network
+python3 -m unittest discover -s tests -t .      # 44 tests, no network
 python3 -m evals.run_evals --dry-run            # validate the question file
-export ANTHROPIC_API_KEY=...                    # then, with a real model:
-python3 -m agent.cli "When did the patient first walk without the stick?"
-python3 -m evals.run_evals                      # writes results/latest.json
+python3 -m evals.retrieval_eval                 # retrieval quality, no model needed
 ```
 
-The model defaults to `claude-sonnet-5-5`; override with `DIARY_AGENT_MODEL`.
+With a live model (set the key in your own shell; never commit it):
+
+```bash
+export GEMINI_API_KEY=...                       # or ANTHROPIC_API_KEY=...
+python3 -m agent.cli "When did the patient first walk without the stick?"
+python3 -m evals.run_evals --pause 10           # writes results/latest.json
+```
+
+The provider is Gemini if only `GEMINI_API_KEY` is set, otherwise Claude; force one with
+`DIARY_AGENT_PROVIDER=gemini|anthropic`. Models: `GEMINI_MODEL` (default `gemini-2.5-flash`)
+and `DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`). `--pause` spaces out questions for
+free-tier rate limits; 429 responses are retried using the server's suggested delay.
+
+> On the Gemini free tier, Google may use prompts and responses to improve its products.
+> This repository only ever sends the synthetic diary. Do not point it at real patient data.
 
 ## What has and has not been checked
 
 Checked:
 
-- 31 unit tests pass. The agent loop is tested with a scripted stand-in model, so they cover
+- 44 unit tests pass. The agent loop is tested with a scripted stand-in model, so they cover
   the loop, tools, retrieval, verification and the evaluation scoring, **not model quality**.
+- The Gemini translation (tool calls out, function results back, ids, roles) is tested both
+  unit by unit and through a full agent run with HTTP faked out. Mutation-checked: breaking
+  the role mapping, the call ids or the result-to-call matching each makes tests fail.
 - The verification tests were mutation-checked: removing the quote check, the
   retrieved-first check or the same-turn rule each makes tests fail.
 
 Not checked:
 
-- **No run against a live model yet.** The request format follows the Messages API but has
-  not been exercised end to end. Run the evaluation and record real numbers below.
+- **No run against a live model yet.** Both clients follow the published request formats but
+  neither has been exercised against the real API. Run the evaluation and record numbers below.
 - The synthetic diary is small and clean (42 entries, templated filler). Real notes have
   typos, negation and near-duplicate events, so expect lower scores there.
-- BM25 only matches shared words. A question phrased with different vocabulary than the
-  diary will miss; that is the first exercise in `LEARN.md`.
+- BM25 only matches shared words. Stemming links "walked" and "walking" but not "swelling"
+  and "swollen", and nothing links "physio" to "physiotherapy". Different vocabulary will
+  miss; that is the first exercise in `LEARN.md`.
 
 ## Results
+
+### Retrieval only (no model), `python3 -m evals.retrieval_eval`
+
+Top-k BM25 results checked against the gold dates of the 5 questions that have one.
+
+| Change | recall@1 | recall@5 | MRR | missed |
+|---|---|---|---|---|
+| Plain BM25 | 0.60 | 0.60 | 0.60 | q1, q3 |
+| + light stemming | 0.80 | 0.80 | 0.80 | q3 |
+| + question words as stopwords | 1.00 | 1.00 | 1.00 | none |
+
+Read this with care: 5 questions, and both changes were made while looking at these same
+questions, so the last row is a tuned score, not an estimate of quality on new questions.
+What it does show is the failure each change fixed: q1 missed on "walking" vs "walk", and
+q3 ranked "Did the full set of exercises" above the real answer because "did" matched.
+
+### End to end (live model)
 
 _None yet. Run `python3 -m evals.run_evals` and paste the summary here, with the model name
 and date. Do not publish numbers you have not produced._

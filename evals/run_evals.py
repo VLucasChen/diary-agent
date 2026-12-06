@@ -25,7 +25,7 @@ from pathlib import Path
 
 from agent.agent import run_agent
 from agent.corpus import load_diary
-from agent.llm import AnthropicLLM, LLMError
+from agent.llm import LLMError, make_llm
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -72,6 +72,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--questions", default=str(ROOT / "evals" / "questions.json"))
     ap.add_argument("--diary", default=str(ROOT / "data" / "synthetic_diary.json"))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--pause", type=float, default=0.0,
+                    help="seconds to wait between questions (free-tier rate limits)")
     ap.add_argument("--out", default=str(ROOT / "results" / "latest.json"))
     args = ap.parse_args(argv)
 
@@ -87,13 +89,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        llm = AnthropicLLM()
+        llm = make_llm()
     except LLMError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
     rows = []
-    for q in questions:
+    for i, q in enumerate(questions):
+        if i and args.pause:
+            time.sleep(args.pause)
         t0 = time.time()
         result = run_agent(q["question"], diary, llm)
         rows.append(score(q, result, time.time() - t0))

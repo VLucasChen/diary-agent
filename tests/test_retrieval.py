@@ -6,7 +6,18 @@ from tests.helpers import synthetic, tiny_diary
 
 class RetrievalTests(unittest.TestCase):
     def test_tokenize_drops_stopwords_and_case(self):
-        self.assertEqual(tokenize("The Knee IS swollen"), ["knee", "swollen"])
+        self.assertEqual(tokenize("The Knee IS swollen"), tokenize("knee swollen"))
+        self.assertNotIn("the", tokenize("The knee"))
+
+    def test_inflections_share_a_stem(self):
+        for group in (("walk", "walked", "walking", "walks"),
+                      ("exercise", "exercises", "exercised"),
+                      ("change", "changed", "changes")):
+            self.assertEqual(len({tokenize(w)[0] for w in group}), 1, group)
+
+    def test_stemming_does_not_merge_unrelated_words(self):
+        self.assertNotEqual(tokenize("stiff")[0], tokenize("stairs")[0])
+        self.assertNotEqual(tokenize("swelling")[0], tokenize("swollen")[0])  # known limit
 
     def test_finds_the_entry_that_matches(self):
         hits = BM25Index(tiny_diary()).search("swollen knee")

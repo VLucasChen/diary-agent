@@ -1,4 +1,4 @@
-"""Ask one question from the command line (needs ANTHROPIC_API_KEY)."""
+"""Ask one question from the command line (needs GEMINI_API_KEY or ANTHROPIC_API_KEY)."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .agent import run_agent
 from .corpus import load_diary
-from .llm import AnthropicLLM, LLMError
+from .llm import LLMError, make_llm
 
 DEFAULT_DIARY = Path(__file__).resolve().parent.parent / "data" / "synthetic_diary.json"
 
@@ -20,7 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     try:
-        llm = AnthropicLLM()
+        llm = make_llm()
     except LLMError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
