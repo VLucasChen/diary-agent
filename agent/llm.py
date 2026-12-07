@@ -5,7 +5,8 @@ complete() takes the conversation so far and returns what the model said:
 where a block is {"type": "text", ...} or {"type": "tool_use", "id", "name", "input"}.
 
 AnthropicLLM talks to the Messages API over plain HTTPS so the tool-use protocol is
-visible, with no SDK in between. ScriptedLLM replays canned responses for tests; it
+visible, with no SDK in between. GeminiLLM translates the same conversation to and from
+Gemini's generateContent format. ScriptedLLM replays canned responses for tests; it
 checks the loop, not the model.
 """
 from __future__ import annotations

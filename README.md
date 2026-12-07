@@ -119,7 +119,7 @@ flowchart LR
 - **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
   "the model ignored it", and costs nothing to run.
 - **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
-  visible in about 600 lines of standard-library Python.
+  visible in under 1,000 lines of standard-library Python.
 
 ## Evaluation
 
@@ -290,8 +290,9 @@ python3 -m evals.show_trace q6                  # every step and tool call for o
 answers. After changing the diary or the queries, refresh the cache with `python3 -m evals.build_embeddings`.
 
 Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_PROVIDER=anthropic|gemini`. Models:
-`DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). For the Gemini free tier, `--pause 10` spaces out questions, and
-429 responses are retried after the delay the server suggests.
+`DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). For the
+Gemini free tier, `--pause 10` spaces out questions, and 429 responses are retried after the delay the server
+suggests.
 
 > On the Gemini free tier, Google may use prompts and responses to improve its products. This repository only ever
 > sends the synthetic diary. Do not point it at real patient data.
@@ -301,7 +302,7 @@ Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_
 | Layer | Choice |
 |---|---|
 | Language | Python 3.10+, standard library only |
-| Models | Anthropic Messages API and Google Gemini `generateContent`, called over raw HTTPS with `urllib` |
+| Models | Anthropic Messages API and Google Gemini `generateContent` / `batchEmbedContents`, called over raw HTTPS with `urllib` |
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
 | Retrieval | BM25 written from scratch (light stemming, date filters); Gemini embeddings with cosine similarity; hybrid by reciprocal rank fusion. No vector database: the vectors are a Python list |
 | Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval |
@@ -310,8 +311,9 @@ Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_
 
 ## Status and limitations
 
-- **Small, clean, synthetic data.** 42 templated entries and 9 questions. Real notes have typos, negation ("no
-  swelling today") and near-duplicate events, so expect lower scores on them.
+- **Small, clean, synthetic data.** 42 templated entries (19 distinct texts), 9 agent questions and 33 retrieval
+  queries. Real notes have typos, negation ("no swelling today") and near-duplicate events, so expect lower scores
+  on them.
 - **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
   statement; a real quote attached to a wrong claim would pass.
 - **The agent still searches with BM25 by default.** With embeddings it stayed correct, abstained correctly and used a
