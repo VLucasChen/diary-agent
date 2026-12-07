@@ -41,8 +41,10 @@ part is not getting an answer but knowing which parts of it to trust, and measur
   with every citation verified.
 - **Token use on an unanswerable question down 44%**, from the step limit (8 steps) to 6, after the evaluation showed
   the agent searching repeatedly for something that is not there; checked on two held-out questions.
-- **44 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification and
-  both API adapters are tested without a key.
+- **Every run is traced step by step**: each tool call with its arguments and what came back, saved per question, which
+  is how the evaluation's weak spots were diagnosed rather than guessed.
+- **48 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
+  tracing and both API adapters are tested without a key.
 
 ## What it looks like
 
@@ -121,26 +123,54 @@ flowchart LR
 added one prompt rule (stop after two or three differently worded searches find nothing) and two new abstain
 questions, q8 and q9, written before run 2 and not used to choose the rule.
 
-| Question | Kind | Run 1: kept/made, steps, tokens | Run 2: kept/made, steps, tokens |
-|---|---|---|---|
-| q1 | dated event | 1/1, 3, 5,734 | 1/1, 3, 6,010 |
-| q2 | dated event | 1/1, 2, 2,871 | 1/1, 2, 3,000 |
-| q3 | dated event | 5/5, 2, 4,196 | 4/4, 2, 4,070 |
-| q4 | dated event | 1/1, 3, 5,518 | 1/1, 3, 5,699 |
-| q5 | dated event | 2/2, 3, 6,051 | 1/1, 3, 5,319 |
-| q6 | not in diary, must abstain | abstained, **8**, **19,363** | abstained, **6**, **10,892** |
-| q7 | needs computed pain stats | 2/2 + stats, 2, 3,174 | 2/2 + stats, 2, 3,222 |
-| q8 | not in diary, must abstain | not asked | abstained, 3, 5,092 |
-| q9 | not in diary, must abstain | not asked | abstained, 3, 3,988 |
+Run 3 repeated run 2's setup on 2026-12-07 with tracing on.
 
-Both runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
+| Question | Kind | Run 1: kept/made, steps, tokens | Run 2 | Run 3 |
+|---|---|---|---|---|
+| q1 | dated event | 1/1, 3, 5,734 | 1/1, 3, 6,010 | 1/1, 3, 5,853 |
+| q2 | dated event | 1/1, 2, 2,871 | 1/1, 2, 3,000 | 1/1, 2, 3,191 |
+| q3 | dated event | 5/5, 2, 4,196 | 4/4, 2, 4,070 | 5/5, 2, 4,120 |
+| q4 | dated event | 1/1, 3, 5,518 | 1/1, 3, 5,699 | 1/1, 3, 5,853 |
+| q5 | dated event | 2/2, 3, 6,051 | 1/1, 3, 5,319 | 1/1, 3, 5,615 |
+| q6 | not in diary, must abstain | abstained, **8**, **19,363** | abstained, **6**, **10,892** | abstained, **5**, **8,101** |
+| q7 | needs computed pain stats | 2/2 + stats, 2, 3,174 | 2/2 + stats, 2, 3,222 | 2/2 + stats, 2, 3,209 |
+| q8 | not in diary, must abstain | not asked | abstained, 3, 5,092 | abstained, 3, 4,794 |
+| q9 | not in diary, must abstain | not asked | abstained, 3, 3,988 | abstained, 3, 3,984 |
+
+All three runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
 
 - **The rule did what it was for.** q6 went from the last allowed step to 6 and used 44% fewer tokens, the two new
   abstain questions stopped after 3 steps, and q1 to q5 stayed correct, so the rule did not make the model give up on
   questions that have an answer.
-- **Only partly followed.** q6 still took 6 steps, more than the rule asks for.
+- **Only partly followed,** and the trace shows how (below): the model asks for several searches per step, so q6's
+  5 steps in run 3 held 8 searches.
 - **One run each.** Output varies between runs (q3 and q5 cited a different number of entries), so small differences
   in steps or tokens are noise.
+
+### What the trace showed
+
+`python3 -m evals.show_trace q6` after run 3 (abridged):
+
+```text
+step 1  search_entries(query='medication')                        -> 0 result(s)
+        search_entries(query='pills mg took painkiller')          -> 0 result(s)
+step 2  search_entries(query='ibuprofen')                         -> 0 result(s)
+        search_entries(query='paracetamol')                       -> 0 result(s)
+        search_entries(query='tablets')                           -> 0 result(s)
+step 3  search_entries(query='pain', limit=3)                     -> 1 result(s): 2026-09-17
+step 4  search_entries(query='drug dose prescribed codeine naproxen') -> 0 result(s)
+step 5  submit_answer(note='The diary has no mention of any medication. ... The search tool does work, so the
+        diary appears not to record this information.')
+```
+
+- **Steps undercount the work.** The prompt rule cut steps, but the model packs several searches into one step: 8
+  searches here. Tool calls per question, not steps, is the number to watch.
+- **The model checked the tool before concluding absence.** Step 3 searches for "pain", which it expects to find, to
+  rule out a broken search; its note says so. Reasonable, and one call it could skip.
+- **Retrieval returns noise the model has to filter.** In q8, "surgeon follow-up appointment" returned 5 unrelated
+  entries about stiffness that "loosened up" after a shower, matched only on "up" from "follow-up". The model ignored
+  them and abstained correctly, but a weaker model might cite them. Splitting hyphenated words before stopwording,
+  or a minimum score, would remove this.
 
 ### Retrieval only, no model
 
@@ -161,7 +191,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 44 tests, no network
+python3 -m unittest discover -s tests -t .      # 48 tests, no network
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.retrieval_eval                 # retrieval quality, no model
 ```
@@ -171,8 +201,11 @@ With a live model, set the key in your own shell and never commit it:
 ```bash
 export ANTHROPIC_API_KEY=...                    # or GEMINI_API_KEY=...
 python3 -m agent.cli "When did the patient first walk without the stick?"
-python3 -m evals.run_evals                      # writes results/latest.json
+python3 -m evals.run_evals                      # writes results/latest.json, with a trace per question
+python3 -m evals.show_trace q6                  # every step and tool call for one question
 ```
+
+`agent.cli` takes `--trace` to print the same for a single question.
 
 Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_PROVIDER=anthropic|gemini`. Models:
 `DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-2.5-flash`). For the Gemini free
@@ -190,6 +223,7 @@ tier, `--pause 10` spaces out questions, and 429 responses are retried after the
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
 | Retrieval | BM25 written from scratch, light stemming, date filters |
 | Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval |
+| Observability | Per-step trace (latency, tokens, tool arguments and outcomes, step-limit and early-stop markers) saved with each evaluation |
 | Quality | `unittest` with a scripted model and mocked HTTP, mutation-checked; GitHub Actions on Python 3.10 and 3.13 |
 
 ## Status and limitations
@@ -203,6 +237,8 @@ tier, `--pause 10` spaces out questions, and 429 responses are retried after the
   [LEARN.md](LEARN.md).
 - **The Gemini adapter has not been run against the live API.** It is tested against the published format with HTTP
   mocked; the evaluation numbers above are from Claude.
+- **Tracing, not monitoring.** Traces are saved per run on the local machine; there is no deployment, so no
+  dashboards, alerts or production logs.
 - No authentication, no persistence, one patient per run, English only, command line only.
 
 ## Contact
