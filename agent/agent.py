@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from .corpus import Diary
 from .llm import LLM
 from .safety import attention_entries
-from .tools import TOOL_SCHEMAS, ToolBox
+from .tools import ToolBox
 from .verify import verify_claims
 
 SYSTEM = """You answer a clinician's questions about ONE patient's recovery diary.
@@ -55,8 +55,9 @@ def summarise(name: str, args: dict, out: dict | None) -> str:
     return "ok"
 
 
-def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8) -> Result:
-    box = ToolBox(diary)
+def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
+              retriever: str = "bm25", embedder=None) -> Result:
+    box = ToolBox(diary, retriever, embedder)
     result = Result(attention=[
         {"date": e.date, "text": e.text} for e in attention_entries(diary)
     ])
@@ -66,7 +67,7 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8) -> Resu
 
     for step in range(1, max_steps + 1):
         t0 = time.perf_counter()
-        reply = llm.complete(SYSTEM, messages, TOOL_SCHEMAS)
+        reply = llm.complete(SYSTEM, messages, box.schemas)
         model_ms = round((time.perf_counter() - t0) * 1000)
         result.steps += 1
         usage = reply.get("usage", {})

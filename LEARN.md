@@ -42,10 +42,12 @@ precision, recall, abstention, steps and tokens.
 
 ## Exercises (the part that makes it yours)
 
-1. **Embeddings.** Add a second retriever that uses embeddings, keep BM25, and compare
-   with `python3 -m evals.retrieval_eval`. BM25 already scores 1.00 on the 5 tuned questions,
-   so first write new questions in vocabulary the diary does not use ("physiotherapy",
-   "oedema") and measure both on those. Record the numbers, including if embeddings lose.
+1. **Embeddings (done 2026-12-07; now explain it).** `agent/embeddings.py`, the two new
+   indexes in `agent/retrieval.py` and `evals/retrieval_queries.json`; results in the README.
+   Make sure you can say why the hybrid lost to embeddings alone, why RRF uses ranks and not
+   scores, and why the search tool's description changes with the retriever. Then the open
+   part: run the agent evaluation with `--retriever embed` and see whether q6, q8 and q9
+   still abstain now that a search never comes back empty.
 2. **Harder data.** Add entries with typos, a negated statement ("no swelling today") and two
    similar events. Add questions that need them. Watch what breaks.
 3. **A new tool.** Add `compare_periods(start1, end1, start2, end2)` computed by code.

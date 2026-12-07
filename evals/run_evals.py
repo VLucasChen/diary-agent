@@ -19,13 +19,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 from agent.agent import run_agent
 from agent.corpus import load_diary
+from agent.embeddings import EmbeddingError, live_embedder
 from agent.llm import LLMError, make_llm
+from agent.retrieval import RETRIEVERS
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -76,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pause", type=float, default=0.0,
                     help="seconds to wait between questions (free-tier rate limits)")
     ap.add_argument("--out", default=str(ROOT / "results" / "latest.json"))
+    ap.add_argument("--retriever", choices=RETRIEVERS,
+                    default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
     args = ap.parse_args(argv)
 
     diary = load_diary(args.diary)
@@ -91,7 +96,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         llm = make_llm()
-    except LLMError as exc:
+        embedder = live_embedder(args.retriever)
+    except (LLMError, EmbeddingError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
@@ -100,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         if i and args.pause:
             time.sleep(args.pause)
         t0 = time.time()
-        result = run_agent(q["question"], diary, llm)
+        result = run_agent(q["question"], diary, llm, retriever=args.retriever, embedder=embedder)
         rows.append(score(q, result, time.time() - t0))
         r = rows[-1]
         print(f"{r['id']}: finished={r['finished']} claims={r['claims']} verified={r['verified']} "
@@ -110,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     verified = sum(r["verified"] for r in rows)
     recalls = [r["recall"] for r in rows if r["recall"] is not None]
     summary = {
-        "model": llm.model, "questions": len(rows),
+        "model": llm.model, "retriever": args.retriever, "questions": len(rows),
         "citation_precision": round(verified / claims, 3) if claims else None,
         "mean_gold_recall": round(sum(recalls) / len(recalls), 3) if recalls else None,
         "total_tokens": sum(r["tokens"] for r in rows),

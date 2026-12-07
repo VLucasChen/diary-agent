@@ -1,9 +1,14 @@
-"""BM25 keyword retrieval over diary entries.
+"""Three ways to search the diary, all with the same search() signature.
 
-Why BM25 and not embeddings: the corpus is one patient's diary (dozens of short
-entries) and the questions use the patient's own words, so exact-term matching is
-a strong baseline that needs no API call, no vector store and no cost. Embeddings
-are the first exercise in LEARN.md, measured against this baseline.
+BM25Index      keyword match. No API call, no cost, explainable. Misses synonyms
+               ("cane" vs "stick") and returns nothing when no word matches.
+EmbeddingIndex nearest entries by meaning (cosine similarity of embeddings). Finds
+               synonyms, but ALWAYS returns the closest entries, relevant or not.
+HybridIndex    reciprocal rank fusion of the two: an entry ranked high by either
+               search ranks high overall.
+
+The corpus is dozens of entries, so a Python list of vectors is the whole "vector
+store". evals/retrieval_eval.py measures the three against each other.
 """
 from __future__ import annotations
 
@@ -12,6 +17,7 @@ import re
 from collections import Counter
 
 from .corpus import Diary, Entry
+from .embeddings import DOCUMENT, QUERY, Embedder, cosine
 
 _STOP = frozenset(
     "a an and are as at be but by for from had has have i in is it its me my of on or so that the to was were with did do does how what when why which who where".split()
@@ -72,3 +78,63 @@ class BM25Index:
                 scored.append((score, entry))
         scored.sort(key=lambda p: (-p[0], p[1].date))
         return scored[:limit]
+
+
+def _in_range(entry: Entry, start: str | None, end: str | None) -> bool:
+    return not ((start and entry.date < start) or (end and entry.date > end))
+
+
+class EmbeddingIndex:
+    def __init__(self, diary: Diary, embedder: Embedder):
+        self.entries = list(diary.entries)
+        self.embedder = embedder
+        self.vectors = embedder.embed([e.text for e in self.entries], DOCUMENT)
+
+    def search(self, query: str, limit: int = 5, start: str | None = None,
+               end: str | None = None) -> list[tuple[float, Entry]]:
+        qv = self.embedder.embed([query], QUERY)[0]
+        scored = [(cosine(qv, v), e) for e, v in zip(self.entries, self.vectors)
+                  if _in_range(e, start, end)]
+        scored.sort(key=lambda p: (-p[0], p[1].date))
+        return scored[:limit]
+
+
+RRF_K = 60  # the constant from the original RRF paper; damps the gap between ranks 1 and 2
+
+
+class HybridIndex:
+    """Reciprocal rank fusion: score = sum over searches of 1 / (RRF_K + rank).
+
+    Uses ranks, not raw scores, so BM25 scores (unbounded) and cosine similarities
+    (-1 to 1) never have to be put on one scale.
+    """
+
+    def __init__(self, bm25: BM25Index, emb: EmbeddingIndex, depth: int = 20):
+        self.bm25, self.emb, self.depth = bm25, emb, depth
+
+    def search(self, query: str, limit: int = 5, start: str | None = None,
+               end: str | None = None) -> list[tuple[float, Entry]]:
+        fused: dict[str, float] = {}
+        by_date: dict[str, Entry] = {}
+        for index in (self.bm25, self.emb):
+            for rank, (_, e) in enumerate(index.search(query, self.depth, start, end), 1):
+                fused[e.date] = fused.get(e.date, 0.0) + 1 / (RRF_K + rank)
+                by_date[e.date] = e
+        scored = [(s, by_date[d]) for d, s in fused.items()]
+        scored.sort(key=lambda p: (-p[0], p[1].date))
+        return scored[:limit]
+
+
+RETRIEVERS = ("bm25", "embed", "hybrid")
+
+
+def make_index(diary: Diary, kind: str = "bm25", embedder: Embedder | None = None):
+    if kind == "bm25":
+        return BM25Index(diary)
+    if kind not in RETRIEVERS:
+        raise ValueError(f"unknown retriever {kind!r}; choose from {', '.join(RETRIEVERS)}")
+    if embedder is None:
+        from .embeddings import default_embedder
+        embedder = default_embedder()
+    emb = EmbeddingIndex(diary, embedder)
+    return emb if kind == "embed" else HybridIndex(BM25Index(diary), emb)

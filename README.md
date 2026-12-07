@@ -43,7 +43,10 @@ part is not getting an answer but knowing which parts of it to trust, and measur
   the agent searching repeatedly for something that is not there; checked on two held-out questions.
 - **Every run is traced step by step**: each tool call with its arguments and what came back, saved per question, which
   is how the evaluation's weak spots were diagnosed rather than guessed.
-- **48 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
+- **BM25, embeddings and hybrid retrieval measured side by side** on 33 queries. On the 13 that share no word with
+  the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
+  shows why.
+- **64 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
   tracing and both API adapters are tested without a key.
 
 ## What it looks like
@@ -80,7 +83,8 @@ flowchart LR
     M[pain_trend numbers, from code] --> O
 ```
 
-1. The model gets the question and four tools. It searches the diary (BM25 with date filters), opens single entries
+1. The model gets the question and four tools. It searches the diary (BM25 by default, or embeddings or a hybrid with
+   `--retriever`; all with date filters), opens single entries
    and asks for pain statistics; each entry it sees is recorded.
 2. It finishes by calling `submit_answer` with claims of the form *statement, date, quote*, or no claims if the diary
    does not answer the question.
@@ -92,10 +96,11 @@ flowchart LR
 |---|---|---|
 | Loop | [`agent/agent.py`](agent/agent.py) | Calls the model, runs tools, enforces a step limit |
 | Tools | [`agent/tools.py`](agent/tools.py) | Tool schemas and their implementations; errors go back to the model as data |
-| Retrieval | [`agent/retrieval.py`](agent/retrieval.py) | BM25 with light stemming, written from scratch |
+| Retrieval | [`agent/retrieval.py`](agent/retrieval.py) | BM25 with light stemming, written from scratch; embedding and hybrid (RRF) indexes |
 | Verification | [`agent/verify.py`](agent/verify.py) | Keeps a claim only if its date was retrieved and its quote is verbatim |
 | Safety flags | [`agent/safety.py`](agent/safety.py) | Finds worrying entries by keyword, shown verbatim |
 | Model client | [`agent/llm.py`](agent/llm.py) | Claude and Gemini over plain HTTPS behind one interface |
+| Embeddings | [`agent/embeddings.py`](agent/embeddings.py) | Gemini embeddings behind a cache file, so evaluation runs offline |
 | Evaluation | [`evals/`](evals) | Retrieval-only recall/MRR, and end-to-end precision, recall, abstention, cost |
 
 ## Engineering decisions
@@ -143,7 +148,7 @@ All three runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
   abstain questions stopped after 3 steps, and q1 to q5 stayed correct, so the rule did not make the model give up on
   questions that have an answer.
 - **Only partly followed,** and the trace shows how (below): the model asks for several searches per step, so q6's
-  5 steps in run 3 held 8 searches.
+  5 steps in run 3 held 7 searches.
 - **One run each.** Output varies between runs (q3 and q5 cited a different number of entries), so small differences
   in steps or tokens are noise.
 
@@ -163,7 +168,7 @@ step 5  submit_answer(note='The diary has no mention of any medication. ... The 
         diary appears not to record this information.')
 ```
 
-- **Steps undercount the work.** The prompt rule cut steps, but the model packs several searches into one step: 8
+- **Steps undercount the work.** The prompt rule cut steps, but the model packs several searches into one step: 7
   searches here. Tool calls per question, not steps, is the number to watch.
 - **The model checked the tool before concluding absence.** Step 3 searches for "pain", which it expects to find, to
   rule out a broken search; its note says so. Reasonable, and one call it could skip.
@@ -174,7 +179,44 @@ step 5  submit_answer(note='The diary has no mention of any medication. ... The 
 
 ### Retrieval only, no model
 
-`python3 -m evals.retrieval_eval`: top-k BM25 results against the gold dates of the 5 questions that have one.
+#### BM25 vs embeddings vs hybrid
+
+`python3 -m evals.retrieval_eval`, 2026-12-07, embeddings from `gemini-embedding-001` (768 dimensions). 33 queries,
+each with the diary dates that answer it: the 5 gold questions, 10 written in the diary's own words, and 18
+paraphrases ("strolled to a green space with no cane" for "walked to the park without the stick"). The split below is
+computed, not hand-labelled: a query "overlaps" if it shares any word with an answer entry after BM25's own
+tokenising and stemming.
+
+| Retriever | Queries | recall@1 | recall@3 | recall@5 | MRR |
+|---|---|---|---|---|---|
+| BM25 | overlap (20) | 0.85 | 1.00 | 1.00 | 0.92 |
+| BM25 | no overlap (13) | 0.00 | 0.00 | 0.00 | 0.00 |
+| Embeddings | overlap (20) | 1.00 | 1.00 | 1.00 | 1.00 |
+| Embeddings | no overlap (13) | 0.92 | 0.92 | 1.00 | 0.94 |
+| Hybrid (RRF) | overlap (20) | 1.00 | 1.00 | 1.00 | 1.00 |
+| Hybrid (RRF) | no overlap (13) | 0.54 | 0.77 | 0.92 | 0.68 |
+
+- **BM25's zero is by construction**, not a finding: it can only match words. The question was whether embeddings
+  recover those queries (13 of 13 in the top 5) without losing the ones BM25 gets (they did not lose any).
+- **The hybrid is worse than embeddings alone here, and the cause is the same as q8's.** For "aching by nightfall,
+  then it calmed down", BM25 ranks five wrong entries first on "then" and "down"; four of them are the same repeated
+  "Stiff first thing then loosened up" entry. Reciprocal rank fusion gives each of them credit for a top BM25 rank,
+  which outweighs the correct entry that only the embedding search found. Fusion helps when both searches are
+  sometimes right; on this data BM25 adds noise and nothing the embeddings miss.
+- **Not tuned.** The queries were written before any embedding result existed, and the hybrid uses the standard
+  RRF constant with equal weights. Weighting BM25 down would raise the hybrid's numbers, but choosing the weight on
+  these same 33 queries would just fit them.
+- **Easier than it looks.** The 42 entries contain only 19 distinct texts, the paraphrases were written by the
+  person who built the system, and there are 33 queries. Real notes with typos, negation and vocabulary nobody
+  anticipated are the real test.
+- **Not yet measured end to end.** In the agent the model already rewrites queries (it tried "ibuprofen",
+  "paracetamol", "tablets" for q6), which closes some of this gap. And with embeddings a search always returns
+  something, so "0 results" no longer signals absence; the tool description says so and asks the model to judge
+  relevance. Whether that changes the abstain questions needs an agent run with `--retriever embed`.
+
+#### Tuning BM25 on the gold questions
+
+Top-k BM25 results against the gold dates of the 5 questions that have one.
 
 | Change | recall@1 | recall@5 | MRR | missed |
 |---|---|---|---|---|
@@ -191,9 +233,9 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 48 tests, no network
+python3 -m unittest discover -s tests -t .      # 64 tests, no network
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
-python3 -m evals.retrieval_eval                 # retrieval quality, no model
+python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
 ```
 
 With a live model, set the key in your own shell and never commit it:
@@ -205,7 +247,9 @@ python3 -m evals.run_evals                      # writes results/latest.json, wi
 python3 -m evals.show_trace q6                  # every step and tool call for one question
 ```
 
-`agent.cli` takes `--trace` to print the same for a single question.
+`agent.cli` takes `--trace` to print the same for a single question. Both take `--retriever bm25|embed|hybrid`
+(default `bm25`). Anything but `bm25` embeds each search query live, so it needs `GEMINI_API_KEY` even when Claude
+answers. After changing the diary or the queries, refresh the cache with `python3 -m evals.build_embeddings`.
 
 Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_PROVIDER=anthropic|gemini`. Models:
 `DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-2.5-flash`). For the Gemini free
@@ -221,7 +265,7 @@ tier, `--pause 10` spaces out questions, and 429 responses are retried after the
 | Language | Python 3.10+, standard library only |
 | Models | Anthropic Messages API and Google Gemini `generateContent`, called over raw HTTPS with `urllib` |
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
-| Retrieval | BM25 written from scratch, light stemming, date filters |
+| Retrieval | BM25 written from scratch (light stemming, date filters); Gemini embeddings with cosine similarity; hybrid by reciprocal rank fusion. No vector database: the vectors are a Python list |
 | Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval |
 | Observability | Per-step trace (latency, tokens, tool arguments and outcomes, step-limit and early-stop markers) saved with each evaluation |
 | Quality | `unittest` with a scripted model and mocked HTTP, mutation-checked; GitHub Actions on Python 3.10 and 3.13 |
@@ -232,11 +276,10 @@ tier, `--pause 10` spaces out questions, and 429 responses are retried after the
   swelling today") and near-duplicate events, so expect lower scores on them.
 - **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
   statement; a real quote attached to a wrong claim would pass.
-- **Keyword retrieval only.** Stemming links "walked" and "walking" but not "swelling" and "swollen", and nothing links
-  "physio" to "physiotherapy". An embedding retriever compared against BM25 is the first exercise in
-  [LEARN.md](LEARN.md).
-- **The Gemini adapter has not been run against the live API.** It is tested against the published format with HTTP
-  mocked; the evaluation numbers above are from Claude.
+- **The agent still searches with BM25 by default.** Embeddings win the retrieval evaluation, but an agent run with
+  them has not been done yet, and BM25 needs no key and no network.
+- **The Gemini chat adapter has not been run against the live API.** It is tested against the published format with
+  HTTP mocked; the agent evaluation numbers above are from Claude. (The Gemini embeddings call has been run live.)
 - **Tracing, not monitoring.** Traces are saved per run on the local machine; there is no deployment, so no
   dashboards, alerts or production logs.
 - No authentication, no persistence, one patient per run, English only, command line only.

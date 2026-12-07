@@ -1,11 +1,12 @@
 """The tools the model may call. Numbers come from here, never from the model."""
 from __future__ import annotations
 
+import copy
 from datetime import date as _date
 from statistics import mean
 
 from .corpus import Diary
-from .retrieval import BM25Index
+from .retrieval import make_index
 
 MAX_RESULTS = 10
 
@@ -77,12 +78,34 @@ def _iso(value) -> str:
     return _date.fromisoformat(value).isoformat()
 
 
+# The search tool must describe how it behaves: with BM25, "no results" means no word
+# matched; with embeddings, results ALWAYS come back, so the model has to judge whether
+# they are relevant. A description that hid this would invite citing the nearest
+# unrelated entry as evidence.
+SEARCH_DESCRIPTIONS = {
+    "bm25": TOOL_SCHEMAS[0]["description"],
+    "embed": ("Search the diary by meaning (embeddings), so synonyms match. It ALWAYS returns "
+              "the closest entries, even when none is relevant: read them and judge relevance "
+              "yourself before using them."),
+    "hybrid": ("Search the diary by keywords and by meaning combined, so synonyms match. It "
+               "usually returns entries even when none is relevant: read them and judge "
+               "relevance yourself before using them."),
+}
+
+
+def tool_schemas(retriever: str = "bm25") -> list[dict]:
+    schemas = copy.deepcopy(TOOL_SCHEMAS)
+    schemas[0]["description"] = SEARCH_DESCRIPTIONS[retriever]
+    return schemas
+
+
 class ToolBox:
     """Runs tools and remembers which entries the model has actually seen."""
 
-    def __init__(self, diary: Diary):
+    def __init__(self, diary: Diary, retriever: str = "bm25", embedder=None):
         self.diary = diary
-        self.index = BM25Index(diary)
+        self.index = make_index(diary, retriever, embedder)
+        self.schemas = tool_schemas(retriever)
         self.seen: set[str] = set()
 
     def call(self, name: str, args: dict) -> dict:
