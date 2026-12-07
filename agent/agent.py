@@ -1,6 +1,7 @@
 """The agent loop: ask, let the model call tools, stop when it submits an answer."""
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 
 from .corpus import Diary
@@ -33,6 +34,25 @@ class Result:
     input_tokens: int = 0
     output_tokens: int = 0
     finished: bool = False                           # False = never called submit_answer
+    trace: list = field(default_factory=list)        # one record per model step, see below
+
+
+def summarise(name: str, args: dict, out: dict | None) -> str:
+    """A one-line, human-readable outcome for a tool call, for the trace."""
+    if name == "submit_answer":
+        return f"{len(args.get('claims') or [])} claim(s) submitted"
+    if out is None:
+        return "not run"
+    if "error" in out:
+        return f"error: {out['error']}"
+    if name == "search_entries":
+        dates = [r["date"] for r in out.get("results", [])]
+        return f"{len(dates)} result(s)" + (f": {', '.join(dates)}" if dates else "")
+    if name == "get_entry":
+        return f"entry {out.get('date')}"
+    if name == "pain_trend":
+        return f"{out.get('entries')} entries, pain {out.get('first_pain')} -> {out.get('last_pain')}"
+    return "ok"
 
 
 def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8) -> Result:
@@ -44,27 +64,41 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8) -> Resu
     submitted: dict | None = None
     seen_at_submit: set[str] = set()
 
-    for _ in range(max_steps):
+    for step in range(1, max_steps + 1):
+        t0 = time.perf_counter()
         reply = llm.complete(SYSTEM, messages, TOOL_SCHEMAS)
+        model_ms = round((time.perf_counter() - t0) * 1000)
         result.steps += 1
         usage = reply.get("usage", {})
         result.input_tokens += usage.get("input_tokens", 0)
         result.output_tokens += usage.get("output_tokens", 0)
+        record = {"step": step, "model_ms": model_ms,
+                  "input_tokens": usage.get("input_tokens", 0),
+                  "output_tokens": usage.get("output_tokens", 0), "calls": []}
+        result.trace.append(record)
 
         content = reply.get("content", [])
         messages.append({"role": "assistant", "content": content})
         tool_uses = [b for b in content if b.get("type") == "tool_use"]
         if not tool_uses:
+            text = " ".join(b.get("text", "") for b in content if b.get("type") == "text")
+            record["stopped_without_submit"] = text[:200]
             break  # the model stopped without submitting
 
         outputs = []
         for block in tool_uses:
             if block["name"] == "submit_answer":
                 submitted = block.get("input", {})
+                record["calls"].append({"tool": "submit_answer", "args": {"note": submitted.get("note", "")},
+                                        "outcome": summarise("submit_answer", submitted, None)})
                 # Only entries seen BEFORE this block count as sources.
                 seen_at_submit = set(box.seen)
                 break
+            t1 = time.perf_counter()
             out = box.call(block["name"], block.get("input", {}))
+            record["calls"].append({"tool": block["name"], "args": block.get("input", {}),
+                                    "outcome": summarise(block["name"], block.get("input", {}), out),
+                                    "ms": round((time.perf_counter() - t1) * 1000)})
             result.tool_calls += 1
             if block["name"] == "pain_trend" and "error" not in out:
                 result.metrics.append(out)
@@ -77,4 +111,6 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8) -> Resu
         result.finished = True
         result.note = str(submitted.get("note", ""))
         result.claims, result.dropped = verify_claims(submitted.get("claims", []), diary, seen_at_submit)
+    elif result.trace and not result.trace[-1].get("stopped_without_submit"):
+        result.trace[-1]["hit_step_limit"] = True
     return result

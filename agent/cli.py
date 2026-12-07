@@ -8,6 +8,7 @@ from pathlib import Path
 from .agent import run_agent
 from .corpus import load_diary
 from .llm import LLMError, make_llm
+from .trace import format_trace
 
 DEFAULT_DIARY = Path(__file__).resolve().parent.parent / "data" / "synthetic_diary.json"
 
@@ -17,6 +18,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("question")
     ap.add_argument("--diary", default=str(DEFAULT_DIARY))
     ap.add_argument("--max-steps", type=int, default=8)
+    ap.add_argument("--trace", action="store_true", help="print every step and tool call")
     args = ap.parse_args(argv)
 
     try:
@@ -45,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
               f"over {m['entries']} entries, {m['start_date']} to {m['end_date']}")
     if r.note:
         print(f"\nnote: {r.note}")
+    if args.trace:
+        print("\ntrace:\n" + format_trace(r.trace))
     print(f"\n{r.steps} steps, {r.tool_calls} tool calls, "
           f"{r.input_tokens} in / {r.output_tokens} out tokens")
     return 0

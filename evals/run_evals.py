@@ -59,6 +59,7 @@ def score(q: dict, result, seconds: float) -> dict:
         "recall": (len(gold & cited) / len(gold)) if gold else None,
         "steps": result.steps, "tokens": result.input_tokens + result.output_tokens,
         "seconds": round(seconds, 1),
+        "trace": result.trace,
     }
     if q.get("expect_abstain"):
         row["abstained"] = result.finished and not result.claims
