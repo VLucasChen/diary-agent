@@ -11,7 +11,7 @@
   <a href="#how-it-works"><b>How it works</b></a> ·
   <a href="#engineering-decisions"><b>Decisions</b></a> ·
   <a href="#evaluation"><b>Evaluation</b></a> ·
-  <a href="LEARN.md"><b>Learning notes</b></a>
+  <a href="#roadmap"><b>Roadmap</b></a>
 </p>
 
 <p align="center">
@@ -28,7 +28,8 @@ to check. diary-agent lets the model search the diary with tools, but every stat
 verbatim quote from an entry it actually retrieved, and the code drops any statement that cannot show one. The hard
 part is not getting an answer but knowing which parts of it to trust, and measuring that.
 
-*A personal project (2026) to learn agents, retrieval and LLM evaluation by building them without a framework.*
+*Personal project, 2026. Built without an agent framework, so every model call, tool call and token can be traced,
+tested and measured.*
 
 > **Synthetic data only. Not a medical device.** It reports what a patient wrote. It does not diagnose, treat or
 > give advice, and its safety keyword list would need clinical review before any real use.
@@ -45,7 +46,7 @@ part is not getting an answer but knowing which parts of it to trust, and measur
   is how the evaluation's weak spots were diagnosed rather than guessed.
 - **BM25, embeddings and hybrid retrieval measured side by side** on 33 queries. On the 13 that share no word with
   the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
-  shows why.
+  shows why. Inside the agent, embeddings cut tool calls by a quarter at the same token cost.
 - **64 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
   tracing and both API adapters are tested without a key.
 
@@ -122,6 +123,16 @@ flowchart LR
 
 ## Evaluation
 
+| What | Result |
+|---|---|
+| Answerable questions (5) | All correct in every run, citation precision 1.0 |
+| Unanswerable questions (3) | Refused in every run that asked them, with BM25 and with embeddings |
+| Prompt rule against over-searching | q6 tokens 19,363 → 10,892 (−44%), held-out q8 and q9 stop in 3 steps |
+| Retrieval, paraphrased queries (13) | recall@5: BM25 0.00, embeddings 1.00, hybrid 0.92 |
+| Embeddings inside the agent | Tool calls 41 → 31, total tokens unchanged |
+
+Details, method and caveats for each follow.
+
 ### End to end, live model
 
 `claude-sonnet-5-5`, 2026-12-06, `python3 -m evals.run_evals`. Run 1 used the original prompt and 7 questions. Run 2
@@ -152,7 +163,7 @@ All three runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
 - **One run each.** Output varies between runs (q3 and q5 cited a different number of entries), so small differences
   in steps or tokens are noise.
 
-### Run 4: the same agent with embedding search
+### Embedding search inside the agent (run 4)
 
 2026-12-07, `python3 -m evals.run_evals --retriever embed`: same model, prompt and questions as run 3; only the search
 tool changed (embeddings, and a description telling the model that results always come back and it must judge
@@ -279,8 +290,8 @@ python3 -m evals.show_trace q6                  # every step and tool call for o
 answers. After changing the diary or the queries, refresh the cache with `python3 -m evals.build_embeddings`.
 
 Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_PROVIDER=anthropic|gemini`. Models:
-`DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`; Google retired `gemini-2.5-flash` for new users). For the Gemini free
-tier, `--pause 10` spaces out questions, and 429 responses are retried after the delay the server suggests.
+`DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). For the Gemini free tier, `--pause 10` spaces out questions, and
+429 responses are retried after the delay the server suggests.
 
 > On the Gemini free tier, Google may use prompts and responses to improve its products. This repository only ever
 > sends the synthetic diary. Do not point it at real patient data.
@@ -311,6 +322,21 @@ tier, `--pause 10` spaces out questions, and 429 responses are retried after the
 - **Tracing, not monitoring.** Traces are saved per run on the local machine; there is no deployment, so no
   dashboards, alerts or production logs.
 - No authentication, no persistence, one patient per run, English only, command line only.
+
+## Roadmap
+
+In order of what they would change:
+
+1. **Catch unsupported claims, not just invented quotes.** The verifier proves a quote exists, not that it supports
+   the statement. Next: a test suite of real-quote, wrong-claim cases, then a check that can fail them.
+2. **Harder data.** Entries with typos, negation ("no swelling today") and similar events on different dates, with
+   questions that depend on them. The current scores are expected to drop; the point is to see where.
+3. **Repeated runs.** Each configuration was run once. Running each several times would turn "looks like noise" into
+   a measured spread.
+4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
+   (tokens) and the retrieval evaluation (recall).
+5. **A service boundary.** `run_agent` behind an HTTP endpoint with request logging, so traces become production
+   monitoring rather than local files.
 
 ## Contact
 
