@@ -67,7 +67,7 @@ class AnthropicLLM:
 
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
+GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 def to_gemini_request(system: str, messages: list, tools: list) -> dict:

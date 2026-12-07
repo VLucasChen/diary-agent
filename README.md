@@ -152,6 +152,35 @@ All three runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
 - **One run each.** Output varies between runs (q3 and q5 cited a different number of entries), so small differences
   in steps or tokens are noise.
 
+### Run 4: the same agent with embedding search
+
+2026-12-07, `python3 -m evals.run_evals --retriever embed`: same model, prompt and questions as run 3; only the search
+tool changed (embeddings, and a description telling the model that results always come back and it must judge
+relevance). Steps / tool calls / tokens, run 3 (BM25) vs run 4 (embeddings):
+
+| Question | Run 3, BM25 | Run 4, embeddings |
+|---|---|---|
+| q1 to q5 (answerable) | all correct; 13 steps, 20 calls, 24,632 tokens | all correct; 11 steps, 16 calls, 23,734 tokens |
+| q6 (abstain) | abstained; 5, 8, 8,101 | abstained; 3, 4, 7,025 |
+| q7 (stats) | correct; 2, 4, 3,209 | correct; 2, 4, 3,387 |
+| q8 (abstain) | abstained; 3, 5, 4,794 | abstained; 3, 4, 7,253 |
+| q9 (abstain) | abstained; 3, 4, 3,984 | abstained; 2, 3, 3,245 |
+| **Total** | **41 tool calls, 44,720 tokens** | **31 tool calls, 44,644 tokens** |
+
+Citation precision and gold recall stayed 1.0.
+
+- **The abstain questions still abstain** without the "0 results" signal. The model read what came back and
+  rejected it: for q8 its note names the closest entry (a physio visit) and explains why it is not an answer, rather
+  than citing it.
+- **Fewer searches, same cost.** Tool calls fell by a quarter and q6 needed 3 searches instead of 7, with no
+  sanity-check search (a search that returns entries shows the tool works). But every embedding search returns full
+  entries, usually 10 because the model asks for the maximum, so each one costs more input tokens. q8 went up 51%.
+  Total tokens did not move.
+- **What it would take to cut cost too:** a similarity threshold so irrelevant entries are not returned, or a lower
+  result cap. Both trade against recall and need their own measurement.
+- **One run each**, and the earlier runs show a few hundred tokens of run-to-run noise per question, so read the
+  per-question differences loosely and the totals as "no change".
+
 ### What the trace showed
 
 `python3 -m evals.show_trace q6` after run 3 (abridged):
@@ -209,10 +238,8 @@ tokenising and stemming.
 - **Easier than it looks.** The 42 entries contain only 19 distinct texts, the paraphrases were written by the
   person who built the system, and there are 33 queries. Real notes with typos, negation and vocabulary nobody
   anticipated are the real test.
-- **Not yet measured end to end.** In the agent the model already rewrites queries (it tried "ibuprofen",
-  "paracetamol", "tablets" for q6), which closes some of this gap. And with embeddings a search always returns
-  something, so "0 results" no longer signals absence; the tool description says so and asks the model to judge
-  relevance. Whether that changes the abstain questions needs an agent run with `--retriever embed`.
+- **The agent closes most of this gap itself.** The model rewrites queries (it tried "ibuprofen", "paracetamol",
+  "tablets" for q6), so a large retrieval gain became no accuracy change end to end; see run 4 above.
 
 #### Tuning BM25 on the gold questions
 
@@ -252,7 +279,7 @@ python3 -m evals.show_trace q6                  # every step and tool call for o
 answers. After changing the diary or the queries, refresh the cache with `python3 -m evals.build_embeddings`.
 
 Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_PROVIDER=anthropic|gemini`. Models:
-`DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-2.5-flash`). For the Gemini free
+`DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`; Google retired `gemini-2.5-flash` for new users). For the Gemini free
 tier, `--pause 10` spaces out questions, and 429 responses are retried after the delay the server suggests.
 
 > On the Gemini free tier, Google may use prompts and responses to improve its products. This repository only ever
@@ -276,8 +303,9 @@ tier, `--pause 10` spaces out questions, and 429 responses are retried after the
   swelling today") and near-duplicate events, so expect lower scores on them.
 - **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
   statement; a real quote attached to a wrong claim would pass.
-- **The agent still searches with BM25 by default.** Embeddings win the retrieval evaluation, but an agent run with
-  them has not been done yet, and BM25 needs no key and no network.
+- **The agent still searches with BM25 by default.** With embeddings it stayed correct, abstained correctly and used a
+  quarter fewer tool calls at the same token cost (run 4), on one run of 9 questions. BM25 needs no key and no network,
+  and nothing here shows embeddings are worth that dependency for the agent yet.
 - **The Gemini chat adapter has not been run against the live API.** It is tested against the published format with
   HTTP mocked; the agent evaluation numbers above are from Claude. (The Gemini embeddings call has been run live.)
 - **Tracing, not monitoring.** Traces are saved per run on the local machine; there is no deployment, so no

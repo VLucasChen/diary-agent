@@ -106,7 +106,11 @@ def main(argv: list[str] | None = None) -> int:
         if i and args.pause:
             time.sleep(args.pause)
         t0 = time.time()
-        result = run_agent(q["question"], diary, llm, retriever=args.retriever, embedder=embedder)
+        try:
+            result = run_agent(q["question"], diary, llm, retriever=args.retriever, embedder=embedder)
+        except (LLMError, EmbeddingError) as exc:
+            print(f"error on {q['id']}: {exc}", file=sys.stderr)
+            return 2
         rows.append(score(q, result, time.time() - t0))
         r = rows[-1]
         print(f"{r['id']}: finished={r['finished']} claims={r['claims']} verified={r['verified']} "
