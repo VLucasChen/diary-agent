@@ -46,7 +46,8 @@ tested and measured.*
   is how the evaluation's weak spots were diagnosed rather than guessed.
 - **BM25, embeddings and hybrid retrieval measured side by side** on 33 queries. On the 13 that share no word with
   the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
-  shows why. Inside the agent, embeddings cut tool calls by a quarter at the same token cost.
+  shows why. Inside the agent, all three answered identically; embeddings cut tool calls by a quarter at the same
+  token cost, and the hybrid used the most tokens.
 - **64 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
   tracing and both API adapters are tested without a key.
 
@@ -129,7 +130,7 @@ flowchart LR
 | Unanswerable questions (3) | Refused in every run that asked them, with BM25 and with embeddings |
 | Prompt rule against over-searching | q6 tokens 19,363 → 10,892 (−44%), held-out q8 and q9 stop in 3 steps |
 | Retrieval, paraphrased queries (13) | recall@5: BM25 0.00, embeddings 1.00, hybrid 0.92 |
-| Embeddings inside the agent | Tool calls 41 → 31, total tokens unchanged |
+| BM25 / embeddings / hybrid inside the agent | Same answers; tool calls 41 / 31 / 33, tokens 44,720 / 44,644 / 48,147 |
 
 Details, method and caveats for each follow.
 
@@ -163,22 +164,22 @@ All three runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
 - **One run each.** Output varies between runs (q3 and q5 cited a different number of entries), so small differences
   in steps or tokens are noise.
 
-### Embedding search inside the agent (run 4)
+### Embedding and hybrid search inside the agent (runs 4 and 5)
 
-2026-12-07, `python3 -m evals.run_evals --retriever embed`: same model, prompt and questions as run 3; only the search
-tool changed (embeddings, and a description telling the model that results always come back and it must judge
-relevance). Steps / tool calls / tokens, run 3 (BM25) vs run 4 (embeddings):
+`python3 -m evals.run_evals --retriever embed` (run 4, 2026-12-07) and `--retriever hybrid` (run 5, 2026-12-08):
+same model, prompt and questions as run 3; only the search tool changed (and its description, which tells the model
+that results always come back and it must judge relevance). Steps / tool calls / tokens:
 
-| Question | Run 3, BM25 | Run 4, embeddings |
-|---|---|---|
-| q1 to q5 (answerable) | all correct; 13 steps, 20 calls, 24,632 tokens | all correct; 11 steps, 16 calls, 23,734 tokens |
-| q6 (abstain) | abstained; 5, 8, 8,101 | abstained; 3, 4, 7,025 |
-| q7 (stats) | correct; 2, 4, 3,209 | correct; 2, 4, 3,387 |
-| q8 (abstain) | abstained; 3, 5, 4,794 | abstained; 3, 4, 7,253 |
-| q9 (abstain) | abstained; 3, 4, 3,984 | abstained; 2, 3, 3,245 |
-| **Total** | **41 tool calls, 44,720 tokens** | **31 tool calls, 44,644 tokens** |
+| Question | Run 3, BM25 | Run 4, embeddings | Run 5, hybrid |
+|---|---|---|---|
+| q1 to q5 (answerable) | all correct; 13, 20, 24,632 | all correct; 11, 16, 23,734 | all correct; 12, 17, 26,612 |
+| q6 (abstain) | abstained; 5, 8, 8,101 | abstained; 3, 4, 7,025 | abstained; 3, 4, 7,014 |
+| q7 (stats) | correct; 2, 4, 3,209 | correct; 2, 4, 3,387 | correct; 2, 4, 3,357 |
+| q8 (abstain) | abstained; 3, 5, 4,794 | abstained; 3, 4, 7,253 | abstained; 3, 4, 5,603 |
+| q9 (abstain) | abstained; 3, 4, 3,984 | abstained; 2, 3, 3,245 | abstained; 3, 4, 5,561 |
+| **Total** | **41 calls, 44,720 tokens** | **31 calls, 44,644 tokens** | **33 calls, 48,147 tokens** |
 
-Citation precision and gold recall stayed 1.0.
+Citation precision and gold recall stayed 1.0 in all three.
 
 - **The abstain questions still abstain** without the "0 results" signal. The model read what came back and
   rejected it: for q8 its note names the closest entry (a physio visit) and explains why it is not an answer, rather
@@ -187,10 +188,14 @@ Citation precision and gold recall stayed 1.0.
   sanity-check search (a search that returns entries shows the tool works). But every embedding search returns full
   entries, usually 10 because the model asks for the maximum, so each one costs more input tokens. q8 went up 51%.
   Total tokens did not move.
+- **The hybrid cost the most and gained nothing,** matching the retrieval evaluation: BM25's extra hits are noise the
+  model has to read. It also shows the verifier's gap. For q9 (weight) the hybrid returned "Leg felt heavy"; the model
+  rejected it ("describes a sensation and not body weight"), but had it cited that entry, the quote is real and would
+  have passed verification. Here the model's judgement, not the code, kept the answer clean.
 - **What it would take to cut cost too:** a similarity threshold so irrelevant entries are not returned, or a lower
   result cap. Both trade against recall and need their own measurement.
 - **One run each**, and the earlier runs show a few hundred tokens of run-to-run noise per question, so read the
-  per-question differences loosely and the totals as "no change".
+  per-question differences loosely; BM25 and embeddings are "no change", the hybrid's +8% is the one total that moved.
 
 ### What the trace showed
 
@@ -250,7 +255,7 @@ tokenising and stemming.
   person who built the system, and there are 33 queries. Real notes with typos, negation and vocabulary nobody
   anticipated are the real test.
 - **The agent closes most of this gap itself.** The model rewrites queries (it tried "ibuprofen", "paracetamol",
-  "tablets" for q6), so a large retrieval gain became no accuracy change end to end; see run 4 above.
+  "tablets" for q6), so a large retrieval gain became no accuracy change end to end; see runs 4 and 5 above.
 
 #### Tuning BM25 on the gold questions
 
@@ -316,9 +321,9 @@ suggests.
   on them.
 - **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
   statement; a real quote attached to a wrong claim would pass.
-- **The agent still searches with BM25 by default.** With embeddings it stayed correct, abstained correctly and used a
-  quarter fewer tool calls at the same token cost (run 4), on one run of 9 questions. BM25 needs no key and no network,
-  and nothing here shows embeddings are worth that dependency for the agent yet.
+- **The agent still searches with BM25 by default.** With embeddings and with the hybrid it gave the same answers
+  (runs 4 and 5, one run each of 9 questions); embeddings used fewer tool calls at the same cost, the hybrid used more
+  tokens. BM25 needs no key and no network, and nothing here shows either alternative is worth that dependency yet.
 - **The Gemini chat adapter has not been run against the live API.** It is tested against the published format with
   HTTP mocked; the agent evaluation numbers above are from Claude. (The Gemini embeddings call has been run live.)
 - **Tracing, not monitoring.** Traces are saved per run on the local machine; there is no deployment, so no
