@@ -48,7 +48,7 @@ tested and measured.*
   the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
   shows why. Inside the agent, all three answered identically; embeddings cut tool calls by a quarter at the same
   token cost, and the hybrid used the most tokens.
-- **65 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
+- **67 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
   tracing and both API adapters are tested without a key.
 
 ## What it looks like
@@ -75,19 +75,19 @@ The attention block comes from code over the whole diary, not from the model, so
 ```mermaid
 flowchart LR
     Q[Question] --> L[Agent loop]
-    L -->|tool call| T["Tools<br/>search_entries · get_entry · pain_trend"]
+    L -->|tool call| T["Tools<br/>search_entries · get_entry · pain_trend · compare_periods"]
     T -->|results, recorded as seen| L
     L -->|submit_answer| V{"Verify each claim<br/>date retrieved? quote verbatim?"}
     V -->|yes| K[Kept claims with quotes]
     V -->|no| D[Dropped, with the reason]
     S[Safety keywords over whole diary] --> O[Answer]
     K --> O
-    M[pain_trend numbers, from code] --> O
+    M[pain_trend / compare_periods numbers, from code] --> O
 ```
 
-1. The model gets the question and four tools. It searches the diary (BM25 by default, or embeddings or a hybrid with
+1. The model gets the question and five tools. It searches the diary (BM25 by default, or embeddings or a hybrid with
    `--retriever`; all with date filters), opens single entries
-   and asks for pain statistics; each entry it sees is recorded.
+   and asks for pain statistics for one period or a comparison of two; each entry it sees is recorded.
 2. It finishes by calling `submit_answer` with claims of the form *statement, date, quote*, or no claims if the diary
    does not answer the question.
 3. Code checks each claim: the date must have been retrieved before the submit call, and the quote must appear in that
@@ -112,8 +112,9 @@ flowchart LR
   the retrieved-first check or the same-turn rule each makes tests fail.
 - **Sources must be retrieved first.** A quote that happens to match an entry the model never looked up is still
   dropped, because the model could only have known it from somewhere else.
-- **Numbers come from code.** Pain trends are computed by the `pain_trend` tool and reported as returned; the model
-  never writes a number.
+- **Numbers come from code.** Pain trends are computed by the `pain_trend` tool, and the change between two periods
+  by `compare_periods` (second minus first), and reported as returned; the model never does the arithmetic.
+  `compare_periods` was added after the agent evaluation runs below.
 - **Safety is not left to the model.** Worrying entries are found over the whole diary, whatever was asked, so a
   summary cannot soften or omit them.
 - **Abstaining is a valid answer,** and three evaluation questions exist only to check that the agent refuses.
@@ -278,7 +279,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 65 tests, no network
+python3 -m unittest discover -s tests -t .      # 67 tests, no network
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
 ```

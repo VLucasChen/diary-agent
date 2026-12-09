@@ -34,6 +34,26 @@ class ToolTests(unittest.TestCase):
         out = self.box.call("search_entries", {"query": "knee walked exercises", "limit": 999})
         self.assertLessEqual(len(out["results"]), 10)
 
+    def test_compare_periods_computes_difference(self):
+        out = self.box.call("compare_periods", {
+            "first_start": "2026-01-01", "first_end": "2026-01-01",
+            "second_start": "2026-01-02", "second_end": "2026-01-03"
+        })
+        self.assertEqual(out["first_period"]["mean_pain"], 8.0)
+        self.assertEqual(out["second_period"]["mean_pain"], 5.0)
+        self.assertEqual(out["first_period"]["mean_mobility"], 2.0)
+        self.assertEqual(out["second_period"]["mean_mobility"], 5.0)
+        self.assertEqual(out["pain_diff"], -3.0)
+        self.assertEqual(out["mobility_diff"], 3.0)
+
+    def test_compare_periods_reports_empty_period(self):
+        out = self.box.call("compare_periods", {
+            "first_start": "2026-01-01", "first_end": "2026-01-02",
+            "second_start": "2026-01-10", "second_end": "2026-01-11"
+        })
+        self.assertIn("second period", out["error"])
+
+
 
 if __name__ == "__main__":
     unittest.main()

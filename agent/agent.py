@@ -52,6 +52,11 @@ def summarise(name: str, args: dict, out: dict | None) -> str:
         return f"entry {out.get('date')}"
     if name == "pain_trend":
         return f"{out.get('entries')} entries, pain {out.get('first_pain')} -> {out.get('last_pain')}"
+    if name == "compare_periods":
+        return f"{out.get('first_period').get('start_date')} -> {out.get('first_period').get('end_date')} vs " \
+               f"{out.get('second_period').get('start_date')} -> {out.get('second_period').get('end_date')}: " \
+               f"pain: {out.get('first_period').get('mean_pain')} -> {out.get('second_period').get('mean_pain')}" \
+               f"; mobility: {out.get('first_period').get('mean_mobility')} -> {out.get('second_period').get('mean_mobility')}"
     return "ok"
 
 

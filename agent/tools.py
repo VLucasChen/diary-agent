@@ -44,6 +44,21 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "compare_periods",
+        "description": (
+            "Compare statistics for pain and mobility between two periods. "
+            "Date format is ISO (YYYY-MM-DD). The first period is from first_start to first_end, inclusive. "
+            "The second period is from second_start to second_end, inclusive. "
+            "The difference is the average pain and mobility in the second period minus those in the first period. "
+            "Computed by code, can be quoted directly."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {"first_start": {"type": "string"}, "first_end": {"type": "string"}, "second_start": {"type": "string"}, "second_end": {"type": "string"}},
+            "required": ["first_start", "first_end", "second_start", "second_end"],
+        },
+    },
+    {
         "name": "submit_answer",
         "description": (
             "Finish. Give claims, each supported by a verbatim quote from one retrieved entry. "
@@ -116,6 +131,8 @@ class ToolBox:
                 return self._get(args)
             if name == "pain_trend":
                 return self._trend(args)
+            if name == "compare_periods":
+                return self.compare_periods(args)
             return {"error": f"unknown tool {name!r}"}
         except (ValueError, TypeError, KeyError) as exc:
             # Returned to the model so it can correct itself, not raised.
@@ -153,3 +170,17 @@ class ToolBox:
             "mean_pain": round(mean(pain), 2), "min_pain": min(pain), "max_pain": max(pain),
             "first_mobility": mob[0], "last_mobility": mob[-1], "mean_mobility": round(mean(mob), 2),
         }
+
+    def compare_periods(self, a: dict) -> dict:
+        first = self._trend({"start_date": a["first_start"], "end_date": a["first_end"]})
+        second = self._trend({"start_date": a["second_start"], "end_date": a["second_end"]})
+        if "error" in first:
+            return {"error": f"first period: {first['error']}"}
+        if "error" in second:
+            return {"error": f"second period: {second['error']}"}
+        return {
+            "first_period": first, "second_period": second,
+            "pain_diff": round(second["mean_pain"] - first["mean_pain"], 2),
+            "mobility_diff": round(second["mean_mobility"] - first["mean_mobility"], 2),
+        }
+
