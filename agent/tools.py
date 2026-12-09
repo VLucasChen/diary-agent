@@ -50,11 +50,15 @@ TOOL_SCHEMAS = [
             "Date format is ISO (YYYY-MM-DD). The first period is from first_start to first_end, inclusive. "
             "The second period is from second_start to second_end, inclusive. "
             "The difference is the average pain and mobility in the second period minus those in the first period. "
-            "Computed by code, can be quoted directly."
+            "Computed by code and shown to the clinician exactly as returned, so do not restate "
+            "these numbers in your claims."
         ),
         "input_schema": {
             "type": "object",
-            "properties": {"first_start": {"type": "string"}, "first_end": {"type": "string"}, "second_start": {"type": "string"}, "second_end": {"type": "string"}},
+            "properties": {
+                "first_start": {"type": "string"}, "first_end": {"type": "string"},
+                "second_start": {"type": "string"}, "second_end": {"type": "string"},
+            },
             "required": ["first_start", "first_end", "second_start", "second_end"],
         },
     },

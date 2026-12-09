@@ -56,6 +56,27 @@ class AgentLoopTests(unittest.TestCase):
         r = run_agent("trend?", tiny_diary(), llm)
         self.assertEqual(r.metrics[0]["first_pain"], 8)
 
+    def test_compare_periods_output_is_kept_for_display(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "compare_periods", first_start="2026-01-01", first_end="2026-01-01",
+                           second_start="2026-01-02", second_end="2026-01-03")),
+            reply(tool_use("b", "submit_answer", claims=[])),
+        ])
+        r = run_agent("did pain improve?", tiny_diary(), llm)
+        self.assertEqual(len(r.comparisons), 1)
+        self.assertEqual(r.comparisons[0]["pain_diff"], -3.0)
+        self.assertEqual(r.metrics, [])
+
+    def test_failed_compare_periods_is_not_displayed(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "compare_periods", first_start="2026-01-01", first_end="2026-01-01",
+                           second_start="2026-05-01", second_end="2026-05-02")),
+            reply(tool_use("b", "submit_answer", claims=[])),
+        ])
+        r = run_agent("did pain improve?", tiny_diary(), llm)
+        self.assertEqual(r.comparisons, [])
+        self.assertIn("second period", r.trace[0]["calls"][0]["outcome"])
+
     def test_step_limit_stops_a_model_that_never_submits(self):
         llm = ScriptedLLM([reply(tool_use(str(i), "search_entries", query="knee")) for i in range(10)])
         r = run_agent("q", tiny_diary(), llm, max_steps=3)

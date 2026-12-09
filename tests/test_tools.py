@@ -53,6 +53,13 @@ class ToolTests(unittest.TestCase):
         })
         self.assertIn("second period", out["error"])
 
+    def test_compare_periods_rejects_a_bad_date_without_crashing(self):
+        out = self.box.call("compare_periods", {
+            "first_start": "next tuesday", "first_end": "2026-01-01",
+            "second_start": "2026-01-02", "second_end": "2026-01-03"
+        })
+        self.assertIn("error", out)
+
 
 
 if __name__ == "__main__":

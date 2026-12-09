@@ -27,6 +27,7 @@ class Result:
     claims: list = field(default_factory=list)       # verified
     dropped: list = field(default_factory=list)      # failed verification, with the reason
     metrics: list = field(default_factory=list)      # pain_trend outputs, computed by code
+    comparisons: list = field(default_factory=list)  # compare_periods outputs, computed by code
     attention: list = field(default_factory=list)    # safety entries, found by code
     note: str = ""
     steps: int = 0
@@ -53,10 +54,10 @@ def summarise(name: str, args: dict, out: dict | None) -> str:
     if name == "pain_trend":
         return f"{out.get('entries')} entries, pain {out.get('first_pain')} -> {out.get('last_pain')}"
     if name == "compare_periods":
-        return f"{out.get('first_period').get('start_date')} -> {out.get('first_period').get('end_date')} vs " \
-               f"{out.get('second_period').get('start_date')} -> {out.get('second_period').get('end_date')}: " \
-               f"pain: {out.get('first_period').get('mean_pain')} -> {out.get('second_period').get('mean_pain')}" \
-               f"; mobility: {out.get('first_period').get('mean_mobility')} -> {out.get('second_period').get('mean_mobility')}"
+        a, b = out["first_period"], out["second_period"]
+        return (f"{a['start_date']}..{a['end_date']} vs {b['start_date']}..{b['end_date']}: "
+                f"mean pain {a['mean_pain']} -> {b['mean_pain']}, "
+                f"mean mobility {a['mean_mobility']} -> {b['mean_mobility']}")
     return "ok"
 
 
@@ -108,6 +109,8 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
             result.tool_calls += 1
             if block["name"] == "pain_trend" and "error" not in out:
                 result.metrics.append(out)
+            if block["name"] == "compare_periods" and "error" not in out:
+                result.comparisons.append(out)
             outputs.append({"type": "tool_result", "tool_use_id": block["id"], "content": str(out)})
         if submitted is not None:
             break

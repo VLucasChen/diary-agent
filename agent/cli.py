@@ -52,6 +52,11 @@ def main(argv: list[str] | None = None) -> int:
     for m in r.metrics:
         print(f"\npain {m['first_pain']} -> {m['last_pain']} (mean {m['mean_pain']}) "
               f"over {m['entries']} entries, {m['start_date']} to {m['end_date']}")
+    for c in r.comparisons:
+        a, b = c["first_period"], c["second_period"]
+        print(f"\nmean pain {a['mean_pain']} ({a['start_date']} to {a['end_date']}) -> "
+              f"{b['mean_pain']} ({b['start_date']} to {b['end_date']}), change {c['pain_diff']:+}; "
+              f"mean mobility {a['mean_mobility']} -> {b['mean_mobility']}, change {c['mobility_diff']:+}")
     if r.note:
         print(f"\nnote: {r.note}")
     if args.trace:

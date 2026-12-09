@@ -48,7 +48,7 @@ tested and measured.*
   the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
   shows why. Inside the agent, all three answered identically; embeddings cut tool calls by a quarter at the same
   token cost, and the hybrid used the most tokens.
-- **67 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
+- **70 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
   tracing and both API adapters are tested without a key.
 
 ## What it looks like
@@ -279,7 +279,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 67 tests, no network
+python3 -m unittest discover -s tests -t .      # 70 tests, no network
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
 ```
