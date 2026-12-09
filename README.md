@@ -48,7 +48,7 @@ tested and measured.*
   the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
   shows why. Inside the agent, all three answered identically; embeddings cut tool calls by a quarter at the same
   token cost, and the hybrid used the most tokens.
-- **64 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
+- **65 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
   tracing and both API adapters are tested without a key.
 
 ## What it looks like
@@ -219,15 +219,17 @@ step 5  submit_answer(note='The diary has no mention of any medication. ... The 
   rule out a broken search; its note says so. Reasonable, and one call it could skip.
 - **Retrieval returns noise the model has to filter.** In q8, "surgeon follow-up appointment" returned 5 unrelated
   entries about stiffness that "loosened up" after a shower, matched only on "up" from "follow-up". The model ignored
-  them and abstained correctly, but a weaker model might cite them. Splitting hyphenated words before stopwording,
-  or a minimum score, would remove this.
+  them and abstained correctly, but a weaker model might cite them. Fixed since: the tokeniser now keeps hyphenated
+  words whole, so "follow-up" no longer matches on "up" (runs 3 to 5 predate the fix). This moved one paraphrased
+  query up in the hybrid ranking (recall@1 0.54 → 0.62); BM25 and embedding numbers did not change. "follow up"
+  written with a space still does not match "follow-up".
 
 ### Retrieval only, no model
 
 #### BM25 vs embeddings vs hybrid
 
-`python3 -m evals.retrieval_eval`, 2026-12-07, embeddings from `gemini-embedding-001` (768 dimensions). 33 queries,
-each with the diary dates that answer it: the 5 gold questions, 10 written in the diary's own words, and 18
+`python3 -m evals.retrieval_eval`, 2026-12-09 (after the hyphenation fix), embeddings from `gemini-embedding-001`
+(768 dimensions). 33 queries, each with the diary dates that answer it: the 5 gold questions, 10 written in the diary's own words, and 18
 paraphrases ("strolled to a green space with no cane" for "walked to the park without the stick"). The split below is
 computed, not hand-labelled: a query "overlaps" if it shares any word with an answer entry after BM25's own
 tokenising and stemming.
@@ -239,7 +241,7 @@ tokenising and stemming.
 | Embeddings | overlap (20) | 1.00 | 1.00 | 1.00 | 1.00 |
 | Embeddings | no overlap (13) | 0.92 | 0.92 | 1.00 | 0.94 |
 | Hybrid (RRF) | overlap (20) | 1.00 | 1.00 | 1.00 | 1.00 |
-| Hybrid (RRF) | no overlap (13) | 0.54 | 0.77 | 0.92 | 0.68 |
+| Hybrid (RRF) | no overlap (13) | 0.62 | 0.77 | 0.92 | 0.72 |
 
 - **BM25's zero is by construction**, not a finding: it can only match words. The question was whether embeddings
   recover those queries (13 of 13 in the top 5) without losing the ones BM25 gets (they did not lose any).
@@ -276,7 +278,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 64 tests, no network
+python3 -m unittest discover -s tests -t .      # 65 tests, no network
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
 ```

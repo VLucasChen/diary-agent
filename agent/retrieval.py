@@ -45,7 +45,7 @@ def stem(word: str) -> str:
 
 
 def tokenize(text: str) -> list[str]:
-    return [stem(t) for t in re.findall(r"[a-z0-9']+", text.lower()) if t not in _STOP]
+    return [stem(t) for t in re.findall(r"[a-z0-9']+(?:-[a-z0-9']+)*", text.lower()) if t not in _STOP]
 
 
 class BM25Index:

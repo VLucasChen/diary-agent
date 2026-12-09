@@ -36,6 +36,11 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(idx.search("stairs rail")[0][1].date, "2026-09-17")
         self.assertEqual(idx.search("without the stick")[0][1].date, "2026-10-01")
 
+    def test_hyphenated_word_stays_whole(self):
+        self.assertEqual(tokenize("knee-rail"), ["knee-rail"])
+        self.assertNotIn("up", tokenize("What did the surgeon say at the follow-up appointment?"))
+        self.assertNotIn("-", tokenize("knee - rail"))
+
 
 if __name__ == "__main__":
     unittest.main()
