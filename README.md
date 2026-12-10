@@ -48,8 +48,14 @@ tested and measured.*
   the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
   shows why. Inside the agent, all three answered identically; embeddings cut tool calls by a quarter at the same
   token cost, and the hybrid used the most tokens.
-- **70 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
-  tracing and both API adapters are tested without a key.
+- **Three layers of trust, each doing what it can do reliably.** Code drops claims that cannot show a source; an
+  optional second model call (`--judge`) flags claims whose real quote does not support what they say; a clinician
+  approves each claim before anything is saved (`--review`), and the report records who decided.
+- **The tools are also an MCP server,** so Claude Desktop, Claude Code or any MCP client can search the diary, with a
+  `check_claims` tool that applies the same verifier.
+- **Prompt caching on every step,** with cache reads and an estimated dollar cost reported per question.
+- **105 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
+  judge, review, MCP server, tracing and both API adapters are tested without a key.
 
 ## What it looks like
 
@@ -80,9 +86,13 @@ flowchart LR
     L -->|submit_answer| V{"Verify each claim<br/>date retrieved? quote verbatim?"}
     V -->|yes| K[Kept claims with quotes]
     V -->|no| D[Dropped, with the reason]
-    S[Safety keywords over whole diary] --> O[Answer]
+    K -.->|"--judge"| J{"Second model: does the quote<br/>support the statement?"}
+    J -.->|flag, never delete| O
+    S[Safety keywords over whole diary] --> O[Draft answer]
     K --> O
     M[pain_trend / compare_periods numbers, from code] --> O
+    O -.->|"--review"| R{"Clinician approves<br/>each claim, then releases"}
+    R -.-> F[Signed-off report]
 ```
 
 1. The model gets the question and five tools. It searches the diary (BM25 by default, or embeddings or a hybrid with
@@ -93,6 +103,10 @@ flowchart LR
 3. Code checks each claim: the date must have been retrieved before the submit call, and the quote must appear in that
    entry (ignoring case and whitespace, at least 8 characters). Failures are dropped with a reason.
 4. Safety flags and pain statistics are added from code and shown as returned.
+5. Optionally (`--judge`), a second model call reads each kept claim's entry, quote and statement and marks claims
+   the quote does not support. Marked claims stay in the answer with the judge's reason.
+6. Optionally (`--review report.json`), a clinician approves or rejects each claim and then releases the report.
+   Only approved claims are saved, with the reviewer's name and time. Stopping, or not releasing, saves nothing.
 
 | Piece | File | Job |
 |---|---|---|
@@ -100,16 +114,24 @@ flowchart LR
 | Tools | [`agent/tools.py`](agent/tools.py) | Tool schemas and their implementations; errors go back to the model as data |
 | Retrieval | [`agent/retrieval.py`](agent/retrieval.py) | BM25 with light stemming, written from scratch; embedding and hybrid (RRF) indexes |
 | Verification | [`agent/verify.py`](agent/verify.py) | Keeps a claim only if its date was retrieved and its quote is verbatim |
+| Judge | [`agent/judge.py`](agent/judge.py) | Second model call: does the quote support the statement? Flags, never deletes |
+| Review | [`agent/review.py`](agent/review.py) | Clinician approves each claim, then releases; only approved claims are saved |
+| MCP server | [`agent/mcp_server.py`](agent/mcp_server.py) | The same tools over MCP (JSON-RPC on stdio), plus `check_claims` |
 | Safety flags | [`agent/safety.py`](agent/safety.py) | Finds worrying entries by keyword, shown verbatim |
-| Model client | [`agent/llm.py`](agent/llm.py) | Claude and Gemini over plain HTTPS behind one interface |
+| Model client | [`agent/llm.py`](agent/llm.py) | Claude and Gemini over plain HTTPS behind one interface; prompt caching, cost estimate |
 | Embeddings | [`agent/embeddings.py`](agent/embeddings.py) | Gemini embeddings behind a cache file, so evaluation runs offline |
-| Evaluation | [`evals/`](evals) | Retrieval-only recall/MRR, and end-to-end precision, recall, abstention, cost |
+| Evaluation | [`evals/`](evals) | Retrieval-only recall/MRR; end-to-end precision, recall, abstention, cost; judge accuracy |
 
 ## Engineering decisions
 
-- **Verification by string matching, not by another model.** A second model judging the first would be another
-  thing to trust. An exact match is crude but cannot be argued with, and the tests prove it: removing the quote check,
-  the retrieved-first check or the same-turn rule each makes tests fail.
+- **Code removes, the judge only flags, a person decides.** An exact string match is crude but cannot be argued
+  with, so only code deletes claims; the tests prove it: removing the quote check, the retrieved-first check or the
+  same-turn rule each makes tests fail. Whether a real quote supports its statement needs reading, so a second model
+  call checks that, but a model can be wrong too, so its verdict is shown to the clinician rather than acted on, and
+  its own error rate is measured on labelled cases ([`evals/judge_eval.py`](evals/judge_eval.py)).
+- **Nothing is released without sign-off.** The agent's answer is a draft. The report on disk contains only claims a
+  named reviewer approved; end of input, stopping part way or declining the final release all save nothing. Safety
+  entries and computed numbers are released as they are, because the model did not write them.
 - **Sources must be retrieved first.** A quote that happens to match an entry the model never looked up is still
   dropped, because the model could only have known it from somewhere else.
 - **Numbers come from code.** Pain trends are computed by the `pain_trend` tool, and the change between two periods
@@ -118,10 +140,17 @@ flowchart LR
 - **Safety is not left to the model.** Worrying entries are found over the whole diary, whatever was asked, so a
   summary cannot soften or omit them.
 - **Abstaining is a valid answer,** and three evaluation questions exist only to check that the agent refuses.
+- **Cache the prefix that every step resends.** The loop resends the tools, the system prompt and the whole
+  conversation on every step. One cache breakpoint on the system prompt (tools render before it) and one that moves
+  to the end of the conversation let step N read what step N-1 sent at a tenth of the price or less. Token totals
+  still count cached input, so they stay comparable with the uncached runs below; `DIARY_AGENT_CACHE=0` turns it off.
+- **MCP serves tools, not guarantees.** Over MCP the client runs its own model and loop, so this server cannot force
+  verification; it offers `check_claims`, scoped to what it has returned in that session, and says in its
+  instructions to use it. Inside `agent.agent`, code enforces the same rule.
 - **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
   "the model ignored it", and costs nothing to run.
 - **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
-  visible in under 1,000 lines of standard-library Python.
+  visible in about 1,400 lines of standard-library Python, MCP server included.
 
 ## Evaluation
 
@@ -279,8 +308,9 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 70 tests, no network
+python3 -m unittest discover -s tests -t .      # 105 tests, no network
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
+python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
 ```
 
@@ -291,16 +321,38 @@ export ANTHROPIC_API_KEY=...                    # or GEMINI_API_KEY=...
 python3 -m agent.cli "When did the patient first walk without the stick?"
 python3 -m evals.run_evals                      # writes results/latest.json, with a trace per question
 python3 -m evals.show_trace q6                  # every step and tool call for one question
+python3 -m evals.judge_eval                     # how often the judge is right, on 24 labelled claims
+python3 -m evals.run_evals --judge              # the agent evaluation with the judge on
+```
+
+Ask with a second-model check, then sign the answer off:
+
+```bash
+python3 -m agent.cli "Did the physio change the exercises?" --judge \
+    --review reports/physio.json --reviewer "Dr Lee"
 ```
 
 `agent.cli` takes `--trace` to print the same for a single question. Both take `--retriever bm25|embed|hybrid`
 (default `bm25`). Anything but `bm25` embeds each search query live, so it needs `GEMINI_API_KEY` even when Claude
 answers. After changing the diary or the queries, refresh the cache with `python3 -m evals.build_embeddings`.
 
+Prompt caching is on for Claude; `DIARY_AGENT_CACHE=0` turns it off, to compare cost with and without it.
 Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_PROVIDER=anthropic|gemini`. Models:
 `DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). For the
 Gemini free tier, `--pause 10` spaces out questions, and 429 responses are retried after the delay the server
 suggests.
+
+### As an MCP server
+
+```bash
+python3 -m agent.mcp_server                     # stdio; logs on stderr
+```
+
+Tools: `search_entries`, `get_entry`, `pain_trend`, `compare_periods`, `attention_entries`, `check_claims`. To use it
+from Claude Code, run `claude mcp add diary -e PYTHONPATH="$PWD" -- python3 -m agent.mcp_server` in this folder;
+for Claude Desktop, add
+`"command": "python3", "args": ["-m", "agent.mcp_server"], "env": {"PYTHONPATH": "<path to this folder>"}` under
+`mcpServers` in its config file. No key is needed with the default BM25 search.
 
 > On the Gemini free tier, Google may use prompts and responses to improve its products. This repository only ever
 > sends the synthetic diary. Do not point it at real patient data.
@@ -312,9 +364,12 @@ suggests.
 | Language | Python 3.10+, standard library only |
 | Models | Anthropic Messages API and Google Gemini `generateContent` / `batchEmbedContents`, called over raw HTTPS with `urllib` |
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
+| Checking | String verification in code; optional second-model judge; clinician sign-off before anything is saved |
+| Interop | MCP server over stdio (JSON-RPC 2.0), written from the spec with no SDK |
 | Retrieval | BM25 written from scratch (light stemming, date filters); Gemini embeddings with cosine similarity; hybrid by reciprocal rank fusion. No vector database: the vectors are a Python list |
 | Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval |
-| Observability | Per-step trace (latency, tokens, tool arguments and outcomes, step-limit and early-stop markers) saved with each evaluation |
+| Observability | Per-step trace (latency, tokens and cache reads, tool arguments and outcomes, step-limit and early-stop markers) saved with each evaluation |
+| Cost | Prompt caching (system prompt plus moving conversation breakpoint); per-question cost estimate at list prices |
 | Quality | `unittest` with a scripted model and mocked HTTP, mutation-checked; GitHub Actions on Python 3.10 and 3.13 |
 
 ## Status and limitations
@@ -323,7 +378,11 @@ suggests.
   queries. Real notes have typos, negation ("no swelling today") and near-duplicate events, so expect lower scores
   on them.
 - **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
-  statement; a real quote attached to a wrong claim would pass.
+  statement; a real quote attached to a wrong claim passes it. The judge exists for this, but it is off by default,
+  only flags, and is itself a model.
+- **The judge, prompt caching and the review flow have not been measured live yet.** They are tested offline with a
+  scripted model and mocked HTTP; the evaluation numbers above predate them. The judge's labelled cases were written
+  by the person who built it, so they cover the failure kinds that person thought of.
 - **The agent still searches with BM25 by default.** With embeddings and with the hybrid it gave the same answers
   (runs 4 and 5, one run each of 9 questions); embeddings used fewer tool calls at the same cost, the hybrid used more
   tokens. BM25 needs no key and no network, and nothing here shows either alternative is worth that dependency yet.
@@ -331,14 +390,17 @@ suggests.
   HTTP mocked; the agent evaluation numbers above are from Claude. (The Gemini embeddings call has been run live.)
 - **Tracing, not monitoring.** Traces are saved per run on the local machine; there is no deployment, so no
   dashboards, alerts or production logs.
-- No authentication, no persistence, one patient per run, English only, command line only.
+- **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to
+  a logged-in user and keep the record somewhere tamper-evident.
+- No persistence beyond the review file, one patient per run, English only, command line and MCP only.
 
 ## Roadmap
 
 In order of what they would change:
 
-1. **Catch unsupported claims, not just invented quotes.** The verifier proves a quote exists, not that it supports
-   the statement. Next: a test suite of real-quote, wrong-claim cases, then a check that can fail them.
+1. **Measure the judge, caching and review live.** Run `evals.judge_eval` for the judge's catch and false-alarm
+   rates, and `evals.run_evals` with and without `DIARY_AGENT_CACHE=0` for the cost change; then labelled cases
+   written by someone other than the builder.
 2. **Harder data.** Entries with typos, negation ("no swelling today") and similar events on different dates, with
    questions that depend on them. The current scores are expected to drop; the point is to see where.
 3. **Repeated runs.** Each configuration was run once. Running each several times would turn "looks like noise" into

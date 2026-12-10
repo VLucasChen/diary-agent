@@ -20,5 +20,7 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
       - name: Question file
         run: python -m evals.run_evals --dry-run
+      - name: Judge cases
+        run: python -m evals.judge_eval --dry-run
       - name: Retrieval evaluation
         run: python -m evals.retrieval_eval

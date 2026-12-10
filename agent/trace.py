@@ -5,8 +5,10 @@ from __future__ import annotations
 def format_trace(trace: list) -> str:
     lines = []
     for rec in trace:
+        cached = rec.get("cache_read_tokens")
         lines.append(f"step {rec['step']}  model {rec['model_ms']} ms, "
-                     f"{rec['input_tokens']} in / {rec['output_tokens']} out tokens")
+                     f"{rec['input_tokens']} in" + (f" ({cached} from cache)" if cached else "")
+                     + f" / {rec['output_tokens']} out tokens")
         for call in rec["calls"]:
             args = ", ".join(f"{k}={v!r}" for k, v in call["args"].items() if v not in ("", None))
             lines.append(f"  {call['tool']}({args})")

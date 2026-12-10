@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ from .corpus import load_diary
 from .embeddings import EmbeddingError, live_embedder
 from .llm import LLMError, make_llm
 from .retrieval import RETRIEVERS
+from .review import review, terminal_ask, terminal_confirm
 from .trace import format_trace
 
 DEFAULT_DIARY = Path(__file__).resolve().parent.parent / "data" / "synthetic_diary.json"
@@ -24,7 +26,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--trace", action="store_true", help="print every step and tool call")
     ap.add_argument("--retriever", choices=RETRIEVERS,
                     default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
+    ap.add_argument("--judge", action="store_true",
+                    help="have the model check each verified claim's quote against its statement")
+    ap.add_argument("--review", metavar="SAVE_PATH",
+                    help="approve or reject each claim, then save the signed-off report here")
+    ap.add_argument("--reviewer", default=os.environ.get("DIARY_AGENT_REVIEWER", ""),
+                    help="name recorded on the report (required with --review)")
     args = ap.parse_args(argv)
+    if args.review and not args.reviewer.strip():
+        ap.error("--review needs --reviewer NAME (or DIARY_AGENT_REVIEWER)")
 
     try:
         llm = make_llm()
@@ -34,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     diary = load_diary(args.diary)
     r = run_agent(args.question, diary, llm, max_steps=args.max_steps,
-                  retriever=args.retriever, embedder=embedder)
+                  retriever=args.retriever, embedder=embedder, judge=llm if args.judge else None)
 
     if r.attention:
         print("NEEDS CLINICIAN ATTENTION (found by code, shown verbatim):")
@@ -45,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
         print("The model did not submit an answer within the step limit.")
     for c in r.claims:
         print(f"- {c['statement']}\n    [{c['date']}] \"{c['quote']}\"")
+        verdict = c.get("judge")
+        if verdict and verdict["verdict"] != "supported":
+            print(f"    CHECK: judge says {verdict['verdict']}: {verdict['reason']}")
     if r.dropped:
         print(f"\n{len(r.dropped)} claim(s) dropped for failing verification:")
         for d in r.dropped:
@@ -62,7 +75,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.trace:
         print("\ntrace:\n" + format_trace(r.trace))
     print(f"\n{r.steps} steps, {r.tool_calls} tool calls, "
-          f"{r.input_tokens} in / {r.output_tokens} out tokens")
+          f"{r.input_tokens} in ({r.cache_read_tokens} from cache) / {r.output_tokens} out tokens"
+          + (f"; judge {r.judge_input_tokens + r.judge_output_tokens} tokens" if args.judge else ""))
+
+    if args.review:
+        report = review(args.question, r, args.reviewer, terminal_ask, terminal_confirm)
+        if report is None:
+            print("Not released. Nothing was saved.")
+            return 1
+        out = Path(args.review)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        print(f"Released by {report['reviewed_by']}: wrote {out}")
     return 0
 
 

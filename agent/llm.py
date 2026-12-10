@@ -1,8 +1,11 @@
 """The model interface, kept small on purpose.
 
 complete() takes the conversation so far and returns what the model said:
-    {"content": [blocks], "stop_reason": str, "usage": {"input_tokens": n, "output_tokens": n}}
+    {"content": [blocks], "stop_reason": str, "usage": {...}}
 where a block is {"type": "text", ...} or {"type": "tool_use", "id", "name", "input"}.
+usage follows the Anthropic shape: input_tokens counts only input that was NOT read from
+or written to the prompt cache; cache_read_input_tokens and cache_creation_input_tokens
+count the rest. input_breakdown() adds them up.
 
 AnthropicLLM talks to the Messages API over plain HTTPS so the tool-use protocol is
 visible, with no SDK in between. GeminiLLM translates the same conversation to and from
@@ -28,24 +31,69 @@ class LLMError(RuntimeError):
     pass
 
 
+def input_breakdown(usage: dict) -> tuple[int, int, int]:
+    """(all input tokens, tokens read from cache, tokens written to cache) for one reply."""
+    read = usage.get("cache_read_input_tokens") or 0
+    write = usage.get("cache_creation_input_tokens") or 0
+    return (usage.get("input_tokens") or 0) + read + write, read, write
+
+
+# USD per million tokens: input, output, cache read, cache write (5-minute TTL, 1.25x input).
+PRICES = {
+    "claude-sonnet-5-5": (2.00, 10.00, 0.10, 2.50),
+    "claude-opus-5-5": (4.00, 20.00, 0.20, 5.00),
+}
+
+
+def estimate_cost(model: str, input_total: int, cache_read: int, cache_write: int,
+                  output: int) -> float | None:
+    """Dollar cost of a run at list prices, or None for a model not in PRICES."""
+    price = PRICES.get(model)
+    if price is None:
+        return None
+    p_in, p_out, p_read, p_write = price
+    uncached = input_total - cache_read - cache_write
+    return round((uncached * p_in + output * p_out + cache_read * p_read
+                  + cache_write * p_write) / 1_000_000, 4)
+
+
 class LLM(Protocol):
     def complete(self, system: str, messages: list, tools: list) -> dict: ...
 
 
+def anthropic_body(model: str, max_tokens: int, system: str, messages: list, tools: list,
+                   cache: bool) -> dict:
+    """The Messages API request body.
+
+    With cache on, two cache breakpoints: one on the system prompt, which (since tools are
+    rendered before it) caches tools + system, identical on every step of every question;
+    and the top-level automatic one, which moves to the end of the conversation each step,
+    so step N reads everything step N-1 sent. Without caching, every step pays full price
+    for the whole conversation again.
+    """
+    body = {"model": model, "max_tokens": max_tokens, "tools": tools, "messages": messages}
+    if cache:
+        body["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+        body["cache_control"] = {"type": "ephemeral"}
+    else:
+        body["system"] = system
+    return body
+
+
 class AnthropicLLM:
     def __init__(self, api_key: str | None = None, model: str | None = None,
-                 max_tokens: int = 1500, timeout: float = 60.0, retries: int = 2):
+                 max_tokens: int = 1500, timeout: float = 60.0, retries: int = 2,
+                 cache: bool | None = None):
         self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
         if not self.api_key:
             raise LLMError("set ANTHROPIC_API_KEY to use the live model")
         self.model = model or os.environ.get("DIARY_AGENT_MODEL", DEFAULT_MODEL)
         self.max_tokens, self.timeout, self.retries = max_tokens, timeout, retries
+        self.cache = os.environ.get("DIARY_AGENT_CACHE", "1") != "0" if cache is None else cache
 
     def complete(self, system: str, messages: list, tools: list) -> dict:
-        body = json.dumps({
-            "model": self.model, "max_tokens": self.max_tokens,
-            "system": system, "tools": tools, "messages": messages,
-        }).encode()
+        body = json.dumps(anthropic_body(self.model, self.max_tokens, system, messages,
+                                         tools, self.cache)).encode()
         headers = {"content-type": "application/json", "x-api-key": self.api_key,
                    "anthropic-version": API_VERSION}
         for attempt in range(self.retries + 1):
@@ -118,9 +166,13 @@ def from_gemini_response(data: dict) -> dict:
         elif part.get("text"):
             content.append({"type": "text", "text": part["text"]})
     usage = data.get("usageMetadata", {})
+    # Gemini caches repeated prefixes on its own (implicit caching); promptTokenCount
+    # includes the cached part, Anthropic's input_tokens does not.
+    cached = usage.get("cachedContentTokenCount", 0)
     return {"content": content,
             "stop_reason": "tool_use" if n else "end_turn",
-            "usage": {"input_tokens": usage.get("promptTokenCount", 0),
+            "usage": {"input_tokens": usage.get("promptTokenCount", 0) - cached,
+                      "cache_read_input_tokens": cached,
                       "output_tokens": usage.get("candidatesTokenCount", 0)}}
 
 

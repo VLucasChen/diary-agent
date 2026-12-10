@@ -10,6 +10,9 @@ Metrics, per question and in total:
   abstained           for questions the diary cannot answer: did it submit no claims?
   metrics returned    for trend questions: did it call pain_trend?
   steps, tokens, seconds
+  cache read          input tokens served from the prompt cache (DIARY_AGENT_CACHE=0 turns it off)
+  cost                estimated USD at list prices, for models in agent.llm.PRICES
+  flagged             with --judge: verified claims the judge says their quote does not support
 
 The synthetic diary is small and clean, so these numbers will look better than they
 would on messy real notes. Treat them as a regression harness, not as a claim about
@@ -27,7 +30,7 @@ from pathlib import Path
 from agent.agent import run_agent
 from agent.corpus import load_diary
 from agent.embeddings import EmbeddingError, live_embedder
-from agent.llm import LLMError, make_llm
+from agent.llm import LLMError, estimate_cost, make_llm
 from agent.retrieval import RETRIEVERS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,7 +54,7 @@ def validate(questions: list[dict], diary) -> list[str]:
     return problems
 
 
-def score(q: dict, result, seconds: float) -> dict:
+def score(q: dict, result, seconds: float, model: str = "") -> dict:
     submitted = len(result.claims) + len(result.dropped)
     cited = {c["date"] for c in result.claims}
     gold = set(q.get("gold_dates", []))
@@ -61,6 +64,9 @@ def score(q: dict, result, seconds: float) -> dict:
         "precision": (len(result.claims) / submitted) if submitted else None,
         "recall": (len(gold & cited) / len(gold)) if gold else None,
         "steps": result.steps, "tokens": result.input_tokens + result.output_tokens,
+        "cache_read": result.cache_read_tokens, "cache_write": result.cache_write_tokens,
+        "cost": estimate_cost(model, result.input_tokens, result.cache_read_tokens,
+                              result.cache_write_tokens, result.output_tokens),
         "seconds": round(seconds, 1),
         "trace": result.trace,
     }
@@ -68,6 +74,10 @@ def score(q: dict, result, seconds: float) -> dict:
         row["abstained"] = result.finished and not result.claims
     if q.get("expect_metrics"):
         row["metrics_returned"] = bool(result.metrics)
+    if any("judge" in c for c in result.claims):
+        row["flagged"] = [{"date": c["date"], "statement": c["statement"],
+                           "reason": c["judge"]["reason"]} for c in result.flagged]
+        row["judge_tokens"] = result.judge_input_tokens + result.judge_output_tokens
     return row
 
 
@@ -81,6 +91,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(ROOT / "results" / "latest.json"))
     ap.add_argument("--retriever", choices=RETRIEVERS,
                     default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
+    ap.add_argument("--judge", action="store_true",
+                    help="also have the model check each verified claim's quote against its statement")
     args = ap.parse_args(argv)
 
     diary = load_diary(args.diary)
@@ -107,14 +119,17 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(args.pause)
         t0 = time.time()
         try:
-            result = run_agent(q["question"], diary, llm, retriever=args.retriever, embedder=embedder)
+            result = run_agent(q["question"], diary, llm, retriever=args.retriever, embedder=embedder,
+                               judge=llm if args.judge else None)
         except (LLMError, EmbeddingError) as exc:
             print(f"error on {q['id']}: {exc}", file=sys.stderr)
             return 2
-        rows.append(score(q, result, time.time() - t0))
+        rows.append(score(q, result, time.time() - t0, getattr(llm, "model", "")))
         r = rows[-1]
         print(f"{r['id']}: finished={r['finished']} claims={r['claims']} verified={r['verified']} "
-              f"recall={r['recall']} steps={r['steps']} tokens={r['tokens']} {r['seconds']}s")
+              f"recall={r['recall']} steps={r['steps']} tokens={r['tokens']} "
+              f"cached={r['cache_read']} {r['seconds']}s"
+              + (f" flagged={len(r['flagged'])}" if "flagged" in r else ""))
 
     claims = sum(r["claims"] for r in rows)
     verified = sum(r["verified"] for r in rows)
@@ -124,7 +139,15 @@ def main(argv: list[str] | None = None) -> int:
         "citation_precision": round(verified / claims, 3) if claims else None,
         "mean_gold_recall": round(sum(recalls) / len(recalls), 3) if recalls else None,
         "total_tokens": sum(r["tokens"] for r in rows),
+        "cache": getattr(llm, "cache", None),
+        "cache_read_tokens": sum(r["cache_read"] for r in rows),
+        "cache_write_tokens": sum(r["cache_write"] for r in rows),
+        "cost_usd": (round(sum(r["cost"] for r in rows), 4)
+                     if all(r["cost"] is not None for r in rows) else None),
     }
+    if args.judge:
+        summary["judge_flagged"] = sum(len(r.get("flagged", [])) for r in rows)
+        summary["judge_tokens"] = sum(r.get("judge_tokens", 0) for r in rows)
     print("\n" + json.dumps(summary, indent=2))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

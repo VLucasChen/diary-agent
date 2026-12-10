@@ -47,7 +47,15 @@ class FromGeminiTest(unittest.TestCase):
         uses = [b for b in r["content"] if b["type"] == "tool_use"]
         self.assertEqual([u["id"] for u in uses], ["call_1", "call_2"])  # unique ids
         self.assertEqual(uses[1]["input"], {})
-        self.assertEqual(r["usage"], {"input_tokens": 10, "output_tokens": 3})
+        self.assertEqual(r["usage"], {"input_tokens": 10, "cache_read_input_tokens": 0,
+                                      "output_tokens": 3})
+
+    def test_implicitly_cached_tokens_are_split_out_like_anthropic_usage(self):
+        data = {"candidates": [{"content": {"parts": [{"text": "ok"}]}}],
+                "usageMetadata": {"promptTokenCount": 100, "cachedContentTokenCount": 60,
+                                  "candidatesTokenCount": 3}}
+        usage = from_gemini_response(data)["usage"]
+        self.assertEqual(llm.input_breakdown(usage), (100, 60, 0))
 
     def test_text_only_is_end_turn(self):
         r = from_gemini_response({"candidates": [{"content": {"parts": [{"text": "hi"}]}}]})

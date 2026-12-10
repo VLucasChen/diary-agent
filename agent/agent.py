@@ -5,7 +5,8 @@ import time
 from dataclasses import dataclass, field
 
 from .corpus import Diary
-from .llm import LLM
+from .judge import NOT_SUPPORTED, judge_claims
+from .llm import LLM, input_breakdown
 from .safety import attention_entries
 from .tools import ToolBox
 from .verify import verify_claims
@@ -32,10 +33,19 @@ class Result:
     note: str = ""
     steps: int = 0
     tool_calls: int = 0
-    input_tokens: int = 0
+    input_tokens: int = 0                            # all input, cached or not
     output_tokens: int = 0
+    cache_read_tokens: int = 0                       # part of input_tokens read from the cache
+    cache_write_tokens: int = 0                      # part of input_tokens written to it
     finished: bool = False                           # False = never called submit_answer
     trace: list = field(default_factory=list)        # one record per model step, see below
+    judge_input_tokens: int = 0                      # spent by the judge, if one was used
+    judge_output_tokens: int = 0
+
+    @property
+    def flagged(self) -> list:
+        """Verified claims the judge says the quote does not support."""
+        return [c for c in self.claims if c.get("judge", {}).get("verdict") == NOT_SUPPORTED]
 
 
 def summarise(name: str, args: dict, out: dict | None) -> str:
@@ -62,7 +72,9 @@ def summarise(name: str, args: dict, out: dict | None) -> str:
 
 
 def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
-              retriever: str = "bm25", embedder=None) -> Result:
+              retriever: str = "bm25", embedder=None, judge: LLM | None = None) -> Result:
+    """Answer one question. With judge, a second model call checks each verified claim's
+    quote against its statement and marks it (claim["judge"]); nothing is removed."""
     box = ToolBox(diary, retriever, embedder)
     result = Result(attention=[
         {"date": e.date, "text": e.text} for e in attention_entries(diary)
@@ -77,10 +89,13 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
         model_ms = round((time.perf_counter() - t0) * 1000)
         result.steps += 1
         usage = reply.get("usage", {})
-        result.input_tokens += usage.get("input_tokens", 0)
+        input_total, cache_read, cache_write = input_breakdown(usage)
+        result.input_tokens += input_total
         result.output_tokens += usage.get("output_tokens", 0)
+        result.cache_read_tokens += cache_read
+        result.cache_write_tokens += cache_write
         record = {"step": step, "model_ms": model_ms,
-                  "input_tokens": usage.get("input_tokens", 0),
+                  "input_tokens": input_total, "cache_read_tokens": cache_read,
                   "output_tokens": usage.get("output_tokens", 0), "calls": []}
         result.trace.append(record)
 
@@ -120,6 +135,11 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
         result.finished = True
         result.note = str(submitted.get("note", ""))
         result.claims, result.dropped = verify_claims(submitted.get("claims", []), diary, seen_at_submit)
+        if judge is not None:
+            for claim, verdict in zip(result.claims, judge_claims(judge, result.claims, diary)):
+                claim["judge"] = {"verdict": verdict["verdict"], "reason": verdict["reason"]}
+                result.judge_input_tokens += verdict["input_tokens"]
+                result.judge_output_tokens += verdict["output_tokens"]
     elif result.trace and not result.trace[-1].get("stopped_without_submit"):
         result.trace[-1]["hit_step_limit"] = True
     return result
