@@ -405,7 +405,8 @@ from Claude Code, run `claude mcp add diary -e PYTHONPATH="$PWD" -- python3 -m a
 for Claude Desktop, add
 `"command": "python3", "args": ["-m", "agent.mcp_server"], "env": {"PYTHONPATH": "<path to this folder>"}` under
 `mcpServers` in its config file. No key is needed with the default BM25 search. The Claude Code setup above has been
-checked to connect; the Claude Desktop one has not been tried.
+tested: Claude Code connected, called `search_entries` and `check_claims`, and got the 2026-09-25 entry and
+"kept: 1, dropped: 0" back. The Claude Desktop setup has not been tried.
 
 > On the Gemini free tier, Google may use prompts and responses to improve its products. This repository only ever
 > sends the synthetic diary. Do not point it at real patient data.
