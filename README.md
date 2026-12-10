@@ -49,14 +49,14 @@ tested and measured.*
   shows why. Inside the agent, all three answered identically; embeddings cut tool calls by a quarter at the same
   token cost, and the hybrid used the most tokens.
 - **Three layers of trust, each doing what it can do reliably.** Code drops claims that cannot show a source; an
-  optional second model call (`--judge`) flags claims whose real quote does not support what they say; a clinician
-  approves each claim before anything is saved (`--review`), and the report records who decided.
+  optional second model call (`--judge`) flags claims whose real quote does not support what they say, and caught 14
+  of 14 such cases with no false alarms, after its first live run inside the agent exposed a gap the hand-written
+  cases had missed; a clinician approves each claim before anything is saved (`--review`), and the report records
+  who decided.
 - **The tools are also an MCP server,** so Claude Desktop, Claude Code or any MCP client can search the diary, with a
   `check_claims` tool that applies the same verifier.
 - **Prompt caching cut cost by 45%** on the questions that ran the same steps with and without it, at the same
   token count; cache reads and an estimated dollar cost are reported per question.
-- **The judge caught 14 of 14 real-quote, wrong-claim cases with no false alarms,** after its first live run inside the
-  agent exposed a gap the hand-written cases had missed (below).
 - **105 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
   judge, review, MCP server, tracing and both API adapters are tested without a key.
 
@@ -89,11 +89,11 @@ flowchart LR
     L -->|submit_answer| V{"Verify each claim<br/>date retrieved? quote verbatim?"}
     V -->|yes| K[Kept claims with quotes]
     V -->|no| D[Dropped, with the reason]
-    K -.->|"--judge"| J{"Second model: does the quote<br/>support the statement?"}
-    J -.->|flag, never delete| O
     S[Safety keywords over whole diary] --> O[Draft answer]
     K --> O
     M[pain_trend / compare_periods numbers, from code] --> O
+    K -.->|"--judge"| J{"Second model: does the quote<br/>support the statement?"}
+    J -.->|flag, never delete| O
     O -.->|"--review"| R{"Clinician approves<br/>each claim, then releases"}
     R -.-> F[Signed-off report]
 ```
@@ -139,7 +139,7 @@ flowchart LR
   dropped, because the model could only have known it from somewhere else.
 - **Numbers come from code.** Pain trends are computed by the `pain_trend` tool, and the change between two periods
   by `compare_periods` (second minus first), and reported as returned; the model never does the arithmetic.
-  `compare_periods` was added after the agent evaluation runs below.
+  `compare_periods` was added after runs 1 to 5 below.
 - **Safety is not left to the model.** Worrying entries are found over the whole diary, whatever was asked, so a
   summary cannot soften or omit them.
 - **Abstaining is a valid answer,** and three evaluation questions exist only to check that the agent refuses.
@@ -160,7 +160,7 @@ flowchart LR
 | What | Result |
 |---|---|
 | Answerable questions (5) | All correct in every run, citation precision 1.0 |
-| Unanswerable questions (3) | Refused in every run that asked them, with BM25 and with embeddings |
+| Unanswerable questions (3) | Refused in every run that asked them, with every retriever |
 | Prompt rule against over-searching | q6 tokens 19,363 → 10,892 (−44%), held-out q8 and q9 stop in 3 steps |
 | Retrieval, paraphrased queries (13) | recall@5: BM25 0.00, embeddings 1.00, hybrid 0.92 |
 | BM25 / embeddings / hybrid inside the agent | Same answers; tool calls 41 / 31 / 33, tokens 44,720 / 44,644 / 48,147 |
@@ -233,51 +233,6 @@ Citation precision and gold recall stayed 1.0 in all three.
 - **One run each**, and the earlier runs show a few hundred tokens of run-to-run noise per question, so read the
   per-question differences loosely; BM25 and embeddings are "no change", the hybrid's +8% is the one total that moved.
 
-### Judge, prompt caching and sign-off (2026-12-11)
-
-`claude-sonnet-5-5`, same 9 questions and BM25. Every run kept all answerable questions correct and refused all three
-unanswerable ones, with citation precision and gold recall 1.0.
-
-**The judge on labelled claims.** `python3 -m evals.judge_eval`. Each case pairs a real quote from a real entry with a
-statement, so every one passes the string verifier; half the statements are wrong (an opposite, a dropped negation,
-an exaggeration, an invented cause, "leg felt heavy" read as body weight).
-
-| Run | Cases | Wrong claims caught | False alarms | Errors |
-|---|---|---|---|---|
-| First | 24 | 12/12 | 0/12 | 0 |
-| After the fix below | 28 | 14/14 | 0/14 | 0 |
-
-**The judge inside the agent found what the labelled cases did not.** `python3 -m evals.run_evals --judge`. In the
-first run the judge flagged two claims for q7, for example "on 2026-09-01 the patient recorded pain 7 (mobility 1)
-and was resting with the leg raised". The claim was true. The agent sees each entry's pain and mobility scores in
-its search results, but the judge had been given only the entry's text, so a correct statement about a score looked
-invented. None of the 24 hand-written cases used a score, so that evaluation could not show it. The fix gives the
-judge the scores too, with four new cases (j25 to j28: two true score claims taken from that run, two wrong ones)
-and a test that fails if the scores are left out of the judge's prompt. Those four cases were written after seeing
-the failure, so they confirm the fix rather than measure it.
-
-In the second run the judge flagged one claim: q3's "the patient later resumed the exercises, doing the full set
-with added reps", citing 2026-10-06. Its reason: the entry does not say the exercises had stopped, so "resumed" adds
-something. That is right about the citation; the earlier gap is in another entry the claim did not cite. This is
-the case the judge is for, a claim that says more than its quote, and it is shown to the clinician, not removed.
-The judge cost 9,460 tokens across the 9 questions, about 18% on top of the agent's 52,023.
-
-**Prompt caching.** `python3 -m evals.run_evals`, once as is and once with `DIARY_AGENT_CACHE=0`:
-
-| | Cache on | Cache off |
-|---|---|---|
-| All 9 questions | $0.076, 61,297 tokens | $0.136, 50,295 tokens |
-| The 6 questions with the same steps in both runs | **$0.048**, 32,277 tokens | **$0.086**, 32,175 tokens |
-
-The totals are not comparable: in the cached run q6 and q8 happened to search for longer (q8 took 8 steps, against
-4), which is run-to-run variation, not caching. On the six questions that took the same number of steps, tokens are
-equal and cost fell 45%. 83% of input tokens in the cached run were read from the cache. Costs are estimates at list
-price from the token counts, not a bill.
-
-**Sign-off.** `python3 -m agent.cli "Did the physio change the exercises?" --judge --review reports/physio.json
---reviewer "Dr Lee"` wrote a report with the one approved claim (the judge: supported), the reviewer's name and time,
-and the attention entry, which is released without a vote because code found it.
-
 ### What the trace showed
 
 `python3 -m evals.show_trace q6` after run 3 (abridged):
@@ -304,6 +259,52 @@ step 5  submit_answer(note='The diary has no mention of any medication. ... The 
   words whole, so "follow-up" no longer matches on "up" (runs 3 to 5 predate the fix). This moved one paraphrased
   query up in the hybrid ranking (recall@1 0.54 → 0.62); BM25 and embedding numbers did not change. "follow up"
   written with a space still does not match "follow-up".
+
+### Judge, prompt caching and sign-off (2026-12-11)
+
+`claude-sonnet-5-5`, same 9 questions and BM25. Every run kept all answerable questions correct and refused all three
+unanswerable ones, with citation precision and gold recall 1.0.
+
+**The judge on labelled claims.** `python3 -m evals.judge_eval`. Each case pairs a real quote from a real entry with a
+statement, so every one passes the string verifier; half the statements are wrong (an opposite, a dropped negation,
+an exaggeration, an invented cause, "leg felt heavy" read as body weight).
+
+| Run | Cases | Wrong claims caught | False alarms | Errors |
+|---|---|---|---|---|
+| First | 24 | 12/12 | 0/12 | 0 |
+| After the fix below | 28 | 14/14 | 0/14 | 0 |
+
+**The judge inside the agent found what the labelled cases did not.** `python3 -m evals.run_evals --judge`. In the
+first run the judge flagged two claims for q7, for example "At the start of the period (2026-09-01) the patient
+recorded pain 7 (mobility 1) and was resting with the leg raised." The claim was true. The agent sees each entry's
+pain and mobility scores in its search results, but the judge had been given only the entry's text, so a correct
+statement about a score looked invented. None of the 24 hand-written cases used a score, so that evaluation could not show it. The fix gives the
+judge the scores too, with four new cases (j25 to j28: two true score claims taken from that run, two wrong ones)
+and a test that fails if the scores are left out of the judge's prompt. Those four cases were written after seeing
+the failure, so they confirm the fix rather than measure it.
+
+In the second run the judge flagged one claim, from q3: "The patient later resumed the exercises, doing the full
+set with added reps.", citing 2026-10-06. Its reason: that entry does not say the exercises had stopped, so
+"resumed" adds something. The diary does record skipped exercises on 2026-09-25, but this claim cites only
+2026-10-06, so its quote alone does not support "resumed". That is the case the judge is for, a claim that says more
+than its quote, and it is shown to the clinician, not removed.
+The judge cost 9,460 tokens across the 9 questions, about 18% on top of the agent's 52,023.
+
+**Prompt caching.** `python3 -m evals.run_evals`, once as is and once with `DIARY_AGENT_CACHE=0`:
+
+| | Cache on | Cache off |
+|---|---|---|
+| All 9 questions | $0.076, 61,297 tokens | $0.136, 50,295 tokens |
+| The 6 questions with the same steps in both runs | **$0.048**, 32,277 tokens | **$0.086**, 32,175 tokens |
+
+The totals are not comparable: in the cached run q6 and q8 happened to search for longer (q8 took 8 steps, against
+4), which is run-to-run variation, not caching. On the six questions that took the same number of steps, tokens are
+equal and cost fell 45%. 83% of input tokens in the cached run were read from the cache. Costs are estimates at list
+price from the token counts, not a bill.
+
+**Sign-off.** `python3 -m agent.cli "Did the physio change the exercises?" --judge --review reports/physio.json
+--reviewer "Dr Lee"` wrote a report with the one approved claim (the judge: supported), the reviewer's name and time,
+and the attention entry, which is released without a vote because code found it.
 
 ### Retrieval only, no model
 
@@ -403,7 +404,8 @@ Tools: `search_entries`, `get_entry`, `pain_trend`, `compare_periods`, `attentio
 from Claude Code, run `claude mcp add diary -e PYTHONPATH="$PWD" -- python3 -m agent.mcp_server` in this folder;
 for Claude Desktop, add
 `"command": "python3", "args": ["-m", "agent.mcp_server"], "env": {"PYTHONPATH": "<path to this folder>"}` under
-`mcpServers` in its config file. No key is needed with the default BM25 search.
+`mcpServers` in its config file. No key is needed with the default BM25 search. The Claude Code setup above has been
+checked to connect; the Claude Desktop one has not been tried.
 
 > On the Gemini free tier, Google may use prompts and responses to improve its products. This repository only ever
 > sends the synthetic diary. Do not point it at real patient data.
@@ -418,7 +420,7 @@ for Claude Desktop, add
 | Checking | String verification in code; optional second-model judge; clinician sign-off before anything is saved |
 | Interop | MCP server over stdio (JSON-RPC 2.0), written from the spec with no SDK |
 | Retrieval | BM25 written from scratch (light stemming, date filters); Gemini embeddings with cosine similarity; hybrid by reciprocal rank fusion. No vector database: the vectors are a Python list |
-| Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval |
+| Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval; judge catch and false-alarm rates on labelled claims |
 | Observability | Per-step trace (latency, tokens and cache reads, tool arguments and outcomes, step-limit and early-stop markers) saved with each evaluation |
 | Cost | Prompt caching (system prompt plus moving conversation breakpoint); per-question cost estimate at list prices |
 | Quality | `unittest` with a scripted model and mocked HTTP, mutation-checked; GitHub Actions on Python 3.10 and 3.13 |

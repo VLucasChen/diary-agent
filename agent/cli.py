@@ -75,7 +75,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.trace:
         print("\ntrace:\n" + format_trace(r.trace))
     print(f"\n{r.steps} steps, {r.tool_calls} tool calls, "
-          f"{r.input_tokens} in ({r.cache_read_tokens} from cache) / {r.output_tokens} out tokens"
+          f"{r.input_tokens} in" + (f" ({r.cache_read_tokens} from cache)" if r.cache_read_tokens else "")
+          + f" / {r.output_tokens} out tokens"
           + (f"; judge {r.judge_input_tokens + r.judge_output_tokens} tokens" if args.judge else ""))
 
     if args.review:
