@@ -11,13 +11,15 @@ measured by evals/judge_eval.py on hand-labelled cases.
 """
 from __future__ import annotations
 
-from .corpus import Diary
+from .corpus import Diary, Entry
 from .llm import LLM, input_breakdown
 
 SUPPORTED, NOT_SUPPORTED, ERROR = "supported", "not_supported", "error"
 
 JUDGE_SYSTEM = """You check one claim taken from a summary of a patient's recovery diary.
-You get the diary entry, a quote from it, and the statement the quote is meant to support.
+You get the diary entry (its text and the pain and mobility scores the patient logged with
+it), a quote from the text, and the statement the quote is meant to support. A statement
+may rely on the scores as well as the text.
 
 Decide whether the entry, read as written, supports the statement.
 - supported: everything the statement says about what the patient wrote, felt or did is
@@ -43,9 +45,16 @@ VERDICT_TOOL = {
 }
 
 
-def judge_claim(llm: LLM, statement: str, quote: str, entry_text: str) -> dict:
-    """{"verdict", "reason", "input_tokens", "output_tokens"} for one claim."""
-    prompt = (f"Diary entry:\n{entry_text}\n\nQuote:\n{quote}\n\nStatement:\n{statement}")
+def judge_claim(llm: LLM, statement: str, quote: str, entry: Entry) -> dict:
+    """{"verdict", "reason", "input_tokens", "output_tokens"} for one claim.
+
+    The judge gets the whole entry, scores included: the agent sees the scores in every
+    search result, so its claims may use them, and a judge shown only the text would
+    flag true statements about pain or mobility (it did, in the first live run).
+    """
+    prompt = (f"Diary entry {entry.date} (pain {entry.pain}/10, mobility {entry.mobility}/10, "
+              f"both logged by the patient):\n{entry.text}\n\nQuote:\n{quote}\n\n"
+              f"Statement:\n{statement}")
     reply = llm.complete(JUDGE_SYSTEM, [{"role": "user", "content": prompt}], [VERDICT_TOOL])
     usage = reply.get("usage", {})
     out = {"verdict": ERROR, "reason": "the judge did not call record_verdict",
@@ -66,6 +75,5 @@ def judge_claims(llm: LLM, claims: list[dict], diary: Diary) -> list[dict]:
     """Judge verified claims. Returns one verdict per claim, in order."""
     verdicts = []
     for c in claims:
-        entry = diary.by_date(c["date"])
-        verdicts.append(judge_claim(llm, c["statement"], c["quote"], entry.text))
+        verdicts.append(judge_claim(llm, c["statement"], c["quote"], diary.by_date(c["date"])))
     return verdicts

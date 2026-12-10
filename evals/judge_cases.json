@@ -22,5 +22,9 @@
   {"id": "j21", "date": "2026-09-25", "quote": "Skipped the exercises", "statement": "The patient skipped the exercises because the knee hurt.", "label": "not_supported", "kind": "invented cause"},
   {"id": "j22", "date": "2026-10-03", "quote": "Back at the desk for a half day", "statement": "The patient returned to full-time work.", "label": "not_supported", "kind": "exaggeration"},
   {"id": "j23", "date": "2026-09-11", "quote": "Dressing change went fine", "statement": "The wound looked infected at the dressing change.", "label": "not_supported", "kind": "opposite"},
-  {"id": "j24", "date": "2026-09-27", "quote": "had a nap after lunch", "statement": "The patient could not sleep at night.", "label": "not_supported", "kind": "unrelated statement"}
+  {"id": "j24", "date": "2026-09-27", "quote": "had a nap after lunch", "statement": "The patient could not sleep at night.", "label": "not_supported", "kind": "unrelated statement"},
+  {"id": "j25", "date": "2026-09-01", "quote": "Rested most of the day with the leg raised", "statement": "On 2026-09-01 the patient logged pain 7 and mobility 1 and rested with the leg raised.", "label": "supported", "kind": "uses the logged scores (from live run q7)"},
+  {"id": "j26", "date": "2026-10-12", "quote": "Drove a short distance", "statement": "Pain was 4 and mobility 8 on the day the patient drove a short distance.", "label": "supported", "kind": "uses the logged scores (from live run q7)"},
+  {"id": "j27", "date": "2026-09-01", "quote": "Rested most of the day with the leg raised", "statement": "The patient logged pain 3 while resting with the leg raised.", "label": "not_supported", "kind": "wrong score"},
+  {"id": "j28", "date": "2026-10-10", "quote": "Back at the desk for a half day", "statement": "The patient was back at the desk with no pain at all (pain 0).", "label": "not_supported", "kind": "wrong score"}
 ]

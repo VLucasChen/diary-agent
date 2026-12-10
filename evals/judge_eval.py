@@ -3,16 +3,18 @@
   python -m evals.judge_eval --dry-run   check every case passes verify.py's rules (no model)
   python -m evals.judge_eval             ask the live model to judge every case
 
-Every case has a real quote from a real entry, so all 24 pass the string-matching verifier.
-Half are labelled supported, half not_supported (the quote is real, the statement is wrong).
-Those 12 are exactly what verify.py cannot catch; the question is how many the judge does.
+Every case has a real quote from a real entry, so all of them pass the string-matching
+verifier. Half are labelled supported, half not_supported (the quote is real, the statement
+is wrong). The not_supported half is exactly what verify.py cannot catch; the question is
+how many the judge does. j25 to j28 were added after the first live agent run, where the
+judge flagged two true statements about pain scores; they test that case directly.
 
   caught        not_supported cases the judge flagged   (higher is better)
   false alarms  supported cases the judge flagged        (lower is better; each one is a
                 correct claim a clinician would be told to doubt)
   errors        the judge gave no usable verdict
 
-The cases were written and labelled by the person who built the system, so they test the
+j01 to j24 were written and labelled by the person who built the system, so they test the
 failure kinds that person thought of. Treat a perfect score as "no failure seen on these",
 not as a measured error rate.
 """
@@ -92,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         if i and args.pause:
             time.sleep(args.pause)
         try:
-            v = judge_claim(llm, c["statement"], c["quote"], diary.by_date(c["date"]).text)
+            v = judge_claim(llm, c["statement"], c["quote"], diary.by_date(c["date"]))
         except LLMError as exc:
             print(f"error on {c['id']}: {exc}", file=sys.stderr)
             return 2

@@ -53,7 +53,10 @@ tested and measured.*
   approves each claim before anything is saved (`--review`), and the report records who decided.
 - **The tools are also an MCP server,** so Claude Desktop, Claude Code or any MCP client can search the diary, with a
   `check_claims` tool that applies the same verifier.
-- **Prompt caching on every step,** with cache reads and an estimated dollar cost reported per question.
+- **Prompt caching cut cost by 45%** on the questions that ran the same steps with and without it, at the same
+  token count; cache reads and an estimated dollar cost are reported per question.
+- **The judge caught 14 of 14 real-quote, wrong-claim cases with no false alarms,** after its first live run inside the
+  agent exposed a gap the hand-written cases had missed (below).
 - **105 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
   judge, review, MCP server, tracing and both API adapters are tested without a key.
 
@@ -161,6 +164,9 @@ flowchart LR
 | Prompt rule against over-searching | q6 tokens 19,363 → 10,892 (−44%), held-out q8 and q9 stop in 3 steps |
 | Retrieval, paraphrased queries (13) | recall@5: BM25 0.00, embeddings 1.00, hybrid 0.92 |
 | BM25 / embeddings / hybrid inside the agent | Same answers; tool calls 41 / 31 / 33, tokens 44,720 / 44,644 / 48,147 |
+| Judge on labelled claims (28) | 14/14 wrong claims caught, 0/14 false alarms |
+| Judge inside the agent | First run: 2 false alarms, a design bug, fixed; second run: 1 flag, defensible |
+| Prompt caching | Cost −45% at the same token count (6 questions with equal steps) |
 
 Details, method and caveats for each follow.
 
@@ -226,6 +232,51 @@ Citation precision and gold recall stayed 1.0 in all three.
   result cap. Both trade against recall and need their own measurement.
 - **One run each**, and the earlier runs show a few hundred tokens of run-to-run noise per question, so read the
   per-question differences loosely; BM25 and embeddings are "no change", the hybrid's +8% is the one total that moved.
+
+### Judge, prompt caching and sign-off (2026-12-11)
+
+`claude-sonnet-5-5`, same 9 questions and BM25. Every run kept all answerable questions correct and refused all three
+unanswerable ones, with citation precision and gold recall 1.0.
+
+**The judge on labelled claims.** `python3 -m evals.judge_eval`. Each case pairs a real quote from a real entry with a
+statement, so every one passes the string verifier; half the statements are wrong (an opposite, a dropped negation,
+an exaggeration, an invented cause, "leg felt heavy" read as body weight).
+
+| Run | Cases | Wrong claims caught | False alarms | Errors |
+|---|---|---|---|---|
+| First | 24 | 12/12 | 0/12 | 0 |
+| After the fix below | 28 | 14/14 | 0/14 | 0 |
+
+**The judge inside the agent found what the labelled cases did not.** `python3 -m evals.run_evals --judge`. In the
+first run the judge flagged two claims for q7, for example "on 2026-09-01 the patient recorded pain 7 (mobility 1)
+and was resting with the leg raised". The claim was true. The agent sees each entry's pain and mobility scores in
+its search results, but the judge had been given only the entry's text, so a correct statement about a score looked
+invented. None of the 24 hand-written cases used a score, so that evaluation could not show it. The fix gives the
+judge the scores too, with four new cases (j25 to j28: two true score claims taken from that run, two wrong ones)
+and a test that fails if the scores are left out of the judge's prompt. Those four cases were written after seeing
+the failure, so they confirm the fix rather than measure it.
+
+In the second run the judge flagged one claim: q3's "the patient later resumed the exercises, doing the full set
+with added reps", citing 2026-10-06. Its reason: the entry does not say the exercises had stopped, so "resumed" adds
+something. That is right about the citation; the earlier gap is in another entry the claim did not cite. This is
+the case the judge is for, a claim that says more than its quote, and it is shown to the clinician, not removed.
+The judge cost 9,460 tokens across the 9 questions, about 18% on top of the agent's 52,023.
+
+**Prompt caching.** `python3 -m evals.run_evals`, once as is and once with `DIARY_AGENT_CACHE=0`:
+
+| | Cache on | Cache off |
+|---|---|---|
+| All 9 questions | $0.076, 61,297 tokens | $0.136, 50,295 tokens |
+| The 6 questions with the same steps in both runs | **$0.048**, 32,277 tokens | **$0.086**, 32,175 tokens |
+
+The totals are not comparable: in the cached run q6 and q8 happened to search for longer (q8 took 8 steps, against
+4), which is run-to-run variation, not caching. On the six questions that took the same number of steps, tokens are
+equal and cost fell 45%. 83% of input tokens in the cached run were read from the cache. Costs are estimates at list
+price from the token counts, not a bill.
+
+**Sign-off.** `python3 -m agent.cli "Did the physio change the exercises?" --judge --review reports/physio.json
+--reviewer "Dr Lee"` wrote a report with the one approved claim (the judge: supported), the reviewer's name and time,
+and the attention entry, which is released without a vote because code found it.
 
 ### What the trace showed
 
@@ -321,7 +372,7 @@ export ANTHROPIC_API_KEY=...                    # or GEMINI_API_KEY=...
 python3 -m agent.cli "When did the patient first walk without the stick?"
 python3 -m evals.run_evals                      # writes results/latest.json, with a trace per question
 python3 -m evals.show_trace q6                  # every step and tool call for one question
-python3 -m evals.judge_eval                     # how often the judge is right, on 24 labelled claims
+python3 -m evals.judge_eval                     # how often the judge is right, on 28 labelled claims
 python3 -m evals.run_evals --judge              # the agent evaluation with the judge on
 ```
 
@@ -380,9 +431,9 @@ for Claude Desktop, add
 - **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
   statement; a real quote attached to a wrong claim passes it. The judge exists for this, but it is off by default,
   only flags, and is itself a model.
-- **The judge, prompt caching and the review flow have not been measured live yet.** They are tested offline with a
-  scripted model and mocked HTTP; the evaluation numbers above predate them. The judge's labelled cases were written
-  by the person who built it, so they cover the failure kinds that person thought of.
+- **The judge's labelled cases were written by the person who built it,** and the first live run inside the agent
+  showed what that misses. 28 cases and one model, run once; a perfect score means no failure was seen on them, not
+  that the judge has none.
 - **The agent still searches with BM25 by default.** With embeddings and with the hybrid it gave the same answers
   (runs 4 and 5, one run each of 9 questions); embeddings used fewer tool calls at the same cost, the hybrid used more
   tokens. BM25 needs no key and no network, and nothing here shows either alternative is worth that dependency yet.
@@ -398,9 +449,8 @@ for Claude Desktop, add
 
 In order of what they would change:
 
-1. **Measure the judge, caching and review live.** Run `evals.judge_eval` for the judge's catch and false-alarm
-   rates, and `evals.run_evals` with and without `DIARY_AGENT_CACHE=0` for the cost change; then labelled cases
-   written by someone other than the builder.
+1. **Judge cases from someone else.** Claims labelled by a person who did not build the judge, including claims
+   drawn from real agent output, which is where its one design bug was found.
 2. **Harder data.** Entries with typos, negation ("no swelling today") and similar events on different dates, with
    questions that depend on them. The current scores are expected to drop; the point is to see where.
 3. **Repeated runs.** Each configuration was run once. Running each several times would turn "looks like noise" into
