@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <!-- Source of social-preview.png (1280x640). Same palette and type as the web page
-     (web/src/styles.css); the card shows the demo's first answer as the page renders it. -->
+     (web/src/styles.css); the card shows the demo's recorded pain answer (2026-12-14, claude-sonnet-5-5)
+     as the page renders it: one claim citing two entries, and the numbers computed by code. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -57,6 +58,15 @@
   .doc-head { display: flex; justify-content: space-between; border-bottom: 1px solid var(--ink); padding-bottom: 5px; margin-top: 12px; }
   .doc-head .eyebrow { color: var(--ink); margin: 0; }
   .tally { font-size: 11px; color: var(--muted); }
+  .nowrap { white-space: nowrap; }
+  .quote + .quote { margin-top: 5px; }
+  .numbers { margin-top: 12px; }
+  .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .figure { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; }
+  .figure-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .figure-val { font-family: var(--serif); font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .figure-val .arrow { color: var(--muted); font-size: 17px; }
+  .figure-sub { font-size: 11px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -74,27 +84,26 @@
 
   <div class="sheet">
     <p class="eyebrow">Question</p>
-    <p class="question">Did the physiotherapy exercises change, and how did the patient respond?</p>
+    <p class="question">How did pain change between <span class="nowrap">2026-09-01</span> and <span class="nowrap">2026-10-12</span>?</p>
     <div class="attention">
       <p class="eyebrow">Needs attention</p>
       <p><span class="chip">25 Sept</span>Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this.</p>
     </div>
-    <div class="doc-head"><p class="eyebrow">Answer</p><p class="tally">4 verified · 1 flagged · 0 dropped by code</p></div>
+    <div class="doc-head"><p class="eyebrow">Answer</p><p class="tally">1 verified · 0 flagged · 0 dropped by code</p></div>
     <div class="claim">
       <span class="n">1</span>
       <div>
-        <p class="statement">On 2026-09-20 the physio added single leg raises; the patient was sore the next morning but kept going.</p>
-        <p class="quote"><span class="chip">20 Sept</span><i>“Physio changed the exercises to include single leg raises. Sore the next morning but I kept going.”</i></p>
-        <div class="stamps"><span class="stamp ok">✓ Quote</span><span class="stamp ok">✓ Judge</span></div>
+        <p class="statement">At the start of the period (2026-09-01) the patient was resting with the leg raised, with pain recorded at 7 and mobility at 1. By 2026-10-12 pain was recorded at 4 and mobility at 8, and the patient drove a short distance. So pain was lower at the end than at the start, and mobility was much higher.</p>
+        <p class="quote"><span class="chip">1 Sept</span><i>“Rested most of the day with the leg raised.”</i></p>
+        <p class="quote"><span class="chip">12 Oct</span><i>“Drove a short distance and was careful at the junctions.”</i></p>
+        <div class="stamps"><span class="stamp ok">✓ 2 quotes</span><span class="stamp ok">✓ Judge</span></div>
       </div>
     </div>
-    <div class="claim flagged">
-      <span class="n">4</span>
-      <div>
-        <p class="statement">The patient later resumed the exercises, doing the full set with added reps.</p>
-        <p class="quote"><span class="chip">6 Oct</span><i>“Did the full set of exercises and added a few more reps.”</i></p>
-        <p class="reason">The entry only says the patient did the full set and added a few more reps; it doesn't say they had stopped the exercises and then resumed them, so "resumed" adds something unstated.</p>
-        <div class="stamps"><span class="stamp ok">✓ Quote</span><span class="stamp warn">⚑ Check</span></div>
+    <div class="numbers">
+      <p class="eyebrow">Computed by code</p>
+      <div class="figures">
+        <div class="figure"><div class="figure-label">Pain</div><div class="figure-val">7 <span class="arrow">→</span> 4</div><div class="figure-sub">mean 5.05 · range 2–8</div></div>
+        <div class="figure"><div class="figure-label">Mobility</div><div class="figure-val">1 <span class="arrow">→</span> 8</div><div class="figure-sub">mean 5.14 · 42 entries</div></div>
       </div>
     </div>
   </div>
