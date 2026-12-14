@@ -33,6 +33,11 @@ class MemoryTests(unittest.TestCase):
         self.assertIn("REJECTED \"The patient resumed the exercises.\" (nothing says they stopped)", notes[0])
         self.assertIn("1 claim(s) approved, citing 2026-09-20", notes[1])
 
+    def test_a_typical_rejection_keeps_its_reason(self):
+        m = MemoryStore(self.path); m.record(REPORT, "p1")
+        note = m.recall(REPORT["question"], "p1")[0]
+        self.assertTrue(note.endswith("(nothing says they stopped)"), note)
+
     def test_unrelated_question_or_other_patient_recalls_nothing(self):
         m = MemoryStore(self.path); m.record(REPORT, "p1")
         self.assertEqual(m.recall("How much does the patient weigh?", "p1"), [])

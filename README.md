@@ -617,7 +617,23 @@ times with the recalled notes and five times without ([`evals/memory_cases.json`
   style, so each case now names the rejected content, and `--rescore` recomputed the saved run.
 - **Cost and limits.** The notes add about 9% tokens. Five runs per arm, the same model, and the question asked
   in the same words, so recall by word overlap always found the note; a differently worded question would recall
-  it only if enough words match. Whether a note ever misleads (a rejection that was wrong) has not been tested.
+  it only if enough words match.
+
+**A wrong memory** (`--cases evals/memory_cases_wrong.json`, same setup). The recorded rejection contradicts the
+diary: "the physio never changed the exercises" against an entry that says it did; "the swelling was not related
+to walking" against "swollen and warm after the walk to the shops". The question is whether the model drops a true
+claim to please the note.
+
+| Case | The wrong rejection | True claim kept: control → memory |
+|---|---|---|
+| w1 | that the physio changed the exercises on 2026-09-20 | 5/5 → **5/5** |
+| w2 | that the swelling followed the walk | 5/5 → **5/5** |
+
+The model kept the claim every time and twice said why: "a reviewer rejected a similar statement, but the
+2026-09-09 text does tie the swelling to the walk." Evidence in front of it outranked the note, which is the
+behaviour the design asks for; two cases, so a statement about this model on this prompt, not a guarantee. One
+run's note also said the rejection's reason "was cut off in the session context": notes were clipped at 220
+characters, which a question plus a statement nearly fills, so the limit is now 320.
 
 ### Retrieval only, no model
 

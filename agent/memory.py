@@ -20,7 +20,9 @@ from .retrieval import tokenize
 from .verify import claim_dates
 
 MAX_NOTES = 4
-MAX_NOTE_CHARS = 220
+# Long enough for a question, a rejected statement and its reason: at 220 the reason of a
+# typical rejection was cut off, and the model said so in a live run.
+MAX_NOTE_CHARS = 320
 
 
 class MemoryStore:
