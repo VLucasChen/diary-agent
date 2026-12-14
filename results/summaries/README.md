@@ -34,3 +34,9 @@ Each file holds the run's summary block, a compact row per question and the SHA-
 | `v1-multi-citation-bm25-run2` | First diary, multi-citation claims, judge on, BM25 run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 | 1 | 55,854 | 0.059 |
 | `v1-multi-citation-bm25-run3` | First diary, multi-citation claims, judge on, BM25 run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 | 0 | 58,968 | 0.0543 |
 | `v1-gemini-chat-run1` | First diary with the Gemini chat adapter as agent and judge (2026-12-15) | gemini-3.5-flash-lite | bm25 | 9 | 1.0 | 0.8 | 1 | 53,450 |  |
+| `conversations-run1` | Three conversations of three turns, judge on, BM25, run 1 (2026-12-15), before dates from earlier turns were exempt | claude-sonnet-5-5 | bm25 |  | 0.9 | 0.875 | 1 | 53,810 | 0.0654 |
+| `conversations-exempt-run1` | Three conversations of three turns, judge on, BM25, run 1 (2026-12-15), dates established by earlier turns exempt | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 | 2 | 53,920 | 0.0538 |
+| `conversations-run2` | Three conversations of three turns, judge on, BM25, run 2 (2026-12-15), before dates from earlier turns were exempt | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 | 1 | 58,493 | 0.0649 |
+| `conversations-exempt-run2` | Three conversations of three turns, judge on, BM25, run 2 (2026-12-15), dates established by earlier turns exempt | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 | 2 | 55,204 | 0.0604 |
+| `conversations-run3` | Three conversations of three turns, judge on, BM25, run 3 (2026-12-15), before dates from earlier turns were exempt | claude-sonnet-5-5 | bm25 |  | 0.9 | 0.875 | 2 | 51,146 | 0.0543 |
+| `conversations-exempt-run3` | Three conversations of three turns, judge on, BM25, run 3 (2026-12-15), dates established by earlier turns exempt | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 | 2 | 54,035 | 0.0545 |

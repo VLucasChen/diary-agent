@@ -27,6 +27,12 @@ line. The agent itself stays standard-library Python; only the web layer has dep
   without it. With the key the default is embedding search, the best of the three in the
   retrieval evaluation (recall@5 on the 13 queries that share no word with the answer:
   BM25 0.00, embedding 1.00, hybrid 0.92); `DIARY_AGENT_RETRIEVER` overrides it. The demo offers BM25 only, as recorded.
+- **Follow-ups**: after an answer the box asks for a follow-up; "that", "them", "afterwards" refer to the
+  earlier answers, which fold above the current one with how many of them the model saw in full. "New
+  conversation" starts over. Entries retrieved earlier in the conversation may be cited again.
+- **From earlier sessions**: decisions reviewers made on similar questions before (rejections first), shown to
+  you and given to the model as notes that are not evidence.
+- **Ops** (live mode): the request log aggregated over 1 h, 24 h or 7 d with alerts; see `/api/metrics` below.
 - **Run log**: the search method, steps, tool calls with arguments and outcomes, tokens, cache share and an
   estimated cost.
 - **Sign-off**: approve or reject every claim, name the reviewer, release. The server releases
@@ -52,7 +58,8 @@ cd web && npm run dev                               # proxies /api to port 8000
 |---|---|
 | `GET /api/health` | Whether a model key is set, which search methods can run, the default one |
 | `GET /api/entries`, `GET /api/entries/{date}` | The diary |
-| `POST /api/ask` | `{question, judge, retriever?}` → claims, dropped claims, attention entries, numbers, trace, cost |
+| `POST /api/ask` | `{question, judge, retriever?, session_id?}` → claims, dropped claims, attention entries, numbers, trace, cost |
+| `GET /api/metrics?window_hours=24` | Asks, errors, drop and abstention rates, flags, latency p50/p95, cost, per-retriever means, alerts |
 | `POST /api/answers/{id}/review` | `{reviewer, decisions, release}` → the signed-off report, saved under `reports/` |
 
 The server keeps each answer in memory until it is reviewed, so the reviewer signs off the
@@ -78,7 +85,7 @@ file it only checks for shape, since it cannot be regenerated.
 ## Tests
 
 ```bash
-python -m unittest tests.test_server   # API: 23 tests (skipped if FastAPI is not installed)
+python -m unittest tests.test_server   # API: 31 tests (skipped if FastAPI is not installed)
 cd web && npm test                     # components and page flow: Vitest + Testing Library
 npm run test:e2e                       # Playwright on the demo build, in Chromium
 ```
@@ -86,7 +93,8 @@ npm run test:e2e                       # Playwright on the demo build, in Chromi
 ## Limits
 
 - No authentication: the reviewer is a typed name, as in the command-line review.
-- One question at a time, answers kept in memory, one synthetic patient.
+- One question at a time per conversation; answers and open conversations kept in memory; one synthetic patient.
+- Memory, the request log and traces are files under `reports/`; nothing is authenticated.
 - The demo answers only its three suggested questions, with BM25.
 - Each method was run once on each synthetic diary (9 and 14 questions). The harder one has
   drug names, doses and typos, and embedding search still did best; real notes have not been

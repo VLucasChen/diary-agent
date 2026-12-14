@@ -54,10 +54,16 @@ for _i in (1, 2, 3):
     MANIFEST[f"v1-multi-citation-bm25-run{_i}"] = (
         f"v1_bm25_run{_i}.json", f"First diary, multi-citation claims, judge on, BM25 run {_i} (2026-12-15)")
 MANIFEST["v1-gemini-chat-run1"] = ("v1_gemini_run1.json", "First diary with the Gemini chat adapter as agent and judge (2026-12-15)")
+for _i in (1, 2, 3):
+    MANIFEST[f"conversations-run{_i}"] = (
+        f"conversations_run{_i}.json", f"Three conversations of three turns, judge on, BM25, run {_i} (2026-12-15), before dates from earlier turns were exempt")
+    MANIFEST[f"conversations-exempt-run{_i}"] = (
+        f"conversations_v2_run{_i}.json", f"Three conversations of three turns, judge on, BM25, run {_i} (2026-12-15), dates established by earlier turns exempt")
 
 ROW_KEYS = ("id", "finished", "claims", "verified", "precision", "recall", "steps", "tokens", "cache_read",
             "cost", "seconds", "cited", "abstained", "metrics_returned", "trap_cited", "trap_only_claims",
-            "judge_tokens", "kept", "dropped", "flagged", "code_flagged", "label", "verdict", "reason", "kind")
+            "judge_tokens", "kept", "dropped", "flagged", "code_flagged", "label", "verdict", "reason", "kind",
+            "conversation", "turn", "context_chars", "recap_turns", "recap_full", "searched", "retrieved_this_turn")
 
 
 def compact_row(row: dict) -> dict:

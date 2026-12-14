@@ -64,9 +64,19 @@ tested and measured.*
   as the command line; the agent itself stays standard-library Python.
 - **A second, harder diary** with drug names and doses, typos, negation, repeated events and keyword-list misses,
   built to break what the first one could not. Embeddings still beat BM25 and the hybrid on it.
-- **175 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+- **Follow-up questions.** A conversation keeps a recap of the earlier turns (claims and citations, not tool
+  results) under a size budget, and an entry retrieved earlier in the session may be cited later. On three
+  conversations of three turns, every pronoun ("that", "them", "afterwards", "that day") resolved to the right
+  entry in every run.
+- **Memory that advises and never testifies.** Reviewers' decisions are recorded on release and recalled for
+  similar questions as notes the model is told are not evidence; a claim still needs a quote from an entry
+  retrieved in this session.
+- **Monitoring, not just traces.** The web API logs every request (sizes and outcomes, not the question), saves
+  its trace, and serves drop rate, abstention rate, flags, errors, latency and cost over a window, with alerts when
+  a rate crosses a threshold; the page shows them.
+- **208 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, tracing and both API adapters are tested without a key; the web
-  page adds 38 component tests and 4 end-to-end tests in a browser.
+  page adds 43 component tests and 4 end-to-end tests in a browser.
 
 ## What it looks like
 
@@ -74,6 +84,7 @@ A real run with `claude-sonnet-5-5`:
 
 ```text
 $ python3 -m agent.cli "When did the patient first walk without the stick?"
+python3 -m agent.chat                           # several questions in one session; Ctrl-D ends it
 NEEDS CLINICIAN ATTENTION (found by code, shown verbatim):
   2026-09-25: Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this.
 
@@ -123,6 +134,15 @@ flowchart LR
 6. Optionally (`--review report.json`), a clinician approves or rejects each claim and then releases the report.
    Approved claims are released as the answer; rejected ones are kept apart, with the reviewer's reason, as a
    record. The report carries the reviewer's name and time. Stopping, or not releasing, saves nothing.
+7. A follow-up question (`agent.chat`, or the page's "Ask a follow-up") runs the same loop with a recap of the
+   earlier turns in front of it: each question, its verified claims with their citations, its note. Tool results
+   are not carried over; they are most of a turn's tokens and the surviving quotes are already in the claims. The
+   recap has a character budget and sheds the oldest turns' detail first. Entries retrieved earlier in the session
+   count as retrieved, and dates that earlier verified claims cited may be named without a citation.
+8. On release, the decisions are recorded ([`agent/memory.py`](agent/memory.py)); a later question on the same
+   patient recalls the nearest earlier reviews as notes, shown to the clinician and given to the model as "not
+   evidence". The web API also logs each request and review ([`server/monitor.py`](server/monitor.py)) and
+   serves the aggregates at `/api/metrics`.
 
 | Piece | File | Job |
 |---|---|---|
@@ -132,6 +152,9 @@ flowchart LR
 | Verification | [`agent/verify.py`](agent/verify.py) | Keeps a claim only if every citation (up to three) names a retrieved entry and quotes it verbatim |
 | Judge | [`agent/judge.py`](agent/judge.py) | Second model call: do the cited entries, read together, support the statement? Flags, never deletes |
 | Review | [`agent/review.py`](agent/review.py) | Clinician approves or rejects each claim, then releases; only approved claims are released as the answer |
+| Session | [`agent/session.py`](agent/session.py) | Follow-up turns: bounded recap of earlier turns, sources carried over, dates established earlier exempt |
+| Memory | [`agent/memory.py`](agent/memory.py) | Records released reports; recalls earlier reviewers' decisions for similar questions, as hints |
+| Monitoring | [`server/monitor.py`](server/monitor.py) | Request log, trace per request, `/api/metrics` with alerts |
 | MCP server | [`agent/mcp_server.py`](agent/mcp_server.py) | The same tools over MCP (JSON-RPC on stdio), plus `check_claims` |
 | Safety flags | [`agent/safety.py`](agent/safety.py) | Finds worrying entries by keyword, shown verbatim |
 | Model client | [`agent/llm.py`](agent/llm.py) | Claude and Gemini over plain HTTPS behind one interface; prompt caching, cost estimate |
@@ -166,6 +189,15 @@ flowchart LR
 - **MCP serves tools, not guarantees.** Over MCP the client runs its own model and loop, so this server cannot force
   verification; it offers `check_claims`, scoped to everything it has returned since it started (the whole
   session, not one question: the server cannot see where a question ends), and says in its instructions to use it. Inside `agent.agent`, code enforces the same rule.
+- **A follow-up carries claims, not the transcript.** Replaying every tool result would make each turn cost what
+  all the earlier ones did; the recap keeps what survived verification, with its citations, and a budget that
+  degrades the oldest turns first. The price is that the model must look an entry up again to quote more of it,
+  and the evaluation records whether it did.
+- **Memory steers, it does not testify.** What reviewers decided last time is worth knowing and worth showing, but
+  it was never retrieved in this session, so nothing in it can be cited. The verifier does not know memory exists.
+- **Monitor what needs no ground truth.** In production there is no answer key, so recall cannot be computed; the
+  verifier's drop rate can, and so can abstentions, flags, errors, latency and cost. Those are what `/api/metrics`
+  reports and what the alerts watch, with thresholds taken from the evaluation runs, not tuned on traffic.
 - **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
   "the model ignored it", and costs nothing to run.
 - **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
@@ -497,6 +529,49 @@ It took three attempts and found three things:
 
 One run, one model, the smallest Gemini: enough to say the adapter works, not to compare the models.
 
+### Conversations: follow-up questions (2026-12-15)
+
+`python3 -m evals.run_conversations --judge`, three conversations of three turns on the first diary
+([`evals/conversations.json`](evals/conversations.json)), BM25, `claude-sonnet-5-5`, three runs. The follow-ups
+use pronouns on purpose: "What did they write in the two days after **that**?", "Did the patient skip **them** at
+any point **afterwards**?", "how was their mood **that day**?", "the next longer walk after **that**". Each turn is
+scored like a single question; the six follow-up turns per run are the test.
+
+| Run | Follow-up gold recall | Pronouns resolved | Follow-ups answered without a new search | Tokens / 9 turns | Judge flags | Code marks |
+|---|---|---|---|---|---|---|
+| 1 | 0.8 | 6/6 | 0 | 53,810 | 1 | 1 |
+| 2 | 1.0 | 6/6 | 0 | 58,493 | 1 | 2 |
+| 3 | 0.8 | 6/6 | 0 | 51,146 | 2 | 2 |
+
+- **Every pronoun resolved.** "The two days after that" found 10-02 and 10-03 from turn 1's 10-01; "that day"
+  found 09-25 from turn 2; "the next longer walk after that" found 09-30 and never presented the later 10-02 walk
+  as the answer (`trap_only_claims` 0 in all runs). The recap did its job at 200–760 characters, well under the
+  2,500 budget, so the degrade path has only been unit-tested.
+- **The two misses were the verifier's, not the model's.** In runs 1 and 3 the answer to "Had the knee been
+  swollen before that?" said "Before the first walk without the stick (2026-10-01), ... on 2026-09-09 ..." and
+  cited 09-09; the named-date rule dropped it for naming 10-01 uncited. But 10-01 came from turn 1's verified
+  claim, not from the model, so a session now exempts dates its earlier verified claims cited, as it exempts dates
+  in the question. Three more runs with that fix:
+
+| Run | Follow-up gold recall | Dropped claims | Tokens / 9 turns | Judge flags | Code marks |
+|---|---|---|---|---|---|
+| 4 | 1.0 | 0 | 53,920 | 2 | 2 |
+| 5 | 1.0 | 0 | 55,204 | 2 | 3 |
+| 6 | 1.0 | 0 | 54,035 | 2 | 2 |
+
+  Every follow-up turn now reaches its gold dates; the statement-of-absence answer to "What did they take for
+  it?" recurs in all three, so it is the model's settled reading of that question, not noise.
+- **An abstention the scorer did not accept.** "What did they take for it?" has no answer in this diary; in all
+  three runs the model answered "the entry does not mention any medication; the patient iced the knee" with a real
+  quote, which the scorer counts as not abstained. That is a true, sourced statement of absence rather than an
+  empty answer; whether it is the better behaviour is a product decision the metric does not make.
+- **The code marks discriminated live.** "On 2026-10-02, the day after ..." with one citation was marked in every
+  run (the judge agreed in two); in run 3 "after the physio changed the exercises" cited one entry and was marked,
+  while in runs 1 and 2 the same claim cited both entries and was not.
+- **Nothing was answered from the recap alone.** The model searched in every follow-up turn, as the prompt tells
+  it to when it needs more than a quote; a turn that re-quotes an earlier claim without searching has not been
+  seen yet.
+
 ### Retrieval only, no model
 
 #### BM25 vs embeddings vs hybrid
@@ -551,7 +626,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 175 tests, no network (23 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 208 tests, no network (31 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -627,10 +702,10 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
 | Checking | String verification in code; optional second-model judge; clinician sign-off before anything is saved |
 | Interop | MCP server over stdio (JSON-RPC 2.0), written from the spec with no SDK |
-| Web | React + TypeScript + Vite page over a FastAPI layer that calls the same agent and review functions |
+| Web | React + TypeScript + Vite page over a FastAPI layer that calls the same agent, session, memory and review code; follow-up turns, recalled reviewer decisions, an Ops panel |
 | Retrieval | BM25 written from scratch (light stemming, date filters); Gemini embeddings with cosine similarity; hybrid by reciprocal rank fusion. No vector database: the vectors are a Python list |
 | Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval; judge catch and false-alarm rates on labelled claims |
-| Observability | Per-step trace (latency, tokens and cache reads, tool arguments and outcomes, step-limit and early-stop markers) saved with each evaluation |
+| Observability | Per-step trace (latency, tokens and cache reads, tool arguments and outcomes, step-limit and early-stop markers) saved with each evaluation; the web API keeps a request log and a trace per request and serves rates, latency, cost and alerts at `/api/metrics` |
 | Cost | Prompt caching (system prompt plus moving conversation breakpoint); per-question cost estimate at list prices |
 | Quality | `unittest` with a scripted model and mocked HTTP, mutation-checked; Vitest and Playwright for the page; GitHub Actions on Python 3.10 and 3.13 and Node 22 |
 
@@ -655,12 +730,16 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 - **The Gemini chat adapter has been run live once** (2026-12-15, `gemini-3.5-flash-lite`, see above); every
   other agent number here is from Claude. That one run found an adapter bug, a model that wrote a tool call as
   text, and a judge that ignored an instruction, so treat the adapter as working, not as measured.
-- **Tracing, not monitoring.** Traces are saved per run on the local machine; there is no deployment, so no
-  dashboards, alerts or production logs.
+- **Monitoring of a service nobody runs yet.** The request log, metrics and alerts work on the local server and
+  are tested, but there is no deployment and so no traffic; the thresholds come from the evaluation runs.
+- **Memory's effect on answers is unmeasured.** Recording and recall are tested; whether a note about a past
+  rejection changes what the model submits has not been run live.
+- **Follow-ups measured on three short conversations**, three runs each, on the clean diary. The recap never came
+  near its budget, so what happens when early turns are squeezed out is known only from unit tests.
 - **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to
   a logged-in user and keep the record somewhere tamper-evident.
-- No persistence beyond the review file, one patient per run, English only. The web page keeps unreviewed answers
-  in memory and has no login.
+- Persistence is files under `reports/` (reports, memory, request log, traces); one patient per diary, English
+  only. The web page keeps unreviewed answers and open conversations in memory and has no login.
 
 ## Roadmap
 
@@ -677,8 +756,9 @@ In order of what they would change:
    diary) were done once. Every run from now on gets a committed summary; the older ones that still have files do.
 4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
    (tokens) and the retrieval evaluation (recall).
-5. **Monitoring for the web API.** `run_agent` is now behind an HTTP endpoint; request logging and saved traces
-   per request would turn local trace files into production monitoring.
+5. **Measure memory.** Release a report that rejects a claim, ask the same question again, and count how often
+   the rejected wording comes back with and without the note. Then the same for the recap budget: conversations
+   long enough that early turns are squeezed out, and follow-ups that depend on them.
 
 ## Contact
 

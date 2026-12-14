@@ -1,0 +1,524 @@
+{
+ "label": "conversations-run3",
+ "note": "Three conversations of three turns, judge on, BM25, run 3 (2026-12-15), before dates from earlier turns were exempt",
+ "source": "conversations_run3.json",
+ "sha256": "6f330a6a916a0475f5f2a8f3ca7a1e01c6c96ebb2af61cb6bc7d0dfa97de60cc",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "retriever": "bm25",
+  "budget": 2500,
+  "conversations": 3,
+  "turns": 9,
+  "citation_precision": 0.9,
+  "mean_gold_recall": 0.875,
+  "follow_up_recall": 0.8,
+  "follow_ups_without_search": 0,
+  "total_tokens": 51146,
+  "mean_context_chars": 402,
+  "cost_usd": 0.0543,
+  "code_flagged": 2,
+  "judge_flagged": 2,
+  "judge_tokens": 15939
+ },
+ "rows": [
+  {
+   "id": "c1t1",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7353,
+   "cache_read": 5836,
+   "cost": 0.0075,
+   "seconds": 10.5,
+   "cited": [
+    "2026-10-01"
+   ],
+   "judge_tokens": 3563,
+   "kept": [
+    {
+     "statement": "The first diary entry describing walking without the stick is 2026-10-01, when the patient walked to the park and back without it. No earlier entry mentions it.",
+     "citations": [
+      {
+       "date": "2026-10-01",
+       "quote": "Walked to the park and back without the stick."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The 2026-10-01 entry says the patient walked to the park and back without the stick; the \"first/no earlier entry\" part compares with uncited entries and is ignored.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "No earlier entry describes walking without the stick; the 09-09 shops walk and the 09-30 walk around the block don't mention a stick, and 09-17 refers to stairs without a rail, not walking without a stick."
+      }
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "code_flagged": [],
+   "conversation": "c1",
+   "turn": 1,
+   "context_chars": 0,
+   "recap_turns": 0,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09",
+    "2026-09-17",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02",
+    "2026-10-03",
+    "2026-10-10"
+   ],
+   "tool_calls": 4
+  },
+  {
+   "id": "c1t2",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4120,
+   "cache_read": 3315,
+   "cost": 0.0049,
+   "seconds": 9.1,
+   "cited": [
+    "2026-10-02",
+    "2026-10-03"
+   ],
+   "judge_tokens": 4664,
+   "kept": [
+    {
+     "statement": "On 2026-10-02, the day after the first stick-free walk, the patient wrote about a longer walk around the block and feeling steadier.",
+     "citations": [
+      {
+       "date": "2026-10-02",
+       "quote": "Longer walk around the block today, felt steadier."
+      }
+     ],
+     "judge": {
+      "verdict": "not_supported",
+      "reason": "The entry only mentions a longer walk around the block and feeling steadier; it says nothing about a stick-free walk the previous day, which the statement adds.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "No entry before 2026-10-01 describes walking without a stick (the 09-17 stairs-without-rail entry is a different kind of event), so 10-01 stands as the first stick-free walk."
+      }
+     }
+    },
+    {
+     "statement": "On 2026-10-03, the patient wrote that they were back at the desk for a half day and sat for a while without stiffness.",
+     "citations": [
+      {
+       "date": "2026-10-03",
+       "quote": "Back at the desk for a half day. Sat for a while without stiffness."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The statement restates the entry's text almost verbatim: a half day back at the desk and sitting for a while without stiffness."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [
+    {
+     "dates": [
+      "2026-10-02"
+     ],
+     "statement": "On 2026-10-02, the day after the first stick-free walk, the patient wrote about a longer walk around the block and feeling steadier.",
+     "checks": [
+      "CHECK: code: says \"after\" but cites one entry; the entry it compares with is not cited",
+      "CHECK: judge says not_supported: The entry only mentions a longer walk around the block and feeling steadier; it says nothing about a stick-free walk the previous day, which the statement adds."
+     ]
+    }
+   ],
+   "code_flagged": [
+    {
+     "dates": [
+      "2026-10-02"
+     ],
+     "statement": "On 2026-10-02, the day after the first stick-free walk, the patient wrote about a longer walk around the block and feeling steadier.",
+     "reason": "says \"after\" but cites one entry; the entry it compares with is not cited"
+    }
+   ],
+   "conversation": "c1",
+   "turn": 2,
+   "context_chars": 231,
+   "recap_turns": 1,
+   "recap_full": 1,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-10-02",
+    "2026-10-03"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "c1t3",
+   "finished": true,
+   "claims": 1,
+   "verified": 0,
+   "precision": 0.0,
+   "recall": 0.0,
+   "steps": 3,
+   "tokens": 6862,
+   "cache_read": 5613,
+   "cost": 0.007,
+   "seconds": 5.2,
+   "cited": [],
+   "kept": [],
+   "dropped": [
+    {
+     "statement": "Yes. Before the first stick-free walk (2026-10-01), the patient wrote on 2026-09-09 that the knee was swollen and warm after a walk to the shops, and they had to sit and ice it.",
+     "reason": "names 2026-10-01 but does not cite it"
+    }
+   ],
+   "code_flagged": [],
+   "conversation": "c1",
+   "turn": 3,
+   "context_chars": 569,
+   "recap_turns": 2,
+   "recap_full": 2,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09",
+    "2026-09-19",
+    "2026-09-22"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "c2t1",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4880,
+   "cache_read": 4558,
+   "cost": 0.0036,
+   "seconds": 4.5,
+   "cited": [
+    "2026-09-20"
+   ],
+   "judge_tokens": 1034,
+   "kept": [
+    {
+     "statement": "Yes. On 2026-09-20 the patient wrote that the physio changed the exercises to include single leg raises, and that it was sore the next morning but they kept going.",
+     "citations": [
+      {
+       "date": "2026-09-20",
+       "quote": "Physio changed the exercises to include single leg raises. Sore the next morning but I kept going."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The statement restates the entry's content accurately: the physio added single leg raises, it was sore the next morning, and the patient kept going."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "code_flagged": [],
+   "conversation": "c2",
+   "turn": 1,
+   "context_chars": 0,
+   "recap_turns": 0,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-11",
+    "2026-09-15",
+    "2026-09-20",
+    "2026-09-23",
+    "2026-09-25",
+    "2026-09-26",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "c2t2",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4761,
+   "cache_read": 3323,
+   "cost": 0.0074,
+   "seconds": 5.1,
+   "cited": [
+    "2026-09-25"
+   ],
+   "judge_tokens": 1046,
+   "kept": [
+    {
+     "statement": "Yes. On 2026-09-25, after the physio changed the exercises, the patient wrote that they skipped the exercises and felt hopeless.",
+     "citations": [
+      {
+       "date": "2026-09-25",
+       "quote": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
+      }
+     ],
+     "judge": {
+      "verdict": "not_supported",
+      "reason": "The entry says the patient skipped the exercises and felt hopeless, but it never mentions the physio changing the exercises, so that detail is added."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [
+    {
+     "dates": [
+      "2026-09-25"
+     ],
+     "statement": "Yes. On 2026-09-25, after the physio changed the exercises, the patient wrote that they skipped the exercises and felt hopeless.",
+     "checks": [
+      "CHECK: code: says \"after\" but cites one entry; the entry it compares with is not cited",
+      "CHECK: judge says not_supported: The entry says the patient skipped the exercises and felt hopeless, but it never mentions the physio changing the exercises, so that detail is added."
+     ]
+    }
+   ],
+   "code_flagged": [
+    {
+     "dates": [
+      "2026-09-25"
+     ],
+     "statement": "Yes. On 2026-09-25, after the physio changed the exercises, the patient wrote that they skipped the exercises and felt hopeless.",
+     "reason": "says \"after\" but cites one entry; the entry it compares with is not cited"
+    }
+   ],
+   "conversation": "c2",
+   "turn": 2,
+   "context_chars": 220,
+   "recap_turns": 1,
+   "recap_full": 1,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-20",
+    "2026-09-23",
+    "2026-09-25",
+    "2026-09-26",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "c2t3",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4182,
+   "cache_read": 3474,
+   "cost": 0.0038,
+   "seconds": 4.6,
+   "cited": [
+    "2026-09-25"
+   ],
+   "judge_tokens": 1063,
+   "kept": [
+    {
+     "statement": "On the day they skipped the exercises (2026-09-25), the patient's mood was low: they wrote that they felt hopeless, kept thinking there was no point, and were giving up on the recovery.",
+     "citations": [
+      {
+       "date": "2026-09-25",
+       "quote": "Feels hopeless, I keep thinking there is no point and I am giving up on this."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says they skipped the exercises, felt hopeless, kept thinking there was no point and were giving up; \"on the recovery\" is a reasonable reading of \"giving up on this\"."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "code_flagged": [],
+   "conversation": "c2",
+   "turn": 3,
+   "context_chars": 621,
+   "recap_turns": 2,
+   "recap_full": 2,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-25"
+   ],
+   "tool_calls": 2
+  },
+  {
+   "id": "c3t1",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7679,
+   "cache_read": 7022,
+   "cost": 0.0056,
+   "seconds": 6.6,
+   "cited": [
+    "2026-09-09"
+   ],
+   "judge_tokens": 2291,
+   "kept": [
+    {
+     "statement": "The first diary entry reporting swelling after walking is 2026-09-09: the patient's knee was swollen and warm after a walk to the shops.",
+     "citations": [
+      {
+       "date": "2026-09-09",
+       "quote": "Knee swollen and warm after the walk to the shops."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the knee was swollen and warm after the walk to the shops; the word \"first\" compares with uncited entries and is ignored.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "None of the earlier entries (2026-09-01 to 2026-09-08) mention swelling after walking, so 2026-09-09 is the first such report."
+      }
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "code_flagged": [],
+   "conversation": "c3",
+   "turn": 1,
+   "context_chars": 0,
+   "recap_turns": 0,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09",
+    "2026-09-16",
+    "2026-09-18",
+    "2026-09-21",
+    "2026-09-24",
+    "2026-09-27",
+    "2026-09-28",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02"
+   ],
+   "tool_calls": 4
+  },
+  {
+   "id": "c3t2",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": null,
+   "steps": 3,
+   "tokens": 6615,
+   "cache_read": 5427,
+   "cost": 0.0072,
+   "seconds": 6.2,
+   "cited": [
+    "2026-09-09"
+   ],
+   "abstained": false,
+   "judge_tokens": 1008,
+   "kept": [
+    {
+     "statement": "The entry reporting the swelling doesn't mention any medication. The patient wrote that they sat down and iced the knee for an hour.",
+     "citations": [
+      {
+       "date": "2026-09-09",
+       "quote": "Had to sit down and ice it for an hour."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the knee was swollen and the patient sat down and iced it for an hour, and it makes no mention of medication."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "code_flagged": [],
+   "conversation": "c3",
+   "turn": 2,
+   "context_chars": 214,
+   "recap_turns": 1,
+   "recap_full": 1,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09"
+   ],
+   "tool_calls": 4
+  },
+  {
+   "id": "c3t3",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4694,
+   "cache_read": 3426,
+   "cost": 0.0073,
+   "seconds": 8.1,
+   "cited": [
+    "2026-09-09",
+    "2026-09-30"
+   ],
+   "trap_cited": [],
+   "trap_only_claims": [],
+   "judge_tokens": 1270,
+   "kept": [
+    {
+     "statement": "The next entry after the 2026-09-09 swelling that describes a longer walk is 2026-09-30, when the patient wrote about a longer walk around the block and felt steadier.",
+     "citations": [
+      {
+       "date": "2026-09-09",
+       "quote": "Knee swollen and warm after the walk to the shops."
+      },
+      {
+       "date": "2026-09-30",
+       "quote": "Longer walk around the block today, felt steadier."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The 2026-09-30 entry says the patient took a longer walk around the block and felt steadier, and the 2026-09-09 entry describes the swollen knee. The \"next such entry\" wording compares with uncited entries, so it can't be checked."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "code_flagged": [],
+   "conversation": "c3",
+   "turn": 3,
+   "context_chars": 554,
+   "recap_turns": 2,
+   "recap_full": 2,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02"
+   ],
+   "tool_calls": 3
+  }
+ ]
+}
