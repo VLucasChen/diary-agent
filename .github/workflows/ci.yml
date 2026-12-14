@@ -22,6 +22,8 @@ jobs:
         run: python -m evals.run_evals --dry-run
       - name: Judge cases
         run: python -m evals.judge_eval --dry-run
+      - name: Conversation file
+        run: python -m evals.run_conversations --dry-run
       - name: Retrieval evaluation
         run: python -m evals.retrieval_eval
 

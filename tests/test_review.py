@@ -70,7 +70,7 @@ class CliReviewTests(unittest.TestCase):
         with mock.patch.object(cli, "make_llm", return_value=llm), \
                 mock.patch("builtins.input", side_effect=typed), \
                 mock.patch("sys.stdout"):
-            return cli.main(["q", "--review", str(path), "--reviewer", "Dr Lee"])
+            return cli.main(["q", "--review", str(path), "--reviewer", "Dr Lee", "--no-memory"])
 
     def test_approve_and_release_writes_the_report(self):
         with tempfile.TemporaryDirectory() as d:

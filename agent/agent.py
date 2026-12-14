@@ -24,7 +24,12 @@ If the diary does not contain the answer, submit an empty claims list and say so
 note. Absence is a valid answer: if two or three searches with different wording
 (synonyms, related terms) find nothing relevant, stop searching and submit. More
 searches will not create evidence that is not there.
+Earlier turns of this session may be given before the question; "that", "then" and
+"afterwards" refer to them. Their claims were verified, but to quote an entry you must
+have retrieved it in this session, so look it up again if you need more than the quote.
 Report what the patient wrote. Never diagnose, and never recommend treatment."""
+
+CONTEXT_HEADER = "Earlier in this session (verified claims and notes; tool results were not kept):"
 
 
 @dataclass
@@ -42,6 +47,8 @@ class Result:
     cache_read_tokens: int = 0                       # part of input_tokens read from the cache
     cache_write_tokens: int = 0                      # part of input_tokens written to it
     finished: bool = False                           # False = never called submit_answer
+    retrieved: list = field(default_factory=list)    # entries retrieved in this turn, sorted
+    context_chars: int = 0                           # size of the earlier-turns recap sent
     trace: list = field(default_factory=list)        # one record per model step: tokens, timing, tool calls
     judge_input_tokens: int = 0                      # spent by the judge, if one was used
     judge_output_tokens: int = 0
@@ -79,14 +86,24 @@ def summarise(name: str, args: dict, out: dict | None) -> str:
 
 
 def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
-              retriever: str = "bm25", embedder=None, judge: LLM | None = None) -> Result:
+              retriever: str = "bm25", embedder=None, judge: LLM | None = None,
+              context: str = "", prior_seen: set[str] | frozenset[str] = frozenset(),
+              exempt_dates: set[str] | frozenset[str] | None = None) -> Result:
     """Answer one question. With judge, a second model call checks each verified claim's
-    quotes against its statement and marks it (claim["judge"]); nothing is removed."""
+    quotes against its statement and marks it (claim["judge"]); nothing is removed.
+
+    context: a recap of earlier turns (agent.session builds it), sent before the question.
+    prior_seen: entries retrieved earlier in the same session; they count as sources, since
+    the rule is "retrieved before citing", not "retrieved in this turn".
+    exempt_dates: dates a claim may name without citing. Default: those the question names;
+    a session adds the dates its earlier verified claims cited, since the model did not
+    introduce them either."""
     box = ToolBox(diary, retriever, embedder)
     result = Result(attention=[
         {"date": e.date, "text": e.text} for e in attention_entries(diary)
-    ])
-    messages: list = [{"role": "user", "content": question}]
+    ], context_chars=len(context))
+    first = f"{CONTEXT_HEADER}\n{context}\n\nQuestion: {question}" if context else question
+    messages: list = [{"role": "user", "content": first}]
     submitted: dict | None = None
     seen_at_submit: set[str] = set()
 
@@ -121,7 +138,7 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
                 record["calls"].append({"tool": "submit_answer", "args": {"note": submitted.get("note", "")},
                                         "outcome": summarise("submit_answer", submitted, None)})
                 # Only entries seen BEFORE this block count as sources.
-                seen_at_submit = set(box.seen)
+                seen_at_submit = set(box.seen) | set(prior_seen)
                 break
             t1 = time.perf_counter()
             out = box.call(block["name"], block.get("input", {}))
@@ -138,11 +155,13 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
             break
         messages.append({"role": "user", "content": outputs})
 
+    result.retrieved = sorted(box.seen)
     if submitted is not None:
         result.finished = True
         result.note = str(submitted.get("note", ""))
+        exempt = set(dates_named(question, diary)) | set(exempt_dates or ())
         result.claims, result.dropped = verify_claims(submitted.get("claims", []), diary, seen_at_submit,
-                                                      exempt_dates=dates_named(question, diary))
+                                                      exempt_dates=exempt)
         if judge is not None:
             for claim, verdict in zip(result.claims, judge_claims(judge, result.claims, diary)):
                 claim["judge"] = {"verdict": verdict["verdict"], "reason": verdict["reason"]}

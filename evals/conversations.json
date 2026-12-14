@@ -1,0 +1,26 @@
+[
+  {"id": "c1", "note": "a 'first' question, then two follow-ups that only make sense relative to it",
+   "turns": [
+     {"id": "c1t1", "question": "When did the patient first walk without the stick?", "gold_dates": ["2026-10-01"]},
+     {"id": "c1t2", "question": "What did they write in the two days after that?", "gold_dates": ["2026-10-02", "2026-10-03"],
+      "tests": "'that' = 2026-10-01 from turn 1; needs new retrieval"},
+     {"id": "c1t3", "question": "Had the knee been swollen before that?", "gold_dates": ["2026-09-09"],
+      "tests": "'that' still 2026-10-01; a different topic"}
+   ]},
+  {"id": "c2", "note": "pronouns across three turns on one episode",
+   "turns": [
+     {"id": "c2t1", "question": "Did the physio change the exercises?", "gold_dates": ["2026-09-20"]},
+     {"id": "c2t2", "question": "Did the patient skip them at any point afterwards?", "gold_dates": ["2026-09-25"],
+      "tests": "'them' = the exercises; 'afterwards' = after 2026-09-20"},
+     {"id": "c2t3", "question": "And how was their mood that day?", "gold_dates": ["2026-09-25"],
+      "tests": "'that day' = 2026-09-25 from turn 2; the entry was retrieved in turn 2, so no new search is needed"}
+   ]},
+  {"id": "c3", "note": "a follow-up the diary cannot answer, then one that needs the first turn's date",
+   "turns": [
+     {"id": "c3t1", "question": "When did the patient first report swelling after walking?", "gold_dates": ["2026-09-09"]},
+     {"id": "c3t2", "question": "What did they take for it?", "gold_dates": [], "expect_abstain": true,
+      "tests": "'it' = the swelling; no medication in this diary"},
+     {"id": "c3t3", "question": "When was the next longer walk after that?", "gold_dates": ["2026-09-30"],
+      "trap_dates": ["2026-10-02"], "tests": "'that' = 2026-09-09; 10-02 is a later longer walk, not the next"}
+   ]}
+]
