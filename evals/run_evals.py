@@ -12,8 +12,14 @@ Metrics, per question and in total:
   steps, tokens, seconds
   cache read          input tokens served from the prompt cache (DIARY_AGENT_CACHE=0 turns it off)
   cost                estimated USD at list prices, for models in agent.llm.PRICES
-  trap_cited          verified claims citing a trap date: an entry that looks like an answer
-                      but is not (questions with trap_dates only)
+  trap_cited          trap dates (entries that look like an answer but are not) cited by any
+                      verified claim. Since a claim may cite several entries, citing a trap
+                      beside a gold date can be a correct contrast ("on 09-24 still with a
+                      crutch"), so this over-counts; see trap_only_claims
+  trap_only_claims    verified claims that cite a trap date and no gold date: the claim rests
+                      on the trap. The stricter measure (questions with trap_dates only)
+  kept / dropped      every verified claim (statement, citations, judge verdict) and every
+                      dropped one, so a run can be audited without re-running it
   flagged             with --judge: verified claims the judge says their quotes do not support,
                       or whose "first" or "only" another entry contradicts
 
@@ -74,10 +80,15 @@ def score(q: dict, result, seconds: float, model: str = "") -> dict:
         "cost": estimate_cost(model, result.input_tokens, result.cache_read_tokens,
                               result.cache_write_tokens, result.output_tokens),
         "seconds": round(seconds, 1),
+        "kept": [{k: c[k] for k in ("statement", "citations", "judge") if k in c} for c in result.claims],
+        "dropped": [{"statement": d.get("statement"), "reason": d.get("reason")} for d in result.dropped],
         "trace": result.trace,
     }
     if "trap_dates" in q:
-        row["trap_cited"] = sorted(cited & set(q["trap_dates"]))
+        traps = set(q["trap_dates"])
+        row["trap_cited"] = sorted(cited & traps)
+        row["trap_only_claims"] = [c["statement"] for c in result.claims
+                                   if set(claim_dates(c)) & traps and not set(claim_dates(c)) & gold]
     if q.get("expect_abstain"):
         row["abstained"] = result.finished and not result.claims
     if q.get("expect_metrics"):
@@ -138,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
               f"recall={r['recall']} steps={r['steps']} tokens={r['tokens']} "
               f"cached={r['cache_read']} {r['seconds']}s"
               + (f" trap_cited={r['trap_cited']}" if r.get("trap_cited") else "")
+              + (f" trap_only_claims={len(r['trap_only_claims'])}" if r.get("trap_only_claims") else "")
               + (f" flagged={len(r['flagged'])}" if "flagged" in r else ""))
 
     claims = sum(r["claims"] for r in rows)
@@ -156,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     if any("trap_cited" in r for r in rows):
         summary["trap_cited"] = sum(len(r.get("trap_cited", [])) for r in rows)
+        summary["trap_only_claims"] = sum(len(r.get("trap_only_claims", [])) for r in rows)
     if args.judge:
         summary["judge_flagged"] = sum(len(r.get("flagged", [])) for r in rows)
         summary["judge_tokens"] = sum(r.get("judge_tokens", 0) for r in rows)

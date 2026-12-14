@@ -45,6 +45,22 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertEqual(row["recall"], 0.5)
         self.assertEqual(row["trap_cited"], ["2026-09-14"])
 
+    def test_a_trap_cited_beside_a_gold_date_is_not_a_trap_only_claim(self):
+        q = {"id": "x", "gold_dates": ["2026-10-03"], "trap_dates": ["2026-09-24", "2026-10-08"]}
+        contrast = {**cites("2026-09-24", "2026-10-03"), "statement": "first without crutches; before, one crutch"}
+        rests_on_trap = {**cites("2026-10-08"), "statement": "walked without crutches"}
+        row = score(q, Result(claims=[contrast, rests_on_trap], finished=True), 1.0)
+        self.assertEqual(row["trap_cited"], ["2026-09-24", "2026-10-08"])      # the loose count
+        self.assertEqual(row["trap_only_claims"], ["walked without crutches"])  # the strict one
+
+    def test_rows_keep_every_claim_for_auditing(self):
+        kept = {**cites("2026-09-09"), "judge": {"verdict": "supported", "reason": "r"}}
+        r = Result(claims=[kept], dropped=[{"statement": "made up", "reason": "quote not found in the cited entry"}],
+                   finished=True)
+        row = score({"id": "x", "gold_dates": ["2026-09-09"]}, r, 1.0)
+        self.assertEqual(row["kept"], [{"statement": "s", "citations": kept["citations"], "judge": kept["judge"]}])
+        self.assertEqual(row["dropped"], [{"statement": "made up", "reason": "quote not found in the cited entry"}])
+
 
 if __name__ == "__main__":
     unittest.main()

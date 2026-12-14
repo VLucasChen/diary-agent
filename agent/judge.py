@@ -31,8 +31,13 @@ SUPPORTED, NOT_SUPPORTED, ERROR = "supported", "not_supported", "error"
 CONSISTENT, CONTRADICTED = "consistent", "contradicted"
 
 # Matched loosely on purpose: a false match costs one extra judge call, a miss leaves an
-# unchecked "first" in front of the clinician.
-EARLIER_WORDS = re.compile(r"\b(first|earliest|never before|for the first time)\b", re.I)
+# unchecked "first" in front of the clinician. The exception is "first" as a position in
+# the diary ("the first entry", "first and last entries", "first day of the period"), which
+# says nothing about an event happening for the first time; that produced a live false
+# alarm on the harder diary, so those phrasings are left out.
+EARLIER_WORDS = re.compile(
+    r"\b(?:earliest|never before|for the first time|"
+    r"first(?!\s+(?:and\s+last|entry|entries|day|date|week|recorded\s+entry|logged\s+entry)\b))\b", re.I)
 ONLY_WORDS = re.compile(r"\b(the only|only time|only once|only day)\b", re.I)
 
 JUDGE_SYSTEM = """You check one claim taken from a summary of a patient's recovery diary.

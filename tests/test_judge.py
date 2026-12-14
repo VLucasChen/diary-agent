@@ -117,6 +117,16 @@ class HistoryCheckTests(unittest.TestCase):
         self.assertEqual(comparison_kind("This was the only time she skipped"), "only")
         self.assertIsNone(comparison_kind("Walked to the park"))
 
+    def test_positional_first_does_not_trigger_the_history_check(self):
+        # "first" as a place in the diary, not as a first occurrence of an event.
+        for s in ("pain fell between the first and last entries",
+                  "the first entry of the period records poor sleep",
+                  "on the first day of the period the patient rested"):
+            self.assertIsNone(comparison_kind(s), s)
+        for s in ("managed the stairs for the first time", "the first recorded walk without crutches",
+                  "the earliest mention of swelling", "never before had the patient driven"):
+            self.assertEqual(comparison_kind(s), "earlier", s)
+
     def test_first_claim_is_checked_against_earlier_entries_only(self):
         llm = ScriptedLLM([verdict(SUPPORTED), history(CONTRADICTED, "2026-01-01 says so")])
         prompts = capture(llm)
