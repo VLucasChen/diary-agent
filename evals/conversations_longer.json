@@ -1,0 +1,23 @@
+[
+  {"id": "L2", "note": "fourteen turns; turns 13 and 14 depend on turns 2 and 1. At --budget 600 several early turns are dropped (and announced); at 2500 they are squeezed but kept.",
+   "turns": [
+     {"id": "L2t1", "question": "When did the patient first walk without the stick?", "gold_dates": ["2026-10-01"]},
+     {"id": "L2t2", "question": "When did they first manage the stairs without the rail?", "gold_dates": ["2026-09-17"]},
+     {"id": "L2t3", "question": "Did the physio change the exercises?", "gold_dates": ["2026-09-20"]},
+     {"id": "L2t4", "question": "When was the knee swollen after a walk?", "gold_dates": ["2026-09-09"]},
+     {"id": "L2t5", "question": "Did they ever skip the exercises?", "gold_dates": ["2026-09-25"]},
+     {"id": "L2t6", "question": "When did they use the exercise bike?", "gold_dates": ["2026-09-15"]},
+     {"id": "L2t7", "question": "When was the dressing changed?", "gold_dates": ["2026-09-11"]},
+     {"id": "L2t8", "question": "When did the knee click when straightening?", "gold_dates": ["2026-09-19", "2026-09-22"]},
+     {"id": "L2t9", "question": "When did they have a nap after lunch?", "gold_dates": ["2026-09-27"]},
+     {"id": "L2t10", "question": "When did they first drive?", "gold_dates": ["2026-09-29"]},
+     {"id": "L2t11", "question": "When did they go back to the desk?", "gold_dates": ["2026-10-03", "2026-10-10"]},
+     {"id": "L2t12", "question": "When did they walk to the park?", "gold_dates": ["2026-10-01"]},
+     {"id": "L2t13", "question": "Go back to my second question: what did the patient write the day after that?",
+      "gold_dates": ["2026-09-18"], "trap_dates": ["2026-10-02", "2026-10-04"],
+      "tests": "turn 2 = 2026-09-17 stairs; the traps are the days after the most recent answers"},
+     {"id": "L2t14", "question": "And my very first question: what did they write the day after it?",
+      "gold_dates": ["2026-10-02"], "trap_dates": ["2026-09-18", "2026-10-11"],
+      "tests": "turn 1 = 2026-10-01; 09-18 is the previous answer's day-after, 10-11 follows turn 11's last date"}
+   ]}
+]

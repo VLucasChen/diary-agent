@@ -16,7 +16,7 @@ class EvalHarnessTests(unittest.TestCase):
 
     def test_shipped_conversations_match_the_shipped_diary(self):
         from evals.run_conversations import load_conversations, validate_conversations
-        for name in ("conversations.json", "conversations_long.json"):
+        for name in ("conversations.json", "conversations_long.json", "conversations_longer.json"):
             convs = load_conversations(ROOT / "evals" / name)
             self.assertEqual(validate_conversations(convs, synthetic()), [], name)
             self.assertTrue(all(len(c["turns"]) >= 2 for c in convs))

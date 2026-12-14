@@ -16,7 +16,8 @@ Q06 = {"date": "2026-10-06", "quote": "Did the full set of exercises and added a
 
 class MemoryEvalTests(unittest.TestCase):
     def test_shipped_cases_match_the_diary(self):
-        self.assertEqual(memory_eval.validate(memory_eval.load_cases(ROOT / "evals" / "memory_cases.json"), synthetic()), [])
+        for name in ("memory_cases.json", "memory_cases_wrong.json"):
+            self.assertEqual(memory_eval.validate(memory_eval.load_cases(ROOT / "evals" / name), synthetic()), [], name)
 
     def test_control_and_memory_arms_are_scored_on_watch_dates(self):
         # control cites the watched entry; the memory arm does not. Both arms search first.

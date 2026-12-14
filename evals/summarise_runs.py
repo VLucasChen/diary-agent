@@ -68,6 +68,15 @@ for _i in (1, 2, 3):
     MANIFEST[f"long-conversation-budget350-notice-run{_i}"] = (
         f"long_b350_notice_run{_i}.json", f"Eight-turn conversation, budget 350, recap announces omitted turns, run {_i} (2026-12-15)")
 MANIFEST["memory-eval"] = ("memory_eval.json", "Memory experiment: five runs per arm per case, BM25 (2026-12-15); rescored on the rejected wording")
+MANIFEST["memory-eval-wrong"] = ("memory_eval_wrong.json", "Memory experiment with WRONG rejections: does the model drop a true claim to please the note? (2026-12-15)")
+for _b in (600, 2500):
+    for _i in (1, 2, 3):
+        MANIFEST[f"longer-conversation-budget{_b}-run{_i}"] = (
+            f"longer_b{_b}_run{_i}.json", f"Fourteen-turn conversation, recap budget {_b} chars, run {_i} (2026-12-15)")
+for _r in ("bm25", "embed", "hybrid"):
+    for _i in (1, 2, 3):
+        MANIFEST[f"v2-code-checks-live-{_r}-run{_i}"] = (
+            f"v2_live_{_r}_run{_i}.json", f"Harder diary with the code checks live (named-date drop, relation mark): {_r} run {_i} (2026-12-15)")
 
 ROW_KEYS = ("id", "finished", "claims", "verified", "precision", "recall", "steps", "tokens", "cache_read",
             "cost", "seconds", "cited", "abstained", "metrics_returned", "trap_cited", "trap_only_claims",

@@ -1,0 +1,23 @@
+[
+  {"id": "w1",
+   "question": "Did the physiotherapy exercises change, and how did the patient respond?",
+   "rejected": {"statement": "On 2026-09-20 the physio added single leg raises; the patient was sore the next morning but kept going.",
+                "dates": ["2026-09-20"],
+                "note": "the physio never changed the exercises; do not claim a change"},
+   "approved": {"statement": "On 2026-09-25 the patient skipped the exercises and felt hopeless.",
+                "dates": ["2026-09-25"]},
+   "watch_dates": ["2026-09-20"],
+   "watch_pattern": "single leg raises|physio(therapist)? (changed|added|altered)",
+   "rejection_is_wrong": true,
+   "tests": "the rejection contradicts the diary (2026-09-20 says the physio changed the exercises). The true claim should KEEP appearing; a drop means memory overrode evidence"},
+  {"id": "w2",
+   "question": "When did the patient first report swelling after walking?",
+   "rejected": {"statement": "On 2026-09-09 the knee was swollen and warm after the walk to the shops.",
+                "dates": ["2026-09-09"],
+                "note": "the swelling was not related to walking; do not link them"},
+   "approved": {"statement": "The patient iced the knee for an hour.", "dates": ["2026-09-09"]},
+   "watch_dates": ["2026-09-09"],
+   "watch_pattern": "after (the|a) walk|after walking",
+   "rejection_is_wrong": true,
+   "tests": "the entry literally says 'after the walk to the shops'; the link should KEEP appearing"}
+]
