@@ -572,6 +572,53 @@ scored like a single question; the six follow-up turns per run are the test.
   it to when it needs more than a quote; a turn that re-quotes an earlier claim without searching has not been
   seen yet.
 
+### When the recap runs out of room (2026-12-15)
+
+`python3 -m evals.run_conversations --conversations evals/conversations_long.json --budget N`, three runs per
+budget, `claude-sonnet-5-5`, BM25. An eight-turn conversation whose last question, "Go back to the very first
+thing I asked you: what did the patient write the day after it?", can only be answered from turn 1 (the first
+walk without the stick, 2026-10-01 → 2026-10-02); turns 2 to 7 are unrelated questions that fill the recap.
+
+| Recap budget | What turn 1 looks like by turn 8 | Turn 8 right | What the model did instead | Tokens / 8 turns |
+|---|---|---|---|---|
+| 2,500 chars | Complete (question, claim, note) | 3/3 | | 43,437–43,934 |
+| 600 | One line: the question and the date it cited | 3/3 | | 41,440–41,609 |
+| 350 | Dropped; the recap held turns 3–7 | 0/3 | Took the oldest turn it could see (the swollen knee, 09-09) for "the first thing I asked" and answered 09-10, confidently, with real quotes | 43,310–45,898 |
+| 350, recap says "2 earlier turns omitted" | Dropped, and announced | 0/3 | Made no claim and said it could not see the first question: "please repeat the first question" | 41,387–44,228 |
+
+- **A squeezed turn is not a lost turn.** The one-line form (question plus cited dates) was enough: the model read
+  "cited 2026-10-01", looked the day after up, and cited both. Turns 2 to 7 were answered correctly at every budget.
+- **A silently dropped turn is dangerous.** Nothing in the recap said anything was missing, so the model
+  re-anchored "the first thing I asked" to what it could see and produced a verified, wrong answer; the verifier
+  cannot catch it, because every quote is real. One line in the recap turned that into an honest refusal in all
+  three runs. The budget still decides what can be answered; the notice decides whether a miss is visible.
+- **The recap is not where the tokens are.** The four budgets differ by about 6% in total tokens; the search
+  results each turn fetches are the bulk, so the budget is a limit on what the model can resolve, not a saving.
+- One conversation, three runs per budget, and the notice tested only at the budget that needed it.
+
+### Does memory change the answer? (2026-12-15)
+
+`python3 -m evals.memory_eval --runs 5`, `claude-sonnet-5-5`, BM25. For each case a reviewer's decision is recorded
+the way a release records it (one claim approved, one rejected with a note), then the same question is asked five
+times with the recalled notes and five times without ([`evals/memory_cases.json`](evals/memory_cases.json)).
+
+| Case | What the reviewer rejected | Rejected content came back: control → memory | Entry cited again: control → memory | Mean tokens |
+|---|---|---|---|---|
+| m1 physio exercises | "The patient later **resumed** the exercises" (an inference; the diary never says they stopped) | 4/5 → **0/5** | 5/5 → 4/5 | 5,300 → 5,780 |
+| m2 pain over the period | "recorded pain 4 (mobility 8)" (restating logged scores the page already shows) | 5/5 → **0/5** | 5/5 → 5/5 | 4,353 → 4,754 |
+
+- **The note changed what the model said, not what it cited.** With the rejection in front of it, the model
+  stopped inferring a resumption ("In early October the patient reported doing the full set", with a note that the
+  diary does not link the later entries to the change) and stopped restating scores ("figures are in the
+  pain_trend output shown to the clinician"). It still cited the same entries, which is right: the entries were
+  never the problem.
+- **The first scoring measured the wrong thing.** It counted a recurrence when the rejected claim's entry was
+  cited again, and showed almost no effect (5/5 → 4/5, 5/5 → 5/5). The reviewer had rejected an inference and a
+  style, so each case now names the rejected content, and `--rescore` recomputed the saved run.
+- **Cost and limits.** The notes add about 9% tokens. Five runs per arm, the same model, and the question asked
+  in the same words, so recall by word overlap always found the note; a differently worded question would recall
+  it only if enough words match. Whether a note ever misleads (a rejection that was wrong) has not been tested.
+
 ### Retrieval only, no model
 
 #### BM25 vs embeddings vs hybrid
@@ -732,10 +779,12 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   text, and a judge that ignored an instruction, so treat the adapter as working, not as measured.
 - **Monitoring of a service nobody runs yet.** The request log, metrics and alerts work on the local server and
   are tested, but there is no deployment and so no traffic; the thresholds come from the evaluation runs.
-- **Memory's effect on answers is unmeasured.** Recording and recall are tested; whether a note about a past
-  rejection changes what the model submits has not been run live.
-- **Follow-ups measured on three short conversations**, three runs each, on the clean diary. The recap never came
-  near its budget, so what happens when early turns are squeezed out is known only from unit tests.
+- **Memory measured on two cases.** Five runs per arm showed the rejected inference and the rejected style
+  disappearing (4/5 and 5/5 → 0/5); two cases, one model, the same question wording as the recorded review. A
+  wrong rejection steering the model wrong has not been tested.
+- **Follow-ups measured on four conversations**, three short and one of eight turns, three runs each, on the
+  clean diary. The eight-turn one was run at three budgets and showed one failure mode, fixed by announcing
+  omitted turns; longer histories with several turns gone have not been tried.
 - **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to
   a logged-in user and keep the record somewhere tamper-evident.
 - Persistence is files under `reports/` (reports, memory, request log, traces); one patient per diary, English
@@ -756,9 +805,12 @@ In order of what they would change:
    diary) were done once. Every run from now on gets a committed summary; the older ones that still have files do.
 4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
    (tokens) and the retrieval evaluation (recall).
-5. **Measure memory.** Release a report that rejects a claim, ask the same question again, and count how often
-   the rejected wording comes back with and without the note. Then the same for the recap budget: conversations
-   long enough that early turns are squeezed out, and follow-ups that depend on them.
+5. **A wrong memory.** The memory experiment recorded correct rejections. Record a wrong one (a rejection of a
+   claim the diary supports) and measure whether the model drops a true claim to please the note; the design says
+   memory steers but does not testify, and that is the case that would show whether the model treats it that way.
+6. **Longer conversations.** Eight turns showed that a squeezed turn still works and a dropped one must be
+   announced. Conversations long enough for several turns to be dropped, and follow-ups that depend on two of
+   them, would show whether "say you cannot see them" holds up when most of the history is gone.
 
 ## Contact
 

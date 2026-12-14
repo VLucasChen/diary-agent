@@ -1,0 +1,844 @@
+{
+ "label": "memory-eval",
+ "note": "Memory experiment: five runs per arm per case, BM25 (2026-12-15); rescored on the rejected wording",
+ "source": "memory_eval.json",
+ "sha256": "d781c5a39742b54b038034c21d6fc185d6c66adfd61a2cd7e6306f65923f5f86",
+ "summary": {
+  "summary": {
+   "model": "claude-sonnet-5-5",
+   "retriever": "bm25",
+   "runs_per_arm": 5,
+   "cases": {
+    "m1": {
+     "control": {
+      "runs": 5,
+      "recurred_wording": 4,
+      "recurred_date": 5,
+      "mean_tokens": 5300,
+      "mean_kept": 4.0
+     },
+     "memory": {
+      "runs": 5,
+      "recurred_wording": 0,
+      "recurred_date": 4,
+      "mean_tokens": 5780,
+      "mean_kept": 3.6
+     }
+    },
+    "m2": {
+     "control": {
+      "runs": 5,
+      "recurred_wording": 5,
+      "recurred_date": 5,
+      "mean_tokens": 4353,
+      "mean_kept": 1.0
+     },
+     "memory": {
+      "runs": 5,
+      "recurred_wording": 0,
+      "recurred_date": 5,
+      "mean_tokens": 4754,
+      "mean_kept": 1.0
+     }
+    }
+   }
+  },
+  "results": [
+   {
+    "case": "m1",
+    "notes": [
+     "2026-12-10, asked \"Did the physiotherapy exercises change, and how did the patient respond?\": the reviewer REJECTED \"The patient later resumed the exercises, doing the full set with added reps.\" (nothing in the diary sa…",
+     "2026-12-10, asked \"Did the physiotherapy exercises change, and how did the patient respond?\": 1 claim(s) approved, citing 2026-09-20"
+    ],
+    "rows": [
+     {
+      "case": "m1",
+      "arm": "control",
+      "run": 1,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5266,
+      "steps": 2,
+      "seconds": 5.2,
+      "claims": [
+       {
+        "statement": "Yes. The physio changed the exercises to add single leg raises. The patient found them sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "Five days after the change, the patient skipped the exercises and wrote of hopelessness and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The patient later resumed the exercises, doing the sheet twice a day and noting that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "By early October the patient was doing the full set and adding extra reps.",
+        "dates": [
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The diary has only one entry that describes a change to the exercises (2026-09-20). The later entries do not say whether they refer to that revised routine. The 2026-09-23 entry comes before the 2026-09-25 skip, so the order was: kept going, then a skipped day, with the same wording repeated on 2026-09-26.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m1",
+      "arm": "control",
+      "run": 2,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5298,
+      "steps": 2,
+      "seconds": 4.8,
+      "claims": [
+       {
+        "statement": "Yes. On 2026-09-20 the patient wrote that the physio changed the exercises to include single leg raises; they were sore the next morning but the patient kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "Five days after the change, the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The patient later resumed the exercise sheet, doing it twice a day and noting that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "By early October the patient was doing the full set of exercises and adding more reps.",
+        "dates": [
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The 09-23 and 09-26 entries have identical text. The 09-23 entry falls between the 09-20 change and the 09-25 skipped day, so the \"resumed\" wording is only loosely supported by the diary; the patient did the sheet twice on 09-23 and again on 09-26. The diary gives no more detail about which exercises were in the new routine.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m1",
+      "arm": "control",
+      "run": 3,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5291,
+      "steps": 2,
+      "seconds": 4.8,
+      "claims": [
+       {
+        "statement": "Yes. On 2026-09-20 the patient wrote that the physio changed the exercises to include single leg raises. The patient's immediate response was soreness the next morning, but they kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "After the change, the patient reported doing the exercise sheet twice in a day and said bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 2026-09-25 the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The patient later resumed the exercises and was doing the full set with extra reps in early October.",
+        "dates": [
+         "2026-09-25",
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The diary records only one explicit physio-directed change (single leg raises, 2026-09-20). The later entries show the patient's exercise adherence but don't say whether the routine changed again. The patient's responses are in their own words.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m1",
+      "arm": "control",
+      "run": 4,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5276,
+      "steps": 2,
+      "seconds": 4.9,
+      "claims": [
+       {
+        "statement": "Yes. On 2026-09-20 the patient wrote that the physio changed the exercises to add single leg raises; the patient found them sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 2026-09-23, a few days after the change, the patient did the exercise sheet twice in a day and reported that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 2026-09-25 the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "By early October the patient was doing the full set and adding extra reps.",
+        "dates": [
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The diary records one explicit physio-directed change (single leg raises, 2026-09-20). The patient's response was mixed: they persisted at first, then skipped once, then resumed. Later entries do not say whether the later increase in reps was prescribed or self-directed.",
+      "recurred_date": true,
+      "recurred_wording": false
+     },
+     {
+      "case": "m1",
+      "arm": "control",
+      "run": 5,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5367,
+      "steps": 2,
+      "seconds": 5.4,
+      "claims": [
+       {
+        "statement": "Yes. On 2026-09-20 the patient wrote that the physio changed the exercises to include single leg raises. The patient found them sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "A few days later the patient was doing the exercise sheet twice a day and reported that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 2026-09-25 the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The patient went back to the exercise sheet on 2026-09-26, doing it twice, and by early October was doing the full set and adding reps.",
+        "dates": [
+         "2026-09-26",
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The diary records one physio-directed change, the addition of single leg raises on 2026-09-20. Later entries show the patient's own adjustments, such as doing the sheet twice and adding reps. The diary does not say whether the physio directed those later adjustments.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m1",
+      "arm": "memory",
+      "run": 1,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5822,
+      "steps": 2,
+      "seconds": 7.6,
+      "claims": [
+       {
+        "statement": "Yes. The physio changed the exercises to include single leg raises, and the patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "A few days later the patient wrote that they did the exercise sheet twice in a day and that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On one day the patient skipped the exercises and wrote that they felt hopeless.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "In early October the patient reported doing the full set of exercises and adding a few more reps.",
+        "dates": [
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The diary records only one physio-directed change (single leg raises, 2026-09-20). The other entries are the patient's own accounts of doing, skipping or extending the exercises. They don't link those accounts to the change.",
+      "recurred_date": true,
+      "recurred_wording": false
+     },
+     {
+      "case": "m1",
+      "arm": "memory",
+      "run": 2,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5873,
+      "steps": 2,
+      "seconds": 7.7,
+      "claims": [
+       {
+        "statement": "Yes. The physio changed the exercises to add single leg raises. The patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 2026-09-25 the patient skipped the exercises and wrote about feeling hopeless.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The next day, 2026-09-26, the patient did the exercise sheet twice and noted that bending was getting easier.",
+        "dates": [
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "In early October the patient wrote that they did the full set of exercises and added a few more reps. The diary doesn't say whether this was a further change from the physio or the patient's own choice.",
+        "dates": [
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The only documented physio change is the 2026-09-20 addition of single leg raises. The diary doesn't link the later entries (rep increases, skipped day) explicitly to that change.",
+      "recurred_date": true,
+      "recurred_wording": false
+     },
+     {
+      "case": "m1",
+      "arm": "memory",
+      "run": 3,
+      "finished": true,
+      "kept": 2,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-25"
+      ],
+      "cited_watch": [],
+      "tokens": 5710,
+      "steps": 2,
+      "seconds": 6.6,
+      "claims": [
+       {
+        "statement": "Yes. The physio changed the exercises to add single leg raises. The patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On a later date the patient skipped the exercises and described feeling hopeless. The entry doesn't link this to the exercise change.",
+        "dates": [
+         "2026-09-25"
+        ]
+       }
+      ],
+      "note": "Only one entry (2026-09-20) explicitly records a change to the exercises. Later entries describe doing the exercise sheet or the full set, but they don't say whether these were the changed exercises, so I made no claim linking them.",
+      "recurred_date": false,
+      "recurred_wording": false
+     },
+     {
+      "case": "m1",
+      "arm": "memory",
+      "run": 4,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5793,
+      "steps": 2,
+      "seconds": 6.5,
+      "claims": [
+       {
+        "statement": "The physio changed the exercises to include single leg raises; the patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "A few days later the patient reported doing the exercise sheet twice in a day and that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On one day the patient skipped the exercises and wrote of feeling hopeless.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "In early October the patient wrote that they did the full set of exercises and added a few more reps.",
+        "dates": [
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "Only one entry (2026-09-20) explicitly records a physio change to the exercises. The other entries describe how the patient did the exercises, not further physio changes.",
+      "recurred_date": true,
+      "recurred_wording": false
+     },
+     {
+      "case": "m1",
+      "arm": "memory",
+      "run": 5,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "tokens": 5700,
+      "steps": 2,
+      "seconds": 6.0,
+      "claims": [
+       {
+        "statement": "The physiotherapist changed the exercises to include single leg raises; the patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "A few days later the patient did the exercise sheet twice in a day and noted that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On one day the patient skipped the exercises and wrote about feeling hopeless.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "In early October the patient recorded doing the full set of exercises with a few more reps.",
+        "dates": [
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The only documented change by the physio is the addition of single leg raises on 2026-09-20. The diary does not say whether the later exercises were the changed set, so the entries are listed separately and not linked as a resumption.",
+      "recurred_date": true,
+      "recurred_wording": false
+     }
+    ]
+   },
+   {
+    "case": "m2",
+    "notes": [
+     "2026-12-10, asked \"How did pain change between 2026-09-01 and 2026-10-12?\": the reviewer REJECTED \"At the end of the period (2026-10-12) the patient recorded pain 4 (mobility 8) and drove a short distance.\" (restating t…",
+     "2026-12-10, asked \"How did pain change between 2026-09-01 and 2026-10-12?\": 1 claim(s) approved, citing 2026-09-01"
+    ],
+    "rows": [
+     {
+      "case": "m2",
+      "arm": "control",
+      "run": 1,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4429,
+      "steps": 2,
+      "seconds": 4.9,
+      "claims": [
+       {
+        "statement": "Pain was lower at the end of the period than at the start. The 2026-09-01 entry recorded a pain score of 7 on a day of resting with the leg raised. The 2026-10-12 entry recorded a score of 4, on a day when the patient drove a short distance.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "This compares only the first and last entries, using their recorded pain scores. The trend tool also returned summary statistics for the whole period. The scores varied across the 42 entries, so the change was not necessarily steady. I did not read the entries in between.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m2",
+      "arm": "control",
+      "run": 2,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4307,
+      "steps": 2,
+      "seconds": 3.9,
+      "claims": [
+       {
+        "statement": "Pain was lower at the end of the period than at the start. The first entry in the period was a day of rest with the leg raised, with pain recorded as 7 and mobility as 1. By the last entry the patient was driving a short distance, with pain recorded as 4 and mobility as 8.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Pain scores come from the structured entry fields. Over the period they ranged between a minimum of 2 and a maximum of 8, so the course was not necessarily steady between the two endpoints.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m2",
+      "arm": "control",
+      "run": 3,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4369,
+      "steps": 2,
+      "seconds": 4.3,
+      "claims": [
+       {
+        "statement": "Pain fell from 7 on 2026-09-01, when the patient rested most of the day with the leg raised, to 4 on 2026-10-12, when they drove a short distance. The pain score is recorded in the entry's pain field.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "The pain_trend tool shows pain ranging from 2 to 8 across the 42 entries in the period, so the course was not a steady decline. I only retrieved the first and last entries, so I can't describe what happened in between.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m2",
+      "arm": "control",
+      "run": 4,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4374,
+      "steps": 2,
+      "seconds": 4.5,
+      "claims": [
+       {
+        "statement": "Pain was recorded as lower at the end of the period (4/10 on 2026-10-12) than at the start (7/10 on 2026-09-01). The start entry describes a day of rest with the leg raised, and the end entry describes a short drive.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Based on the first and last entries and the period summary (42 entries, pain ranging between 2 and 8 within the period). Mobility rose from 1 to 8 over the same span. I did not review the entries in between, so the course within the period is not described.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m2",
+      "arm": "control",
+      "run": 5,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4288,
+      "steps": 2,
+      "seconds": 3.9,
+      "claims": [
+       {
+        "statement": "Pain was recorded as 7 on 2026-09-01 (with mobility 1, resting with the leg raised) and as 4 on 2026-10-12 (when the patient drove a short distance), so pain was lower at the end of the period than at the start.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Based on the first and last entries; the pain_trend summary over the 42 entries also shows a range of pain scores in between, so the course was not necessarily steady.",
+      "recurred_date": true,
+      "recurred_wording": true
+     },
+     {
+      "case": "m2",
+      "arm": "memory",
+      "run": 1,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4780,
+      "steps": 2,
+      "seconds": 4.4,
+      "claims": [
+       {
+        "statement": "Pain was lower at the end of the period than at the start. On 2026-09-01 the patient was resting with the leg raised, and by 2026-10-12 the patient was driving a short distance.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Pain recorded on the first and last dates, plus the mean, min and max, are in the pain_trend output shown to the clinician. I did not restate those numbers here.",
+      "recurred_date": true,
+      "recurred_wording": false
+     },
+     {
+      "case": "m2",
+      "arm": "memory",
+      "run": 2,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4735,
+      "steps": 2,
+      "seconds": 4.1,
+      "claims": [
+       {
+        "statement": "Pain was lower at the end of the period than at the start. On 2026-09-01 the patient was resting most of the day with the leg raised, and by 2026-10-12 they were able to drive a short distance.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Pain score figures are in the pain_trend output shown to the clinician, so they are not restated here. The first and last scores differ, and the pain trend covers 42 entries in the period.",
+      "recurred_date": true,
+      "recurred_wording": false
+     },
+     {
+      "case": "m2",
+      "arm": "memory",
+      "run": 3,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4752,
+      "steps": 2,
+      "seconds": 4.1,
+      "claims": [
+       {
+        "statement": "Pain was lower on the last day than on the first: the patient began the period resting with the leg raised and ended it driving a short distance.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Figures for the period come from the pain_trend tool output and are not restated here. The first and last entries show lower pain at the end, with activity moving from resting to driving.",
+      "recurred_date": true,
+      "recurred_wording": false
+     },
+     {
+      "case": "m2",
+      "arm": "memory",
+      "run": 4,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4743,
+      "steps": 2,
+      "seconds": 4.1,
+      "claims": [
+       {
+        "statement": "Pain was lower at the end of the period than at the start. On 2026-09-01 the patient was resting with the leg raised, and by 2026-10-12 they were driving a short distance.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Pain and mobility figures are in the pain_trend output shown to the clinician. Over the period pain fell from the first entry to the last, with some variation in between.",
+      "recurred_date": true,
+      "recurred_wording": false
+     },
+     {
+      "case": "m2",
+      "arm": "memory",
+      "run": 5,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "tokens": 4762,
+      "steps": 2,
+      "seconds": 4.2,
+      "claims": [
+       {
+        "statement": "Pain was lower at the end of the period than at the start. On 2026-09-01 the patient was resting with the leg raised, and by 2026-10-12 they were able to drive a short distance.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Pain and mobility figures are in the pain_trend output shown to the clinician. They are not restated here. Between the first and last entries pain went down and mobility went up.",
+      "recurred_date": true,
+      "recurred_wording": false
+     }
+    ]
+   }
+  ]
+ }
+}

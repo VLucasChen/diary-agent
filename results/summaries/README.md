@@ -40,3 +40,16 @@ Each file holds the run's summary block, a compact row per question and the SHA-
 | `conversations-exempt-run2` | Three conversations of three turns, judge on, BM25, run 2 (2026-12-15), dates established by earlier turns exempt | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 | 2 | 55,204 | 0.0604 |
 | `conversations-run3` | Three conversations of three turns, judge on, BM25, run 3 (2026-12-15), before dates from earlier turns were exempt | claude-sonnet-5-5 | bm25 |  | 0.9 | 0.875 | 2 | 51,146 | 0.0543 |
 | `conversations-exempt-run3` | Three conversations of three turns, judge on, BM25, run 3 (2026-12-15), dates established by earlier turns exempt | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 | 2 | 54,035 | 0.0545 |
+| `long-conversation-budget350-run1` | Eight-turn conversation, recap budget 350 chars, run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.875 |  | 43,515 | 0.0552 |
+| `long-conversation-budget350-run2` | Eight-turn conversation, recap budget 350 chars, run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.875 |  | 43,310 | 0.0466 |
+| `long-conversation-budget350-run3` | Eight-turn conversation, recap budget 350 chars, run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.875 |  | 45,898 | 0.045 |
+| `long-conversation-budget600-run1` | Eight-turn conversation, recap budget 600 chars, run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 41,485 | 0.0507 |
+| `long-conversation-budget600-run2` | Eight-turn conversation, recap budget 600 chars, run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 41,440 | 0.0503 |
+| `long-conversation-budget600-run3` | Eight-turn conversation, recap budget 600 chars, run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 41,609 | 0.0509 |
+| `long-conversation-budget2500-run1` | Eight-turn conversation, recap budget 2500 chars, run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 43,437 | 0.0525 |
+| `long-conversation-budget2500-run2` | Eight-turn conversation, recap budget 2500 chars, run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 43,934 | 0.0541 |
+| `long-conversation-budget2500-run3` | Eight-turn conversation, recap budget 2500 chars, run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 43,500 | 0.0529 |
+| `long-conversation-budget350-notice-run1` | Eight-turn conversation, budget 350, recap announces omitted turns, run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.875 |  | 41,487 | 0.0522 |
+| `long-conversation-budget350-notice-run2` | Eight-turn conversation, budget 350, recap announces omitted turns, run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.875 |  | 41,387 | 0.0442 |
+| `long-conversation-budget350-notice-run3` | Eight-turn conversation, budget 350, recap announces omitted turns, run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.875 |  | 44,228 | 0.0427 |
+| `memory-eval` | Memory experiment: five runs per arm per case, BM25 (2026-12-15); rescored on the rejected wording |  |  |  |  |  |  |  |  |
