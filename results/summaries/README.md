@@ -64,3 +64,8 @@ Each file holds the run's summary block, a compact row per question and the SHA-
 | `v2-code-checks-live-bm25-run2` | Harder diary with the code checks live (named-date drop, relation mark): bm25 run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 81,919 | 0.0848 |
 | `v2-code-checks-live-bm25-run3` | Harder diary with the code checks live (named-date drop, relation mark): bm25 run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 85,704 | 0.0849 |
 | `v2-code-checks-live-embed-run1` | Harder diary with the code checks live (named-date drop, relation mark): embed run 1 (2026-12-15) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 77,538 | 0.1066 |
+| `v2-code-checks-live-embed-run2` | Harder diary with the code checks live (named-date drop, relation mark): embed run 2 (2026-12-15) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 1 | 80,102 | 0.0855 |
+| `v2-code-checks-live-embed-run3` | Harder diary with the code checks live (named-date drop, relation mark): embed run 3 (2026-12-15) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 81,092 | 0.0826 |
+| `v2-code-checks-live-hybrid-run1` | Harder diary with the code checks live (named-date drop, relation mark): hybrid run 1 (2026-12-15) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 0 | 83,719 | 0.1154 |
+| `v2-code-checks-live-hybrid-run2` | Harder diary with the code checks live (named-date drop, relation mark): hybrid run 2 (2026-12-15) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 0 | 77,363 | 0.0896 |
+| `v2-code-checks-live-hybrid-run3` | Harder diary with the code checks live (named-date drop, relation mark): hybrid run 3 (2026-12-15) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 0 | 83,705 | 0.0901 |

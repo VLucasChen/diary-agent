@@ -510,8 +510,24 @@ diary, three on the first), 168 verified claims:
 Before the negated and search exclusions the rule marked 23: ten were "no earlier entry mentions ..." and one
 "repeated searches found ...". The eight the judge passed are claims the judge treated inconsistently (it flagged
 "Before the switch" in one run and passed it in three); the mark puts them in front of the clinician either way.
-These numbers are a re-scoring of recorded claims, not a live run with the checks on; the next live runs will
-carry `code_flagged` in their rows.
+Those numbers were a re-scoring of recorded claims. With the checks on, three more runs per retriever on the
+harder diary (`results/v2_live_*`, 140 verified claims):
+
+| | BM25 | Embeddings | Hybrid |
+|---|---|---|---|
+| Precision · recall · abstentions | 1.0 · 1.0 · 2/2 in all nine | | |
+| Code marks | 1–3 | 0 | 0–1 |
+| Judge flags | 0–1 | 0–1 | 0 |
+| Dropped for naming an uncited date | 0 | 0 | 0 |
+| Tokens | 81,919–85,704 | 77,538–81,092 | 77,363–83,719 |
+
+Eight code marks in nine runs, all the familiar shapes ("Before the switch, on 2026-09-06 ...", "The GP later
+switched ...", "Before that, on 2026-09-24 ..."), seven of them on BM25 runs; one coincided with a judge flag. The
+one judge-only flag was something code cannot see: "By the end of the period the patient was doing a light
+outing, walking the dog round the block", where "light outing" is the model's gloss on an entry that only says the
+patient took the dog round the block. No claim named a date it did not cite, so the drop rule did not fire live;
+it fired once in the offline re-score and once in the conversation runs before dates from earlier turns were
+exempted.
 
 ### The Gemini chat adapter, live for the first time (2026-12-15)
 
