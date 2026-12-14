@@ -174,7 +174,7 @@ flowchart LR
 | Unanswerable questions (3) | Refused in every run that asked them, with every retriever |
 | Prompt rule against over-searching | q6 tokens 19,363 → 10,892 (−44%), held-out q8 and q9 stop in 3 steps |
 | Retrieval, paraphrased queries (13) | recall@5: BM25 0.00, embeddings 1.00, hybrid 0.92 |
-| BM25 / embeddings / hybrid inside the agent | Same answers; tool calls 41 / 31 / 33, tokens 44,720 / 44,644 / 48,147 |
+| BM25 / embeddings / hybrid inside the agent | Same answers; tool calls 41 / 31 / 33 (with submit), tokens 44,720 / 44,644 / 48,147 |
 | Judge on labelled claims (28) | 14/14 wrong claims caught, 0/14 false alarms |
 | Judge inside the agent | First run: 2 false alarms, a design bug, fixed; second run: 1 flag, defensible |
 | Prompt caching | Cost −45% at the same token count (6 questions with equal steps) |
@@ -217,7 +217,8 @@ All three runs: citation precision 1.0 and gold recall 1.0 on q1 to q5.
 
 `python3 -m evals.run_evals --retriever embed` (run 4, 2026-12-07) and `--retriever hybrid` (run 5, 2026-12-08):
 same model, prompt and questions as run 3; only the search tool changed (and its description, which tells the model
-that results always come back and it must judge relevance). Steps / tool calls / tokens:
+that results always come back and it must judge relevance). Steps / tool calls (counting the final
+`submit_answer`) / tokens:
 
 | Question | Run 3, BM25 | Run 4, embeddings | Run 5, hybrid |
 |---|---|---|---|

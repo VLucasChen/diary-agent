@@ -2,70 +2,101 @@
 <html>
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Source of social-preview.png (1280x640). Same palette and type as the web page
+     (web/src/styles.css); the card shows the demo's first answer as the page renders it. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --paper: #f5f1e8; --sheet: #fffdf8; --ink: #1c1b19; --ink-2: #4a463f; --muted: #8a8377;
+    --rule: #ddd5c5; --accent: #1f5c55; --accent-soft: #d9e8e4; --flag: #c98a12; --flag-soft: #fbefd2;
+    --alert: #b23a2a; --alert-soft: #f7e1db;
+    --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+    --sans: "Inter", -apple-system, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1280px; height: 640px; overflow: hidden; }
-  body {
-    background: radial-gradient(120% 140% at 0% 0%, #1b2a44 0%, #111a2c 55%, #0c1322 100%);
-    font-family: Inter, -apple-system, sans-serif; color: #e8edf5; position: relative;
-  }
-  .left { position: absolute; left: 64px; top: 62px; width: 560px; }
-  .eyebrow { font-size: 19px; letter-spacing: 3px; color: #9fb0c8; font-weight: 500; }
-  h1 { font-size: 72px; font-weight: 800; letter-spacing: -1.5px; margin-top: 14px; color: #fff; }
-  .sub { font-size: 24px; line-height: 1.45; color: #c3cfdf; margin-top: 18px; }
-  .sub b { color: #fff; font-weight: 600; }
-  .stats { display: flex; gap: 40px; margin-top: 40px; }
-  .num { font-size: 32px; font-weight: 700; color: #f2b562; }
-  .lbl { font-size: 16px; color: #c3cfdf; margin-top: 4px; }
-  .foot { position: absolute; left: 64px; bottom: 50px; font-size: 17px; color: #7f91ab; font-family: "JetBrains Mono", monospace; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); position: relative; -webkit-font-smoothing: antialiased; }
 
-  .term {
-    position: absolute; left: 668px; top: 104px; width: 660px; height: 432px;
-    background: #0a0f1a; border: 1px solid #26344d; border-radius: 14px 0 0 14px;
-    box-shadow: 0 30px 80px rgba(0,0,0,.45); overflow: hidden;
-    font-family: "JetBrains Mono", monospace; font-size: 15.5px; line-height: 1.6;
+  .left { position: absolute; left: 72px; top: 92px; width: 540px; }
+  .brand { font-family: var(--serif); font-size: 30px; font-weight: 500; letter-spacing: -0.01em; }
+  .brand span { color: var(--accent); }
+  .eyebrow { font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-top: 40px; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: 58px; line-height: 1.05; letter-spacing: -0.015em; margin-top: 12px; }
+  h1 em { color: var(--accent); }
+  .sub { font-size: 19px; line-height: 1.5; color: var(--ink-2); margin-top: 18px; }
+  .stats { display: flex; gap: 38px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .num { font-family: var(--serif); font-size: 30px; color: var(--accent); }
+  .lbl { font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+  .sheet {
+    position: absolute; left: 676px; top: 40px; width: 560px; height: 560px; overflow: hidden;
+    background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(60, 50, 30, 0.12); padding: 22px 28px;
   }
-  .bar { height: 38px; background: #141c2b; display: flex; align-items: center; padding-left: 16px; gap: 8px; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .body { padding: 22px 26px; color: #c9d4e3; white-space: pre-wrap; }
-  .prompt { color: #7f91ab; }
-  .cmd { color: #e8edf5; }
-  .warn { color: #ff8a7a; font-weight: 500; }
-  .claim { color: #e8edf5; }
-  .quote { color: #8fe3a8; }
-  .date { color: #f2b562; }
-  .dim { color: #6c7d96; }
+  .sheet .eyebrow { margin: 0 0 6px; font-size: 11px; }
+  .question { font-family: var(--serif); font-size: 20px; line-height: 1.25; margin-bottom: 12px; }
+  .attention { background: var(--alert-soft); border-left: 3px solid var(--alert); border-radius: 4px; padding: 10px 14px; }
+  .attention .eyebrow { color: var(--alert); margin-bottom: 4px; }
+  .attention p { font-family: var(--serif); font-size: 14.5px; line-height: 1.4; }
+  .chip { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; white-space: nowrap; }
+  .attention .chip { background: var(--alert); color: #fff; }
+  .claim { display: grid; grid-template-columns: 30px 1fr; gap: 6px; padding: 11px 10px 11px 0; border-bottom: 1px solid var(--rule); position: relative; }
+  .claim.flagged { background: linear-gradient(90deg, var(--flag-soft), rgba(251, 239, 210, 0.25)); }
+  .claim.flagged::before { content: ""; position: absolute; left: -12px; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--flag); }
+  .n { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font-size: 11px; font-weight: 600; display: grid; place-items: center; margin-top: 2px; }
+  .flagged .n { border-color: var(--flag); color: var(--flag); }
+  .statement { font-family: var(--serif); font-size: 15.5px; line-height: 1.38; margin-bottom: 7px; }
+  .quote { border-left: 2px solid var(--rule); padding-left: 10px; font-size: 13px; line-height: 1.4; }
+  .quote i { font-family: var(--serif); color: var(--ink-2); }
+  .reason { font-size: 12px; line-height: 1.4; color: #6f4c06; margin-top: 7px; }
+  .stamps { display: flex; gap: 6px; margin-top: 8px; }
+  .stamp { font-size: 11px; padding: 1px 7px; border-radius: 3px; border: 1px solid; font-weight: 500; }
+  .ok { color: var(--accent); border-color: rgba(31, 92, 85, 0.35); }
+  .warn { color: #8a5d05; border-color: var(--flag); background: var(--flag-soft); }
+  .doc-head { display: flex; justify-content: space-between; border-bottom: 1px solid var(--ink); padding-bottom: 5px; margin-top: 12px; }
+  .doc-head .eyebrow { color: var(--ink); margin: 0; }
+  .tally { font-size: 11px; color: var(--muted); }
 </style>
 </head>
 <body>
   <div class="left">
-    <div class="eyebrow">LLM AGENT · RETRIEVAL · EVALUATION</div>
-    <h1>diary-agent</h1>
-    <div class="sub">Answers clinician questions about a recovery diary. <b>Every claim must quote its source</b>, and code drops the ones that can't.</div>
+    <div class="brand">diary<span>·</span>agent</div>
+    <div class="eyebrow">LLM agent · retrieval · evaluation</div>
+    <h1>What did the patient <em>actually</em> write?</h1>
+    <div class="sub">Every claim quotes the diary and is checked by code. A second model flags weak claims; a clinician signs off.</div>
     <div class="stats">
       <div><div class="num">9 / 9</div><div class="lbl">benchmark questions</div></div>
       <div><div class="num">−44%</div><div class="lbl">tokens on abstain</div></div>
-      <div><div class="num">0 deps</div><div class="lbl">plain Python</div></div>
+      <div><div class="num">0 deps</div><div class="lbl">agent in plain Python</div></div>
     </div>
   </div>
-  <div class="foot">github.com/VLucasChen/diary-agent</div>
 
-  <div class="term">
-    <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span></div>
-<div class="body"><span class="prompt">$</span> <span class="cmd">agent.cli "When did the patient first
-  walk without the stick?"</span>
-
-<span class="warn">NEEDS CLINICIAN ATTENTION</span> <span class="dim">(found by code)</span>
-  <span class="date">2026-09-25</span>: Skipped the exercises. Feels
-  hopeless, I keep thinking there is no point…
-
-<span class="claim">- The earliest entry mentioning walking
-  without the stick is 2026-10-01.</span>
-    <span class="date">[2026-10-01]</span> <span class="quote">"Walked to the park and back
-    without the stick."</span>
-
-<span class="dim">3 steps · 3 tool calls · claude-sonnet-5-5</span></div>
+  <div class="sheet">
+    <p class="eyebrow">Question</p>
+    <p class="question">Did the physiotherapy exercises change, and how did the patient respond?</p>
+    <div class="attention">
+      <p class="eyebrow">Needs attention</p>
+      <p><span class="chip">25 Sept</span>Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this.</p>
+    </div>
+    <div class="doc-head"><p class="eyebrow">Answer</p><p class="tally">4 verified · 1 flagged · 0 dropped by code</p></div>
+    <div class="claim">
+      <span class="n">1</span>
+      <div>
+        <p class="statement">On 2026-09-20 the physio added single leg raises; the patient was sore the next morning but kept going.</p>
+        <p class="quote"><span class="chip">20 Sept</span><i>“Physio changed the exercises to include single leg raises. Sore the next morning but I kept going.”</i></p>
+        <div class="stamps"><span class="stamp ok">✓ Quote</span><span class="stamp ok">✓ Judge</span></div>
+      </div>
+    </div>
+    <div class="claim flagged">
+      <span class="n">4</span>
+      <div>
+        <p class="statement">The patient later resumed the exercises, doing the full set with added reps.</p>
+        <p class="quote"><span class="chip">6 Oct</span><i>“Did the full set of exercises and added a few more reps.”</i></p>
+        <p class="reason">The entry only says the patient did the full set and added a few more reps; it doesn't say they had stopped the exercises and then resumed them, so "resumed" adds something unstated.</p>
+        <div class="stamps"><span class="stamp ok">✓ Quote</span><span class="stamp warn">⚑ Check</span></div>
+      </div>
+    </div>
   </div>
 </body>
 </html>
