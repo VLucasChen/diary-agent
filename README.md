@@ -353,8 +353,9 @@ evals/questions_v2.json --queries evals/retrieval_queries_v2.json`, from the com
 - **The hybrid finds everything in the top 5 but often not first**, for the same reason as on the first diary: BM25
   ranks entries that only share a word above the answer.
 
-**Inside the agent.** `python3 -m evals.run_evals --judge --diary data/synthetic_diary_v2.json --questions
-evals/questions_v2.json`, once per retriever, `claude-sonnet-5-5`:
+**Inside the agent, with single-citation claims.** `python3 -m evals.run_evals --judge --diary
+data/synthetic_diary_v2.json --questions evals/questions_v2.json`, once per retriever, `claude-sonnet-5-5`, before
+claims could cite more than one entry:
 
 | | BM25 | Embeddings | Hybrid |
 |---|---|---|---|
@@ -373,19 +374,61 @@ evals/questions_v2.json`, once per retriever, `claude-sonnet-5-5`:
   entry. "The first recorded walk to the shop without crutches was on 2026-10-03. Earlier, on 2026-09-24, the patient
   had walked to the corner shop with one crutch." (BM25 run) cites only 10-03, so its quote does not support the
   second sentence. By the rule the judge applies (the quote must support the whole statement) these flags are
-  right, but to a clinician they are noise. A claim that rests on two entries cannot cite both yet; see the roadmap.
+  right, but to a clinician they are noise. That is why claims can now cite up to three entries; the next
+  section measures it.
 - **The "first" check ran live here for the first time.** In each run the v09 claim that says "first" or "earliest"
   cites the right entry, 10-03, so it went to the history check, which did not flag it. So the check has run, but it
   has not yet been seen catching a wrong "first".
-- **Traps mostly avoided, partly measured.** These runs did not record each claim's date, but where every claim
+- **Traps mostly avoided, partly measured.** These runs did not record each claim's dates, but where every claim
   was verified and hit a gold date, none can be a trap: v07 ("No swelling today") and v11 (the positive entry) cited
   only gold dates in all three runs, and v09 did with BM25 and hybrid. With embeddings v09 made a second claim whose
-  date is not in the file, so whether it cited the second shop walk is not known. `run_evals` now records cited dates
-  and counts `trap_cited`.
-- **One run each.** The token totals differ by about 10%, which is within what run-to-run variation has shown here.
+  date is not in the file, so whether it cited the second shop walk is not known. The runs below record every claim.
+- **One run each.** The token totals differ by about 10%; the repeated runs below show that this is run-to-run
+  variation.
 - **Keyword safety list.** On this diary it returns only the positive 10-06 entry and misses the 09-20 low-mood
   entry, as designed; asked directly (v11), the model found 09-20 in every run. The keyword list flags what it matches
   and nothing else.
+
+**With multi-citation claims, three runs per retriever** (same questions, same model, `zsh` loop over
+`python3 -m evals.run_evals --judge --retriever ...`, later on 2026-12-14). A claim may now cite up to three
+entries; every quote must still pass the verifier, the judge sees all cited entries, and `run_evals` saves each
+claim's statement and citations. Ranges are over the three runs:
+
+| | BM25 | Embeddings | Hybrid |
+|---|---|---|---|
+| Citation precision · gold recall · abstentions | 1.0 · 1.0 · 2/2 in all nine runs | | |
+| Claims flagged by the judge | 0–2 | 0 | 0–1 |
+| Claims citing two entries | 2–4 | 3 | 2–3 |
+| Claims resting only on a trap date (`trap_only_claims`) | 0–1 | 0 | 0–1 |
+| Tokens | 79,842–83,143 | 79,022–81,774 | 77,706–80,949 |
+| Estimated cost | $0.083–0.108 | $0.080–0.111 | $0.087–0.113 |
+
+- **The old flags are gone.** The three claims that were flagged before for using a second entry (v04 "before
+  stopping", v09 "before that, one crutch", v14 start-to-end) cited both entries in nearly every run, and the judge,
+  shown both, passed them every time. No claim cited more than two entries, and every two-citation statement names
+  both entries, so the model did not pad claims with citations.
+- **Four flags in nine runs, of two kinds.** Three, all with BM25, are the same mistake as before in new places: a
+  connecting claim with one citation ("Before the switch, on 2026-09-06 ...", "repeated the crutch-free shop walk on
+  2026-10-08", "Five days later the GP switched ..."), each flagged by the judge as it should be. The fourth was a
+  false alarm from the history check: "pain fell from first to last entry" is "first" as a position, not an event,
+  and the check compared it with other entries anyway. The trigger now skips such phrasings and the judge is told
+  about them; that fix has not been run live.
+- **Nobody fell for a trap.** With every claim recorded, the trap questions can finally be read. v09's claims cite
+  the 09-24 entry in all nine runs, always as contrast ("before that, with one crutch"), never as the answer. The two
+  claims that rest on a trap date alone are both correct readings: "repeated the walk on 2026-10-08" and "before
+  this ... 2026-09-24, one crutch", split off as their own claims. v07 (negation) and v11 (keyword false alarm)
+  cited only gold dates in every run. `trap_cited` over-counts for exactly this reason; `trap_only_claims` is the
+  measure, and even it needs reading.
+- **It costs about 10% more.** All nine runs used more tokens than any of the three single-citation runs above
+  (longer instructions, longer claims). Within one configuration the three runs differ by about 4–5% in tokens and
+  by up to two flags, which is the spread that earlier "one run each" comparisons should be read against.
+- **Wording the verifier cannot see.** One claim (embeddings, run 1) reads "... is 2 October... correction: 3 October
+  2026, after an earlier shop walk on 24 September ...". Its quotes are real and its content right, so verifier and
+  judge both passed it; a clinician would still see the model correcting itself mid-sentence.
+
+The BM25 single-citation result file was overwritten before it was copied; its figures are as recorded in the
+table above. The embeddings and hybrid files, and all nine multi-citation files, are kept locally (`results/` is
+not committed).
 
 ### Retrieval only, no model
 
@@ -556,12 +599,15 @@ In order of what they would change:
 
 1. **Judge cases from someone else.** Claims labelled by a person who did not build the judge, including claims
    drawn from real agent output, which is where its one design bug was found.
-2. **Measure multi-citation claims.** "Resumed", "first", "before stopping" are about change, the part a clinician
-   most wants, and need two entries. Claims can now cite up to three (every quote still has to pass the verifier,
-   and the judge sees every cited entry), but the harder-diary runs above predate that: whether the 7 flags
-   disappear, and whether the model starts padding claims with citations it does not use, has not been measured.
-3. **Repeated runs.** Each configuration was run once. Running each several times would turn "looks like noise" into
-   a measured spread, and would measure the trap questions, which the runs so far did not record.
+2. **A connecting claim that still cites one entry.** In three of nine runs a claim named a second event
+   ("before the switch", "five days later", "repeated") and cited only one entry; the judge caught each one, but
+   code could catch most of them first: a statement that names a date, or says "before", "after" or "later" than
+   another event, without citing that entry. Deterministic, so it would drop or mark the claim before the judge
+   spends tokens on it. Needs cases from real output to see what it misses.
+3. **Three runs as the standard.** The multi-citation runs above were done three times each and the spread was
+   worth knowing (up to two flags, 4–5% of tokens). The first diary's runs and the single-citation runs on the
+   second were done once; repeating them, and committing a compact summary of every run rather than keeping the
+   files only locally, would make the earlier comparisons as sound as the latest one.
 4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
    (tokens) and the retrieval evaluation (recall).
 5. **Monitoring for the web API.** `run_agent` is now behind an HTTP endpoint; request logging and saved traces

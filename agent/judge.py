@@ -37,7 +37,7 @@ CONSISTENT, CONTRADICTED = "consistent", "contradicted"
 # alarm on the harder diary, so those phrasings are left out.
 EARLIER_WORDS = re.compile(
     r"\b(?:earliest|never before|for the first time|"
-    r"first(?!\s+(?:and\s+last|entry|entries|day|date|week|recorded\s+entry|logged\s+entry)\b))\b", re.I)
+    r"first(?!\s+(?:and\s+last|to\s+last|entry|entries|day|date|week|recorded\s+entry|logged\s+entry)\b))\b", re.I)
 ONLY_WORDS = re.compile(r"\b(the only|only time|only once|only day)\b", re.I)
 
 JUDGE_SYSTEM = """You check one claim taken from a summary of a patient's recovery diary.
@@ -135,7 +135,9 @@ others for "only".
 
 - contradicted: another entry describes the same kind of event, so it was not the first or
   only time. Name its date in the reason.
-- consistent: no other entry describes it.
+- consistent: no other entry describes it, or the claim's "first" or "only" is about a
+  position in the diary (the first entry, first to last) rather than an event happening
+  for the first or only time; such a claim makes no comparison for other entries to contradict.
 
 Judge only that. Whether the cited entries support the rest of the claim is checked
 separately. Call record_history_verdict exactly once."""

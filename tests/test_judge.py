@@ -119,7 +119,7 @@ class HistoryCheckTests(unittest.TestCase):
 
     def test_positional_first_does_not_trigger_the_history_check(self):
         # "first" as a place in the diary, not as a first occurrence of an event.
-        for s in ("pain fell between the first and last entries",
+        for s in ("pain fell between the first and last entries", "pain fell from first to last entry",
                   "the first entry of the period records poor sleep",
                   "on the first day of the period the patient rested"):
             self.assertIsNone(comparison_kind(s), s)
