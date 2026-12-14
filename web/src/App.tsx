@@ -140,8 +140,8 @@ export default function App({ api }: { api: Api }) {
         </span>
       </header>
 
-      <div className="hero-grid">
       {ops && api.metrics && <OpsPanel api={api} onClose={() => setOps(false)} />}
+      <div className="hero-grid">
       <section className="hero">
         <p className="eyebrow">Clinician review</p>
         <h2 className="display">
