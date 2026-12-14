@@ -10,9 +10,12 @@ run_agent answers one question and forgets. A Session keeps what the next questi
     the model needs more of an entry it looks it up again.
 
 The recap has a size budget. Over budget, the oldest turns lose detail first: their note,
-then their claims (leaving the question and the dates it cited), then the turn itself. A
-follow-up that refers to something squeezed out can no longer resolve it; the recap
-records how many turns were kept in full so an evaluation can see when that happens.
+then their claims (leaving the question and the dates it cited), then the turn itself. When
+turns are dropped the recap says so in its first line: without that, the model took "the
+first thing I asked" to mean the oldest turn it could still see and answered confidently
+and wrongly (three of three runs at a 350-character budget). The recap also records how
+many turns were kept in full so an evaluation can see when squeezing happened. The notice
+itself (about 95 characters) sits on top of the budget.
 """
 from __future__ import annotations
 
@@ -38,6 +41,7 @@ class Recap:
     turns: int          # turns present in any form
     full: int           # turns with claims and note intact
     chars: int
+    omitted: int = 0    # turns dropped entirely for space
 
 
 def _turn_block(turn: Turn, level: int) -> str:
@@ -82,7 +86,11 @@ def build_recap(turns: list[Turn], budget: int = DEFAULT_BUDGET) -> Recap:
                 levels[i] = level
                 text = render()
     kept = [lv for lv in levels if lv < 3]
-    return Recap(text, len(kept), sum(1 for lv in kept if lv == 0), len(text))
+    omitted = len(levels) - len(kept)
+    if omitted:
+        text = (f"({omitted} earlier turn{'s' if omitted > 1 else ''} omitted for space; "
+                f"if the question refers to them, say that you cannot see them)\n\n" + text).rstrip()
+    return Recap(text, len(kept), sum(1 for lv in kept if lv == 0), len(text), omitted)
 
 
 class Session:

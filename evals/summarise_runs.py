@@ -64,7 +64,10 @@ for _b in (350, 600, 2500):
     for _i in (1, 2, 3):
         MANIFEST[f"long-conversation-budget{_b}-run{_i}"] = (
             f"long_b{_b}_run{_i}.json", f"Eight-turn conversation, recap budget {_b} chars, run {_i} (2026-12-15)")
-MANIFEST["memory-eval"] = ("memory_eval.json", "Memory experiment: five runs per arm per case, BM25 (2026-12-15)")
+for _i in (1, 2, 3):
+    MANIFEST[f"long-conversation-budget350-notice-run{_i}"] = (
+        f"long_b350_notice_run{_i}.json", f"Eight-turn conversation, budget 350, recap announces omitted turns, run {_i} (2026-12-15)")
+MANIFEST["memory-eval"] = ("memory_eval.json", "Memory experiment: five runs per arm per case, BM25 (2026-12-15); rescored on the rejected wording")
 
 ROW_KEYS = ("id", "finished", "claims", "verified", "precision", "recall", "steps", "tokens", "cache_read",
             "cost", "seconds", "cited", "abstained", "metrics_returned", "trap_cited", "trap_only_claims",

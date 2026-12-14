@@ -114,12 +114,19 @@ class RecapTests(unittest.TestCase):
         self.assertNotIn("note:", oldest)
         self.assertIn("note:", newest)
 
-    def test_turns_are_dropped_only_when_nothing_else_fits(self):
+    def test_turns_are_dropped_only_when_nothing_else_fits_and_the_recap_says_so(self):
         turns = [turn(f"q{i}", ["x"], note="note") for i in range(5)]
         r = build_recap(turns, budget=40)
         self.assertLess(r.turns, 5)
         self.assertIn("Q: q4", r.text)                               # the newest survives longest
         self.assertNotIn("Q: q0", r.text)
+        self.assertEqual(r.omitted, 5 - r.turns)
+        self.assertTrue(r.text.startswith(f"({r.omitted} earlier turns omitted for space"))
+
+    def test_nothing_omitted_means_no_notice(self):
+        r = build_recap([turn("q0", ["x"]), turn("q1", ["x"])], budget=10_000)
+        self.assertEqual(r.omitted, 0)
+        self.assertNotIn("omitted", r.text)
 
     def test_unfinished_turn_is_marked(self):
         self.assertIn("no answer was submitted", build_recap([Turn("q", Result(finished=False))]).text)
