@@ -66,7 +66,7 @@ tested and measured.*
   built to break what the first one could not. Embeddings still beat BM25 and the hybrid on it.
 - **158 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, tracing and both API adapters are tested without a key; the web
-  page adds 36 component tests and 4 end-to-end tests in a browser.
+  page adds 37 component tests and 4 end-to-end tests in a browser.
 
 ## What it looks like
 

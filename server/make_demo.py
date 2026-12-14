@@ -1,10 +1,12 @@
 """Write the answers the web demo shows without a server or an API key.
 
-  python3 -m server.make_demo            # scripted: no key, no cost (the committed demo)
-  python3 -m server.make_demo --live     # record real answers with the configured model
+  python3 -m server.make_demo --live     # record real answers with the configured model (the committed demo)
+  python3 -m server.make_demo            # scripted: no key, no cost; replaces the recording
 
 Both modes run the real agent loop, tools, verifier and judge code, and save exactly what
-POST /api/ask would return, so the demo cannot drift from the API's shape.
+POST /api/ask would return, so the demo cannot drift from the API's shape. The committed
+answers.json is a live recording (see its "source"); CI checks a scripted file by
+regenerating it, and a recorded one only for shape.
 
 Scripted mode replays the model's side. The tool calls and the per-step token counts and
 timings are copied from the recorded evaluation run with the judge (claude-sonnet-5-5,

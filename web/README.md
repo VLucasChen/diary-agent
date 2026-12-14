@@ -58,19 +58,19 @@ answers.
 
 ## Demo data
 
-`web/src/demo/answers.json` is written by `python -m server.make_demo`, which runs the real
-agent loop, verifier and judge code and saves exactly what `POST /api/ask` returns. By
-default the model's side is scripted: tool calls and per-step token counts and timings are
-copied from the recorded evaluation run with the judge (claude-sonnet-5-5, 2026-12-11);
-that run saved only some wording, so the agent's three notes and the flagged q3 statement
-with its judge reason are real. The first q7 statement is real too, from an earlier run the
-same day in which the judge, not yet shown the scores, flagged it; the demo shows it as
-supported, which is what the corrected judge would say. The other claims and judge reasons
-were written for the demo. The page says it is a demo, and the scripted wording is noted in
-a tooltip. CI regenerates the scripted file and
-fails if it differs, so the demo cannot drift from the API. `python -m server.make_demo
---live` records a real run instead (a few cents); commit that only together with turning
-the CI check off, since a live run cannot be regenerated.
+`web/src/demo/answers.json` is a live recording: `python -m server.make_demo --live` on
+2026-12-14 with `claude-sonnet-5-5`, BM25 search and the judge on, saving exactly what
+`POST /api/ask` returned (about 4 cents for the three questions). Nothing in it was edited.
+What it recorded: the physio question got four claims, all passed by the judge (the earlier
+scripted demo had one flagged for saying "resumed" on one entry; this run worded that claim
+"by early October" instead); the pain question got one claim citing both the first and the
+last entry, which is what multi-citation claims are for; the medication question was
+refused after five searches in four steps. The page labels the data as a demo.
+
+`python -m server.make_demo` without `--live` writes a scripted version instead: no key,
+the model's turns replayed from an earlier run, most claim wording written for the demo,
+and the file says so. CI regenerates a scripted file and fails if it differs; a recorded
+file it only checks for shape, since it cannot be regenerated.
 
 ## Tests
 

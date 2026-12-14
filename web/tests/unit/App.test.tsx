@@ -20,7 +20,7 @@ describe("App, end to end on the demo data", () => {
     await ask(physio.question);
     expect(await screen.findAllByRole("listitem", { name: /^Claim / })).toHaveLength(4);
     expect(screen.getByRole("button", { name: /2026-10-06.*cited by claim 4/ })).toBeInTheDocument();
-    expect(screen.getByText("4 verified · 1 flagged · 0 dropped by code")).toBeInTheDocument();
+    expect(screen.getByText("4 verified · 0 flagged · 0 dropped by code")).toBeInTheDocument();
   });
 
   it("opens the cited entry with the quote highlighted", async () => {
@@ -35,6 +35,15 @@ describe("App, end to end on the demo data", () => {
     const numbers = await screen.findByRole("region", { name: "Computed by code" });
     expect(numbers).toHaveTextContent("7 → 4");
     expect(numbers).toHaveTextContent("1 → 8");
+  });
+
+  it("the recorded trend answer cites two entries in one claim", async () => {
+    await ask(pain.question);
+    const [claim] = await screen.findAllByRole("listitem", { name: /^Claim / });
+    expect(within(claim).getAllByRole("button", { name: /Sept|Oct/ })).toHaveLength(2);
+    expect(within(claim).getByText("✓ 2 quotes")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /2026-09-01.*cited by claim 1/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /2026-10-12.*cited by claim 1/ })).toBeInTheDocument();
   });
 
   it("treats 'not in the diary' as an answer and offers nothing to sign", async () => {
@@ -77,9 +86,9 @@ describe("App, end to end on the demo data", () => {
     await ask(medication.question);
     await userEvent.click(await screen.findByRole("tab", { name: /Run log/ }));
     const log = screen.getByRole("region", { name: "Run log" });
-    expect(log).toHaveTextContent("Step 5");
+    expect(log).toHaveTextContent("Step 4");
     expect(log).toHaveTextContent("BM25 search");
-    expect(log).toHaveTextContent('search_entries(query="ibuprofen")');
+    expect(log).toHaveTextContent('search_entries(query="took mg dose"');
   });
 
   it("offers only BM25 in the demo, because that is what was recorded", async () => {

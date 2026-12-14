@@ -1,9 +1,9 @@
 {
   "source": {
-    "kind": "scripted",
+    "kind": "recorded",
     "model": "claude-sonnet-5-5",
-    "date": "2026-12-11",
-    "description": "Scripted answers run through the real verifier and judge code. Tool calls, step and token counts are copied from a recorded run; most claim wording and judge reasons were written for the demo."
+    "date": "2026-12-14",
+    "description": "Recorded answers from a live model run."
   },
   "answers": [
     {
@@ -13,7 +13,7 @@
       "retriever": "bm25",
       "claims": [
         {
-          "statement": "On 2026-09-20 the physio added single leg raises; the patient was sore the next morning but kept going.",
+          "statement": "Yes, the physio changed the exercises on 2026-09-20 to include single leg raises. The patient was sore the next morning but kept going.",
           "citations": [
             {
               "date": "2026-09-20",
@@ -22,12 +22,12 @@
           ],
           "judge": {
             "verdict": "supported",
-            "reason": "The entry states both the change to single leg raises and the soreness the next morning, and that the patient kept going."
+            "reason": "The entry says the physio changed the exercises to include single leg raises and that the patient was sore the next morning but kept going, which is what the statement says."
           },
           "flagged": false
         },
         {
-          "statement": "On 2026-09-23 the patient did the exercise sheet twice and wrote that bending was getting a bit easier.",
+          "statement": "Three days later the patient did the exercise sheet twice in a day and reported that bending was getting easier.",
           "citations": [
             {
               "date": "2026-09-23",
@@ -36,26 +36,26 @@
           ],
           "judge": {
             "verdict": "supported",
-            "reason": "The entry says the sheet was done twice and bending is getting a bit easier."
+            "reason": "The entry says the patient did the exercise sheet twice that day and that bending is getting a bit easier, which matches the statement; the \"three days later\" timing is a date matter that code checks."
           },
           "flagged": false
         },
         {
-          "statement": "On 2026-09-25 the patient skipped the exercises and felt hopeless.",
+          "statement": "On 2026-09-25 the patient skipped the exercises and wrote of feeling hopeless and giving up.",
           "citations": [
             {
               "date": "2026-09-25",
-              "quote": "Skipped the exercises. Feels hopeless"
+              "quote": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
             }
           ],
           "judge": {
             "verdict": "supported",
-            "reason": "The entry says the exercises were skipped and the patient feels hopeless."
+            "reason": "The entry says the patient skipped the exercises, felt hopeless, and was giving up, which is what the statement says."
           },
           "flagged": false
         },
         {
-          "statement": "The patient later resumed the exercises, doing the full set with added reps.",
+          "statement": "By early October the patient was doing the full set and adding reps.",
           "citations": [
             {
               "date": "2026-10-06",
@@ -63,10 +63,10 @@
             }
           ],
           "judge": {
-            "verdict": "not_supported",
-            "reason": "The entry only says the patient did the full set and added a few more reps; it doesn't say they had stopped the exercises and then resumed them, so \"resumed\" adds something unstated."
+            "verdict": "supported",
+            "reason": "The 2026-10-06 entry says the patient did the full set of exercises and added a few more reps, which matches the statement."
           },
-          "flagged": true
+          "flagged": false
         }
       ],
       "dropped": [],
@@ -78,64 +78,64 @@
           "text": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
         }
       ],
-      "note": "The diary records one explicit change by the physio (single leg raises, 2026-09-20). The patient's response was mixed: initial soreness but persistence, then easier bending, one skipped day with low mood, then a return to the full set with extra reps. The diary does not say whether the later entries are linked to the change.",
+      "note": "The diary records one physio-directed change (2026-09-20). Later entries show how the patient responded, but they do not say whether those later exercises included the leg raises. Entries from 2026-10-07 and 2026-10-08 repeat the 2026-10-06 wording.",
       "steps": 2,
       "tool_calls": 2,
-      "input_tokens": 3966,
-      "output_tokens": 635,
-      "cache_read_tokens": 3960,
-      "cache_write_tokens": 0,
+      "input_tokens": 4433,
+      "output_tokens": 669,
+      "cache_read_tokens": 3067,
+      "cache_write_tokens": 1360,
       "finished": true,
       "trace": [
         {
           "step": 1,
-          "model_ms": 1385,
-          "input_tokens": 1352,
-          "cache_read_tokens": 1348,
-          "output_tokens": 152,
+          "model_ms": 1264,
+          "input_tokens": 1585,
+          "cache_read_tokens": 1486,
+          "output_tokens": 153,
           "calls": [
             {
               "tool": "search_entries",
               "args": {
-                "query": "physiotherapy exercises changed",
+                "query": "physiotherapy exercises",
                 "limit": 10
               },
-              "outcome": "9 result(s): 2026-09-20, 2026-09-11, 2026-09-15, 2026-10-06, 2026-10-07, 2026-10-08, 2026-09-23, 2026-09-26, 2026-09-25",
+              "outcome": "8 result(s): 2026-09-15, 2026-10-06, 2026-10-07, 2026-10-08, 2026-09-23, 2026-09-26, 2026-09-20, 2026-09-25",
               "ms": 0
             },
             {
               "tool": "search_entries",
               "args": {
-                "query": "physio new exercises",
+                "query": "physio new exercises changed added",
                 "limit": 10
               },
-              "outcome": "8 result(s): 2026-09-20, 2026-09-15, 2026-10-06, 2026-10-07, 2026-10-08, 2026-09-23, 2026-09-26, 2026-09-25",
+              "outcome": "9 result(s): 2026-09-20, 2026-10-06, 2026-10-07, 2026-10-08, 2026-09-11, 2026-09-15, 2026-09-23, 2026-09-26, 2026-09-25",
               "ms": 0
             }
           ]
         },
         {
           "step": 2,
-          "model_ms": 3385,
-          "input_tokens": 2614,
-          "cache_read_tokens": 2612,
-          "output_tokens": 483,
+          "model_ms": 3312,
+          "input_tokens": 2848,
+          "cache_read_tokens": 1581,
+          "output_tokens": 516,
           "calls": [
             {
               "tool": "submit_answer",
               "args": {
-                "note": "The diary records one explicit change by the physio (single leg raises, 2026-09-20). The patient's response was mixed: initial soreness but persistence, then easier bending, one skipped day with low mood, then a return to the full set with extra reps. The diary does not say whether the later entries are linked to the change."
+                "note": "The diary records one physio-directed change (2026-09-20). Later entries show how the patient responded, but they do not say whether those later exercises included the leg raises. Entries from 2026-10-07 and 2026-10-08 repeat the 2026-10-06 wording."
               },
               "outcome": "4 claim(s) submitted"
             }
           ]
         }
       ],
-      "judge_input_tokens": 3600,
-      "judge_output_tokens": 232,
+      "judge_input_tokens": 3575,
+      "judge_output_tokens": 629,
       "cost_usd": {
-        "agent": 0.0068,
-        "judge": 0.0095
+        "agent": 0.0104,
+        "judge": 0.0134
       }
     },
     {
@@ -145,22 +145,12 @@
       "retriever": "bm25",
       "claims": [
         {
-          "statement": "At the start of the period (2026-09-01) the patient recorded pain 7 (mobility 1) and was resting with the leg raised.",
+          "statement": "At the start of the period (2026-09-01) the patient was resting with the leg raised, with pain recorded at 7 and mobility at 1. By 2026-10-12 pain was recorded at 4 and mobility at 8, and the patient drove a short distance. So pain was lower at the end than at the start, and mobility was much higher.",
           "citations": [
             {
               "date": "2026-09-01",
               "quote": "Rested most of the day with the leg raised."
-            }
-          ],
-          "judge": {
-            "verdict": "supported",
-            "reason": "The entry logs pain 7 and mobility 1 and says the patient rested with the leg raised."
-          },
-          "flagged": false
-        },
-        {
-          "statement": "At the end of the period (2026-10-12) the patient recorded pain 4 (mobility 8) and drove a short distance.",
-          "citations": [
+            },
             {
               "date": "2026-10-12",
               "quote": "Drove a short distance and was careful at the junctions."
@@ -168,7 +158,7 @@
           ],
           "judge": {
             "verdict": "supported",
-            "reason": "The entry logs pain 4 and mobility 8 and says the patient drove a short distance."
+            "reason": "The entries show resting with the leg raised at pain 7 and mobility 1 on 2026-09-01. They show a short drive at pain 4 and mobility 8 on 2026-10-12. So pain was lower and mobility much higher at the end."
           },
           "flagged": false
         }
@@ -196,20 +186,20 @@
           "text": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
         }
       ],
-      "note": "Across the 42 entries in this window, pain went from 7 on the first day to 4 on the last day. The mean was 5.05, the minimum 2 and the maximum 8, so it was not a steady decline. Mobility rose from 1 to 8 over the same period. I did not review the intermediate entries.",
+      "note": "Comparison is based on the first and last entries. The pain_trend tool also reports that pain varied across the 42 entries in the period, with a minimum of 2 and a maximum of 8. I did not review the entries in between.",
       "steps": 2,
       "tool_calls": 3,
-      "input_tokens": 3203,
-      "output_tokens": 611,
-      "cache_read_tokens": 3197,
-      "cache_write_tokens": 0,
+      "input_tokens": 3669,
+      "output_tokens": 580,
+      "cache_read_tokens": 3067,
+      "cache_write_tokens": 596,
       "finished": true,
       "trace": [
         {
           "step": 1,
-          "model_ms": 1542,
-          "input_tokens": 1352,
-          "cache_read_tokens": 1348,
+          "model_ms": 1348,
+          "input_tokens": 1585,
+          "cache_read_tokens": 1486,
           "output_tokens": 184,
           "calls": [
             {
@@ -219,7 +209,7 @@
                 "end_date": "2026-10-12"
               },
               "outcome": "42 entries, pain 7 -> 4",
-              "ms": 0
+              "ms": 1
             },
             {
               "tool": "get_entry",
@@ -241,26 +231,26 @@
         },
         {
           "step": 2,
-          "model_ms": 3221,
-          "input_tokens": 1851,
-          "cache_read_tokens": 1849,
-          "output_tokens": 427,
+          "model_ms": 3298,
+          "input_tokens": 2084,
+          "cache_read_tokens": 1581,
+          "output_tokens": 396,
           "calls": [
             {
               "tool": "submit_answer",
               "args": {
-                "note": "Across the 42 entries in this window, pain went from 7 on the first day to 4 on the last day. The mean was 5.05, the minimum 2 and the maximum 8, so it was not a steady decline. Mobility rose from 1 to 8 over the same period. I did not review the intermediate entries."
+                "note": "Comparison is based on the first and last entries. The pain_trend tool also reports that pain varied across the 42 entries in the period, with a minimum of 2 and a maximum of 8. I did not review the entries in between."
               },
-              "outcome": "2 claim(s) submitted"
+              "outcome": "1 claim(s) submitted"
             }
           ]
         }
       ],
-      "judge_input_tokens": 1720,
-      "judge_output_tokens": 103,
+      "judge_input_tokens": 1028,
+      "judge_output_tokens": 152,
       "cost_usd": {
-        "agent": 0.0064,
-        "judge": 0.0045
+        "agent": 0.0076,
+        "judge": 0.0036
       }
     },
     {
@@ -278,21 +268,21 @@
           "text": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
         }
       ],
-      "note": "I searched the diary for medication, pills, painkillers, ibuprofen, paracetamol, codeine, dose and \"took\". None of the searches returned an entry naming a medication the patient is taking, so the diary doesn't answer this.",
-      "steps": 5,
-      "tool_calls": 7,
-      "input_tokens": 8747,
-      "output_tokens": 666,
-      "cache_read_tokens": 8290,
-      "cache_write_tokens": 0,
+      "note": "I searched the diary for medication, pills, painkillers, doses, prescribed drugs and similar terms. No entry mentions any medication the patient is taking.",
+      "steps": 4,
+      "tool_calls": 5,
+      "input_tokens": 7648,
+      "output_tokens": 532,
+      "cache_read_tokens": 6926,
+      "cache_write_tokens": 712,
       "finished": true,
       "trace": [
         {
           "step": 1,
-          "model_ms": 1335,
-          "input_tokens": 1339,
-          "cache_read_tokens": 1335,
-          "output_tokens": 148,
+          "model_ms": 1240,
+          "input_tokens": 1572,
+          "cache_read_tokens": 1486,
+          "output_tokens": 157,
           "calls": [
             {
               "tool": "search_entries",
@@ -306,7 +296,7 @@
             {
               "tool": "search_entries",
               "args": {
-                "query": "pills tablets mg painkillers",
+                "query": "pills tablets painkillers ibuprofen paracetamol",
                 "limit": 10
               },
               "outcome": "0 result(s)",
@@ -316,15 +306,16 @@
         },
         {
           "step": 2,
-          "model_ms": 1162,
-          "input_tokens": 1557,
-          "cache_read_tokens": 1555,
-          "output_tokens": 120,
+          "model_ms": 1306,
+          "input_tokens": 1799,
+          "cache_read_tokens": 1568,
+          "output_tokens": 142,
           "calls": [
             {
               "tool": "search_entries",
               "args": {
-                "query": "ibuprofen"
+                "query": "took mg dose",
+                "limit": 10
               },
               "outcome": "0 result(s)",
               "ms": 0
@@ -332,26 +323,8 @@
             {
               "tool": "search_entries",
               "args": {
-                "query": "took",
-                "limit": 10
-              },
-              "outcome": "0 result(s)",
-              "ms": 0
-            }
-          ]
-        },
-        {
-          "step": 3,
-          "model_ms": 1204,
-          "input_tokens": 1747,
-          "cache_read_tokens": 1745,
-          "output_tokens": 88,
-          "calls": [
-            {
-              "tool": "search_entries",
-              "args": {
                 "query": "pain",
-                "limit": 10
+                "limit": 5
               },
               "outcome": "1 result(s): 2026-09-17",
               "ms": 0
@@ -359,41 +332,34 @@
           ]
         },
         {
-          "step": 4,
-          "model_ms": 1485,
-          "input_tokens": 1912,
-          "cache_read_tokens": 1745,
-          "output_tokens": 142,
+          "step": 3,
+          "model_ms": 2148,
+          "input_tokens": 2077,
+          "cache_read_tokens": 1797,
+          "output_tokens": 112,
           "calls": [
             {
               "tool": "search_entries",
               "args": {
-                "query": "paracetamol codeine drug dose prescribed"
+                "query": "prescribed drug anti-inflammatory opioid",
+                "limit": 10
               },
               "outcome": "0 result(s)",
-              "ms": 0
-            },
-            {
-              "tool": "search_entries",
-              "args": {
-                "query": "physio"
-              },
-              "outcome": "1 result(s): 2026-09-20",
               "ms": 0
             }
           ]
         },
         {
-          "step": 5,
-          "model_ms": 1987,
-          "input_tokens": 2192,
-          "cache_read_tokens": 1910,
-          "output_tokens": 168,
+          "step": 4,
+          "model_ms": 1142,
+          "input_tokens": 2200,
+          "cache_read_tokens": 2075,
+          "output_tokens": 121,
           "calls": [
             {
               "tool": "submit_answer",
               "args": {
-                "note": "I searched the diary for medication, pills, painkillers, ibuprofen, paracetamol, codeine, dose and \"took\". None of the searches returned an entry naming a medication the patient is taking, so the diary doesn't answer this."
+                "note": "I searched the diary for medication, pills, painkillers, doses, prescribed drugs and similar terms. No entry mentions any medication the patient is taking."
               },
               "outcome": "0 claim(s) submitted"
             }
@@ -403,7 +369,7 @@
       "judge_input_tokens": 0,
       "judge_output_tokens": 0,
       "cost_usd": {
-        "agent": 0.0084,
+        "agent": 0.0078,
         "judge": 0.0
       }
     }

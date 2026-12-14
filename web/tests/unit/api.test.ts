@@ -29,7 +29,7 @@ describe("demo api", () => {
     const r = await api.review(physio.id, " Dr Lee ", decisions, true);
     expect(r.report?.reviewed_by).toBe("Dr Lee");
     expect(r.report?.approved_claims).toHaveLength(3);
-    expect(r.report?.rejected_claims[0].statement).toMatch(/resumed/);
+    expect(r.report?.rejected_claims[0].statement).toMatch(/early October/);
     await expect(api.review(physio.id, "Dr Lee", decisions, true)).rejects.toThrow(/already/);
   });
 

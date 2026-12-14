@@ -36,10 +36,15 @@ jobs:
       - run: pip install -r server/requirements.txt
       - name: API tests
         run: python -m unittest tests.test_server -v
-      - name: Demo data matches the API
+      - name: Demo data matches the API (scripted demo only; a recorded one cannot be regenerated)
         run: |
-          python -m server.make_demo
-          git diff --exit-code web/src/demo
+          if python -c "import json,sys; sys.exit(json.load(open('web/src/demo/answers.json'))['source']['kind'] != 'scripted')"; then
+            python -m server.make_demo
+            git diff --exit-code web/src/demo
+          else
+            echo "answers.json is a recorded live run; checking only that it loads and has the API's shape"
+            python -c "import json; d=json.load(open('web/src/demo/answers.json')); assert d['answers'] and all('citations' in c for a in d['answers'] for c in a['claims'])"
+          fi
 
   web:
     name: Web client (React)
