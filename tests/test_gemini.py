@@ -35,6 +35,25 @@ class ToGeminiTest(unittest.TestCase):
         self.assertIn("parameters", decls[0])
 
 
+class ThoughtSignatureTest(unittest.TestCase):
+    """Gemini 3 signs function calls and rejects a replay without the signature."""
+
+    def test_signature_survives_the_round_trip(self):
+        reply = from_gemini_response({"candidates": [{"content": {"parts": [
+            {"functionCall": {"name": "search_entries", "args": {"query": "knee"}}, "thoughtSignature": "SIG=="}]}}],
+            "usageMetadata": {}})
+        self.assertEqual(reply["content"][0]["thought_signature"], "SIG==")
+        body = to_gemini_request("SYS", [{"role": "assistant", "content": reply["content"]}], TOOL_SCHEMAS)
+        part = body["contents"][0]["parts"][0]
+        self.assertEqual(part["thoughtSignature"], "SIG==")
+        self.assertEqual(part["functionCall"]["name"], "search_entries")
+
+    def test_no_signature_no_field(self):
+        body = to_gemini_request("SYS", [{"role": "assistant", "content": [
+            {"type": "tool_use", "id": "c", "name": "get_entry", "input": {"date": "d"}}]}], TOOL_SCHEMAS)
+        self.assertNotIn("thoughtSignature", body["contents"][0]["parts"][0])
+
+
 class FromGeminiTest(unittest.TestCase):
     def test_function_calls_become_tool_use_blocks(self):
         data = {"candidates": [{"content": {"parts": [
@@ -71,7 +90,8 @@ class RetryDelayTest(unittest.TestCase):
         self.assertEqual(_retry_delay(b'{"retryDelay": "12s"}', 0), 13.0)
 
     def test_falls_back_to_backoff_and_caps(self):
-        self.assertEqual(_retry_delay(b"{}", 2), 4.0)
+        # 5, 10, 20, 40, 60: a free-tier "high demand" 503 outlasts a 1-2-4 s backoff.
+        self.assertEqual([_retry_delay(b"{}", i) for i in range(5)], [5.0, 10.0, 20.0, 40.0, 60.0])
         self.assertEqual(_retry_delay(b'{"retryDelay": "300s"}', 0), 60.0)
 
 

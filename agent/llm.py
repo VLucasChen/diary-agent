@@ -138,7 +138,13 @@ def to_gemini_request(system: str, messages: list, tools: list) -> dict:
                 parts.append({"text": b["text"]})
             elif b["type"] == "tool_use":
                 names[b["id"]] = b["name"]
-                parts.append({"functionCall": {"name": b["name"], "args": b["input"]}})
+                part = {"functionCall": {"name": b["name"], "args": b["input"]}}
+                # Gemini 3 models sign each function call and reject a replay without the
+                # signature ("Function call is missing a thought_signature"), so it is kept
+                # on the tool_use block and sent back as it came.
+                if b.get("thought_signature"):
+                    part["thoughtSignature"] = b["thought_signature"]
+                parts.append(part)
             elif b["type"] == "tool_result":
                 parts.append({"functionResponse": {
                     "name": names.get(b["tool_use_id"], "unknown"),
@@ -161,8 +167,11 @@ def from_gemini_response(data: dict) -> dict:
         if "functionCall" in part:
             call = part["functionCall"]
             n += 1
-            content.append({"type": "tool_use", "id": f"call_{n}",
-                            "name": call["name"], "input": call.get("args") or {}})
+            block = {"type": "tool_use", "id": f"call_{n}",
+                     "name": call["name"], "input": call.get("args") or {}}
+            if part.get("thoughtSignature"):
+                block["thought_signature"] = part["thoughtSignature"]
+            content.append(block)
         elif part.get("text"):
             content.append({"type": "text", "text": part["text"]})
     usage = data.get("usageMetadata", {})
@@ -177,16 +186,18 @@ def from_gemini_response(data: dict) -> dict:
 
 
 def _retry_delay(body: bytes, attempt: int) -> float:
-    """Free-tier 429s say how long to wait ("retryDelay": "12s"); fall back to backoff."""
+    """Free-tier 429s say how long to wait ("retryDelay": "12s"); otherwise back off from
+    5 s, doubling, capped at 60 s. A 503 "high demand" spike on the free tier outlasts
+    1-2-4 s (it ended two live runs); 5-10-20-40-60 s rides most of them out."""
     match = re.search(rb'"retryDelay":\s*"([0-9.]+)s"', body)
     if match:
         return min(float(match.group(1)) + 1, 60.0)
-    return float(2 ** attempt)
+    return min(5.0 * 2 ** attempt, 60.0)
 
 
 class GeminiLLM:
     def __init__(self, api_key: str | None = None, model: str | None = None,
-                 timeout: float = 60.0, retries: int = 3):
+                 timeout: float = 60.0, retries: int = 5):
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
         if not self.api_key:
             raise LLMError("set GEMINI_API_KEY to use the live model")
