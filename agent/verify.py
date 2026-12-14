@@ -1,8 +1,8 @@
 """Citation verification: keep a claim only if it can show its source.
 
-A claim must cite a date the agent actually retrieved in this run, and its quote must
-appear word for word (ignoring case and spacing) in that entry. A shorter answer is
-better than an unsupported one.
+A claim must cite a date the agent actually retrieved in this run (over MCP: in this
+server session), and its quote must appear word for word (ignoring case and spacing) in
+that entry. A shorter answer is better than an unsupported one.
 """
 from __future__ import annotations
 

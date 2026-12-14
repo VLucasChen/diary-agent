@@ -9,9 +9,10 @@ POST /api/ask would return, so the demo cannot drift from the API's shape.
 Scripted mode replays the model's side. The tool calls and the per-step token counts and
 timings are copied from the recorded evaluation run with the judge (claude-sonnet-5-5,
 2026-12-11, results/judge_agent.json, questions q3, q7 and q6). That run saved only some
-wording: the agent's notes, the flagged q3 statement and its judge reason, and the first
-q7 statement are real; the other claims and judge reasons were written for the demo. The
-page says so.
+wording: the agent's three notes and the flagged q3 statement with its judge reason are real.
+The first q7 statement is from an earlier run the same day (results/judge_agent_v1.json), in
+which the judge, not yet shown the scores, flagged it. The other claims and judge reasons
+were written for the demo. The page says it is a demo.
 """
 from __future__ import annotations
 

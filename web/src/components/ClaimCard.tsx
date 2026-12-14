@@ -41,7 +41,7 @@ export default function ClaimCard({ claim, index, decision, locked, active, onDe
 
         <div className="claim-foot">
         <div className="stamps">
-          <span className="stamp ok" title="Code found this quote verbatim in an entry the agent retrieved">
+          <span className="stamp ok" title="Code found this quote word for word (ignoring case and spacing) in an entry the agent retrieved">
             ✓ Quote
           </span>
           {j?.verdict === "supported" && !claim.flagged && <span className="stamp ok">✓ Judge</span>}

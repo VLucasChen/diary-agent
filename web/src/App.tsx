@@ -121,7 +121,7 @@ export default function App({ api }: { api: Api }) {
         <h2 className="display">
           What did the patient <em>actually</em> write?
         </h2>
-        <p className="lede">Every claim quotes the diary, checked by code. Nothing is saved until you sign off.</p>
+        <p className="lede">Every claim quotes the diary, checked by code. Nothing is saved until you sign off and release.</p>
         <AskForm
           suggestions={api.suggestions}
           loading={loading}
@@ -196,7 +196,7 @@ export default function App({ api }: { api: Api }) {
               </p>
             </div>
 
-            {!answer.finished && <p className="error-line">The model did not submit an answer within the step limit.</p>}
+            {!answer.finished && <p className="error-line">The model did not submit an answer.</p>}
             {answer.finished && answer.claims.length === 0 && (
               <div className="abstain">
                 <p className="abstain-title">Not in the diary.</p>

@@ -107,7 +107,7 @@ SEARCH_DESCRIPTIONS = {
               "the closest entries, even when none is relevant: read them and judge relevance "
               "yourself before using them."),
     "hybrid": ("Search the diary by keywords and by meaning combined, so synonyms match. It "
-               "usually returns entries even when none is relevant: read them and judge "
+               "ALWAYS returns entries, even when none is relevant: read them and judge "
                "relevance yourself before using them."),
 }
 

@@ -1,14 +1,15 @@
 """Generate the harder synthetic diary (v2). Deterministic: same seed, same file.
 
-v1 (make_synthetic.py) is clean on purpose: no medication, no typos, no negation, one
-version of each event. Every published number was measured on it, so it stays as it is.
+v1 (make_synthetic.py) is clean on purpose: no medication, no typos, no negated keyword,
+one version of each event. Its published numbers were measured on it, so it stays as it is.
 v2 is a second patient over the same six weeks, written to break the things v1 could not:
 
   medication     drug names and doses that must match exactly ("ibuprofen 400mg"), a
                  switch, a missed dose, side effects, stopping. Where exact matching
-                 matters, BM25 and the hybrid may beat embeddings; v1 could not show it.
-  negation       "No swelling today" shares a word with "swollen" questions but means
-                 the opposite. A quote from it is real, so only the judge can catch it.
+                 matters, BM25 and the hybrid were expected to beat embeddings (measured: they did not).
+  negation       "No swelling today" is about swelling but means the opposite. It shares
+                 no word with "swollen" after stemming, so BM25 skips it, but embeddings can
+                 return it; a quote from it is real, so only the judge can catch it.
   typos          "Parcetamol", "Climed", "with out": BM25 sees different words.
   repeats        walking to the shop without crutches happens twice; only the first
                  answers a "first" question, which the judge's history check should catch.

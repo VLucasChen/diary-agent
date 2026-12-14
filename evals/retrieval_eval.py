@@ -2,8 +2,9 @@
 
 Two query sets, each query with the diary dates that answer it:
   - the gold questions from questions.json, asked exactly as written;
-  - evals/retrieval_queries.json, which pairs each finding with a keyword version
-    and a paraphrase.
+  - evals/retrieval_queries.json: 10 findings each asked as a keyword version and a
+    paraphrase, plus 8 more paraphrases. evals/retrieval_queries_v2.json does the same
+    for the harder diary, with misspelt queries added (--queries).
 
 Each query is labelled by its WORD OVERLAP with the gold entries (after the same
 tokenising and stemming BM25 uses), computed here rather than hand-labelled:

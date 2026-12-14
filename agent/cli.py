@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {a['date']}: {a['text']}")
         print()
     if not r.finished:
-        print("The model did not submit an answer within the step limit.")
+        print("The model did not submit an answer (it hit the step limit or stopped early).")
     for c in r.claims:
         print(f"- {c['statement']}\n    [{c['date']}] \"{c['quote']}\"")
         for line in check_lines(c):

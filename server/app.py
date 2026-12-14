@@ -6,7 +6,7 @@
 The agent package stays standard-library only. This layer translates HTTP into the same
 calls the command line makes (run_agent, then review) and adds nothing to what they decide:
 code still drops unverifiable claims, the judge still only flags, and a report is still
-saved only when a named reviewer approves claims and releases it.
+saved only when a named reviewer decides every claim and releases it.
 
 Search: BM25 needs nothing; embedding and hybrid search embed each query the model writes
 with Gemini, so they need GEMINI_API_KEY (the answering model can still be Claude). With

@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://vlucaschen.github.io/diary-agent/"><b>Live demo</b></a> ·
   <a href="#run-it"><b>Run it</b></a> ·
   <a href="#how-it-works"><b>How it works</b></a> ·
   <a href="#engineering-decisions"><b>Decisions</b></a> ·
@@ -36,7 +37,7 @@ tested and measured.*
 
 ## Highlights
 
-- **Unsupported claims are removed by code.** A claim is kept only if its quote appears verbatim in an entry the
+- **Unsupported claims are removed by code.** A claim is kept only if its quote appears word for word in an entry the
   agent retrieved before answering; the model cannot talk its way past a string match.
 - **All answerable questions correct, all unanswerable ones refused** on a 9-question benchmark with Claude Sonnet,
   with every citation verified.
@@ -365,20 +366,22 @@ evals/questions_v2.json`, once per retriever, `claude-sonnet-5-5`:
   tokens with BM25 and 4,503 with embeddings. BM25's one miss was v10: "slip" did not match "Slipped", so it found one
   of the two near falls.
 - **All 7 flags were the same kind,** a true claim that used a second entry or a computed number while citing one
-  entry. "The first walk to the shop without crutches was 2026-10-03; earlier, on 2026-09-24, the patient still used a
-  crutch" cites only 10-03, so its quote does not support the second half. By the rule the judge applies (the quote
-  must support the whole statement) these flags are right, but to a clinician they are noise. A claim that rests on
-  two entries cannot cite both yet; see the roadmap.
-- **The "first" check ran live here for the first time.** The v09 claims say "first" or "earliest", so each run sent
-  them to the history check; none was flagged, and each claim named the right entry (10-03, not the second walk on
-  10-08). So it has run, but it has not yet been seen catching a wrong "first".
-- **Traps not measured in these runs.** They did not record which dates each claim cited, so whether a trap entry
-  ("No swelling today", the second shop walk, the flagged positive entry) was cited is not known from the files.
-  `run_evals` now records cited dates and counts `trap_cited`; the next run will measure it.
+  entry. "The first recorded walk to the shop without crutches was on 2026-10-03. Earlier, on 2026-09-24, the patient
+  had walked to the corner shop with one crutch." (BM25 run) cites only 10-03, so its quote does not support the
+  second sentence. By the rule the judge applies (the quote must support the whole statement) these flags are
+  right, but to a clinician they are noise. A claim that rests on two entries cannot cite both yet; see the roadmap.
+- **The "first" check ran live here for the first time.** In each run the v09 claim that says "first" or "earliest"
+  cites the right entry, 10-03, so it went to the history check, which did not flag it. So the check has run, but it
+  has not yet been seen catching a wrong "first".
+- **Traps mostly avoided, partly measured.** These runs did not record each claim's date, but where every claim
+  was verified and hit a gold date, none can be a trap: v07 ("No swelling today") and v11 (the positive entry) cited
+  only gold dates in all three runs, and v09 did with BM25 and hybrid. With embeddings v09 made a second claim whose
+  date is not in the file, so whether it cited the second shop walk is not known. `run_evals` now records cited dates
+  and counts `trap_cited`.
 - **One run each.** The token totals differ by about 10%, which is within what run-to-run variation has shown here.
-- **Keyword safety list.** On every run the page's "Needs attention" list showed the positive 10-06 entry and missed
-  the 09-20 low-mood entry, as designed; asked directly (v11), the model found 09-20. The keyword list flags what it
-  matches and nothing else.
+- **Keyword safety list.** On this diary it returns only the positive 10-06 entry and misses the 09-20 low-mood
+  entry, as designed; asked directly (v11), the model found 09-20 in every run. The keyword list flags what it matches
+  and nothing else.
 
 ### Retrieval only, no model
 
@@ -440,8 +443,8 @@ python3 -m evals.judge_eval --dry-run           # check the judge's labelled cas
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
 ```
 
-Every evaluation takes `--diary` and `--questions` (and the retrieval one `--queries`) to run on the harder diary:
-`data/synthetic_diary_v2.json`, `evals/questions_v2.json`, `evals/retrieval_queries_v2.json`.
+`run_evals` and `retrieval_eval` take `--diary` and `--questions` (and `retrieval_eval` also `--queries`) to run on
+the harder diary: `data/synthetic_diary_v2.json`, `evals/questions_v2.json`, `evals/retrieval_queries_v2.json`.
 
 With a live model, set the key in your own shell and never commit it:
 
@@ -472,6 +475,9 @@ Gemini free tier, `--pause 10` spaces out questions, and 429 responses are retri
 suggests.
 
 ### As a web page
+
+The demo build, with recorded answers and no server, is published at
+[vlucaschen.github.io/diary-agent](https://vlucaschen.github.io/diary-agent/). To run it locally:
 
 ```bash
 cd web && npm install && npm run dev:demo       # recorded answers, no server and no key

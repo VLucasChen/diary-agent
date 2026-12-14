@@ -38,7 +38,7 @@ class Result:
     cache_read_tokens: int = 0                       # part of input_tokens read from the cache
     cache_write_tokens: int = 0                      # part of input_tokens written to it
     finished: bool = False                           # False = never called submit_answer
-    trace: list = field(default_factory=list)        # one record per model step, see below
+    trace: list = field(default_factory=list)        # one record per model step: tokens, timing, tool calls
     judge_input_tokens: int = 0                      # spent by the judge, if one was used
     judge_output_tokens: int = 0
 
