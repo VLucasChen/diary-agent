@@ -64,9 +64,9 @@ tested and measured.*
   as the command line; the agent itself stays standard-library Python.
 - **A second, harder diary** with drug names and doses, typos, negation, repeated events and keyword-list misses,
   built to break what the first one could not. Embeddings still beat BM25 and the hybrid on it.
-- **161 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+- **173 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, tracing and both API adapters are tested without a key; the web
-  page adds 37 component tests and 4 end-to-end tests in a browser.
+  page adds 38 component tests and 4 end-to-end tests in a browser.
 
 ## What it looks like
 
@@ -144,7 +144,10 @@ flowchart LR
   with, so only code deletes claims; the tests prove it: removing the quote check, the retrieved-first check or the
   same-turn rule each makes tests fail. Whether a real quote supports its statement needs reading, so a second model
   call checks that, but a model can be wrong too, so its verdict is shown to the clinician rather than acted on, and
-  its own error rate is measured on labelled cases ([`evals/judge_eval.py`](evals/judge_eval.py)).
+  its own error rate is measured on labelled cases ([`evals/judge_eval.py`](evals/judge_eval.py)). Two more checks
+  sit between the two because they are about form, not meaning: a claim that names a diary date it does not cite is
+  dropped, and a single-citation claim that says "before", "later", "again" or "switched" when its entry does not is
+  marked for the clinician, with no model involved.
 - **Nothing is released without sign-off.** The agent's answer is a draft. The report on disk contains only claims a
   named reviewer approved; end of input, stopping part way or declining the final release all save nothing. Safety
   entries and computed numbers are released as they are, because the model did not write them.
@@ -428,8 +431,55 @@ claim's statement and citations. Ranges are over the three runs:
   judge both passed it; a clinician would still see the model correcting itself mid-sentence.
 
 The BM25 single-citation result file was overwritten before it was copied; its figures are as recorded in the
-table above. The embeddings and hybrid files, and all nine multi-citation files, are kept locally (`results/` is
-not committed).
+table above. Every other run has a compact copy in [`results/summaries/`](results/summaries/) (summary block, one
+row per question with each claim's statement and citations, SHA-256 of the full file); the full files with traces
+stay local.
+
+### The first diary again, three runs with multi-citation claims (2026-12-15)
+
+`python3 -m evals.run_evals --judge`, three times, BM25, `claude-sonnet-5-5`. The last comparable single run was
+the judge run of 2026-12-11 (52,023 tokens, one flag: q3 "resumed").
+
+| Run | Precision · recall · abstentions | Flags | Claims citing two entries | Tokens | Judge tokens | Est. cost |
+|---|---|---|---|---|---|---|
+| 1 | 1.0 · 1.0 · 3/3 | 0 | 1 (q7) | 58,975 | 16,058 | $0.074 |
+| 2 | 1.0 · 1.0 · 3/3 | 1 | 1 (q7) | 55,854 | 20,537 | $0.059 |
+| 3 | 1.0 · 1.0 · 3/3 | 0 | 1 (q7) | 58,968 | 17,916 | $0.054 |
+
+- q7 (pain between two dates) cites the first and last entry in every run; the "resumed" flag of 2026-12-11 did
+  not recur. The one flag, run 2's q3 "A few days later the patient reported doing the exercise sheet twice a day",
+  is the same shape as the harder diary's: a relation to another entry, one citation.
+- Tokens 7–13% above the single judge run of 2026-12-11, in line with the harder diary; 5.6% spread between runs.
+
+### Code checks before the judge (2026-12-15)
+
+Every flag the judge raised on multi-citation claims, apart from one false alarm, was a single-citation claim that
+related to another entry. Two checks in [`agent/verify.py`](agent/verify.py) now run before any judge:
+
+- **Named date, not cited: dropped.** "Walked on 2026-10-03 ... on 2026-09-24 still with a crutch" citing only
+  10-03 is dropped with the reason; whatever it says about 09-24 cannot be checked from its quotes. Dates the
+  question itself names are exempt. Spelled dates ("24 September") count; a date that is not in the diary does not.
+- **Relation word, one citation: marked.** "before", "after", "earlier", "later", "again", "repeated", "resumed",
+  "switched" and the like, on a claim with one citation whose entry does not contain the word, add a code mark
+  (`CHECK: code`, `⚑ Check (code)` on the page). A guess, so it marks and never drops. Negated uses ("no earlier
+  entry mentions it") and the model's own work ("repeated searches found nothing") are left out.
+
+Measured by applying the rules to the stored claims of the twelve multi-citation runs above (nine on the harder
+diary, three on the first), 168 verified claims:
+
+| | Claims |
+|---|---|
+| Marked by code | 12 |
+| Flagged by the judge | 5 |
+| Both | 4 (every judge flag except the history false alarm) |
+| Marked, judge passed | 8, all of the same shape: "Before the switch, on 2026-09-06 ...", "Later the GP switched ...", "After the change ...", "A few days later ..." |
+| Would be dropped for an uncited named date | 1: "... is 2 October... correction: 3 October 2026 ...", which names 10-02 |
+
+Before the negated and search exclusions the rule marked 23: ten were "no earlier entry mentions ..." and one
+"repeated searches found ...". The eight the judge passed are claims the judge treated inconsistently (it flagged
+"Before the switch" in one run and passed it in three); the mark puts them in front of the clinician either way.
+These numbers are a re-scoring of recorded claims, not a live run with the checks on; the next live runs will
+carry `code_flagged` in their rows.
 
 ### Retrieval only, no model
 
@@ -485,7 +535,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 161 tests, no network (22 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 173 tests, no network (22 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -500,6 +550,7 @@ With a live model, set the key in your own shell and never commit it:
 export ANTHROPIC_API_KEY=...                    # or GEMINI_API_KEY=...
 python3 -m agent.cli "When did the patient first walk without the stick?"
 python3 -m evals.run_evals                      # writes results/latest.json, with a trace per question
+python3 -m evals.summarise_runs                 # compact, committed copies: results/summaries/
 python3 -m evals.show_trace q6                  # every step and tool call for one question
 python3 -m evals.judge_eval                     # how often the judge is right, on 28 labelled claims
 python3 -m evals.run_evals --judge              # the agent evaluation with the judge on
@@ -600,15 +651,13 @@ In order of what they would change:
 
 1. **Judge cases from someone else.** Claims labelled by a person who did not build the judge, including claims
    drawn from real agent output, which is where its one design bug was found.
-2. **A connecting claim that still cites one entry.** In three of nine runs a claim named a second event
-   ("before the switch", "five days later", "repeated") and cited only one entry; the judge caught each one, but
-   code could catch most of them first: a statement that names a date, or says "before", "after" or "later" than
-   another event, without citing that entry. Deterministic, so it would drop or mark the claim before the judge
-   spends tokens on it. Needs cases from real output to see what it misses.
-3. **Three runs as the standard.** The multi-citation runs above were done three times each and the spread was
-   worth knowing (up to two flags, 4–5% of tokens). The first diary's runs and the single-citation runs on the
-   second were done once; repeating them, and committing a compact summary of every run rather than keeping the
-   files only locally, would make the earlier comparisons as sound as the latest one.
+2. **Repair instead of mark.** Code now marks a single-citation claim that relates to another entry (12 of 168
+   stored claims, 4 of them also judge flags). The next step is one extra model turn for exactly those claims:
+   cite the entry the statement relies on, or reword it to what the cited entry says. Measured on flags removed
+   against tokens added.
+3. **Repeat what was run once.** The multi-citation runs on both diaries were done three times each; the earlier
+   runs (the first diary's runs 1 to 5, the judge and caching comparisons, the single-citation runs on the harder
+   diary) were done once. Every run from now on gets a committed summary; the older ones that still have files do.
 4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
    (tokens) and the retrieval evaluation (recall).
 5. **Monitoring for the web API.** `run_agent` is now behind an HTTP endpoint; request logging and saved traces
