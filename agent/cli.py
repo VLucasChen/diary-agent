@@ -10,6 +10,7 @@ from pathlib import Path
 from .agent import run_agent
 from .corpus import load_diary
 from .embeddings import EmbeddingError, live_embedder
+from .judge import check_lines
 from .llm import LLMError, make_llm
 from .retrieval import RETRIEVERS
 from .review import review, terminal_ask, terminal_confirm
@@ -55,9 +56,8 @@ def main(argv: list[str] | None = None) -> int:
         print("The model did not submit an answer within the step limit.")
     for c in r.claims:
         print(f"- {c['statement']}\n    [{c['date']}] \"{c['quote']}\"")
-        verdict = c.get("judge")
-        if verdict and verdict["verdict"] != "supported":
-            print(f"    CHECK: judge says {verdict['verdict']}: {verdict['reason']}")
+        for line in check_lines(c):
+            print(f"    {line}")
     if r.dropped:
         print(f"\n{len(r.dropped)} claim(s) dropped for failing verification:")
         for d in r.dropped:

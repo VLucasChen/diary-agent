@@ -2,7 +2,8 @@ import unittest
 
 from agent.agent import run_agent
 from agent.corpus import Entry
-from agent.judge import ERROR, NOT_SUPPORTED, SUPPORTED, judge_claim
+from agent.judge import (CONSISTENT, CONTRADICTED, ERROR, NOT_SUPPORTED, SUPPORTED, check_history,
+                         check_lines, comparison_kind, judge_claim)
 from agent.llm import ScriptedLLM
 from evals import judge_eval
 from tests.helpers import reply, synthetic, tiny_diary, tool_use
@@ -55,6 +56,13 @@ class AgentWithJudgeTests(unittest.TestCase):
             *verdicts,
         ])
 
+    def run_with(self, judge_llm, statement, date, quote):
+        agent_llm = ScriptedLLM([
+            reply(tool_use("a", "search_entries", query="walked stick exercises")),
+            reply(tool_use("b", "submit_answer", claims=[
+                {"statement": statement, "date": date, "quote": quote}]))])
+        return run_agent("q", tiny_diary(), agent_llm, judge=judge_llm)
+
     def test_judge_flags_but_does_not_remove(self):
         r = run_agent("q", tiny_diary(), self.script(verdict(SUPPORTED), verdict(NOT_SUPPORTED, "no")),
                       judge=None)
@@ -73,6 +81,67 @@ class AgentWithJudgeTests(unittest.TestCase):
             {"statement": "s", "date": "2026-01-03", "quote": "Walked without the stick"}]))])
         r = run_agent("q", tiny_diary(), llm, judge=llm)  # would raise if the judge were called
         self.assertEqual((len(r.claims), len(r.dropped)), (0, 1))
+
+
+def history(v, reason="r"):
+    return reply(tool_use("h", "record_history_verdict", verdict=v, reason=reason))
+
+
+def capture(llm):
+    """Record the prompt of every call the judge makes."""
+    prompts, orig = [], llm.complete
+    def complete(system, messages, tools):
+        prompts.append(messages[0]["content"])
+        return orig(system, messages, tools)
+    llm.complete = complete
+    return prompts
+
+
+class HistoryCheckTests(unittest.TestCase):
+    def test_comparison_words_are_detected(self):
+        self.assertEqual(comparison_kind("The earliest entry about walking"), "earlier")
+        self.assertEqual(comparison_kind("Walked for the FIRST time"), "earlier")
+        self.assertEqual(comparison_kind("This was the only time she skipped"), "only")
+        self.assertIsNone(comparison_kind("Walked to the park"))
+
+    def test_first_claim_is_checked_against_earlier_entries_only(self):
+        llm = ScriptedLLM([verdict(SUPPORTED), history(CONTRADICTED, "2026-01-01 says so")])
+        prompts = capture(llm)
+        out = AgentWithJudgeTests().run_with(llm, "First walked without the stick", "2026-01-02",
+                                             "Did the exercises twice")
+        later = prompts[1]
+        self.assertIn("2026-01-01", later)
+        self.assertNotIn("2026-01-03", later)  # later entries cannot make it not-the-first
+        self.assertEqual(out.claims[0]["judge"]["history"]["verdict"], CONTRADICTED)
+        self.assertEqual(len(out.flagged), 1)
+        self.assertEqual(out.judge_input_tokens, 20)  # both judge calls are counted
+
+    def test_only_claim_is_checked_against_all_other_entries(self):
+        llm = ScriptedLLM([verdict(SUPPORTED), history(CONSISTENT)])
+        prompts = capture(llm)
+        out = AgentWithJudgeTests().run_with(llm, "The only time exercises were done twice",
+                                             "2026-01-02", "Did the exercises twice")
+        self.assertIn("2026-01-01", prompts[1])
+        self.assertIn("2026-01-03", prompts[1])
+        self.assertEqual(out.flagged, [])
+
+    def test_first_entry_needs_no_call(self):
+        out = check_history(ScriptedLLM([]), "first", ENTRY, [])  # would raise if called
+        self.assertEqual(out["verdict"], CONSISTENT)
+
+    def test_claim_without_comparison_gets_no_history_check(self):
+        llm = ScriptedLLM([verdict(SUPPORTED)])  # a second call would raise
+        out = AgentWithJudgeTests().run_with(llm, "Did the exercises", "2026-01-02",
+                                             "Did the exercises twice")
+        self.assertNotIn("history", out.claims[0]["judge"])
+
+    def test_history_error_is_shown_but_not_a_flag(self):
+        llm = ScriptedLLM([verdict(SUPPORTED), {"content": [], "usage": {}}])
+        out = AgentWithJudgeTests().run_with(llm, "First did the exercises twice", "2026-01-02",
+                                             "Did the exercises twice")
+        self.assertEqual(out.claims[0]["judge"]["history"]["verdict"], ERROR)
+        self.assertEqual(out.flagged, [])
+        self.assertTrue(any("other entries: error" in l for l in check_lines(out.claims[0])))
 
 
 class JudgeCaseFileTests(unittest.TestCase):

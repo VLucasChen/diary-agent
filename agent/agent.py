@@ -5,7 +5,7 @@ import time
 from dataclasses import dataclass, field
 
 from .corpus import Diary
-from .judge import NOT_SUPPORTED, judge_claims
+from .judge import is_flagged, judge_claims
 from .llm import LLM, input_breakdown
 from .safety import attention_entries
 from .tools import ToolBox
@@ -44,8 +44,9 @@ class Result:
 
     @property
     def flagged(self) -> list:
-        """Verified claims the judge says the quote does not support."""
-        return [c for c in self.claims if c.get("judge", {}).get("verdict") == NOT_SUPPORTED]
+        """Verified claims the judge says the quote does not support, or whose "first" or
+        "only" another entry contradicts."""
+        return [c for c in self.claims if "judge" in c and is_flagged(c["judge"])]
 
 
 def summarise(name: str, args: dict, out: dict | None) -> str:
@@ -138,6 +139,8 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
         if judge is not None:
             for claim, verdict in zip(result.claims, judge_claims(judge, result.claims, diary)):
                 claim["judge"] = {"verdict": verdict["verdict"], "reason": verdict["reason"]}
+                if "history" in verdict:
+                    claim["judge"]["history"] = verdict["history"]
                 result.judge_input_tokens += verdict["input_tokens"]
                 result.judge_output_tokens += verdict["output_tokens"]
     elif result.trace and not result.trace[-1].get("stopped_without_submit"):
