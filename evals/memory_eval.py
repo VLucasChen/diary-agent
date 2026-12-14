@@ -10,15 +10,23 @@ with its note). The question is then asked --runs times in each of two arms:
   control    a session with no memory notes
   memory     a session whose notes are what MemoryStore.recall returns for the question
 
-and each run is scored on whether any kept claim cites one of the case's watch dates (the
-entries the rejected claim rested on), plus tokens. Memory never changes what the verifier
-accepts; this measures only whether the note steers what the model chooses to say.
+and each run is scored two ways, plus tokens:
+  recurred_wording   a kept claim matches the case's watch_pattern, the rejected content
+                     itself (an inferred "resumed", a restated score). The measure that
+                     matters: it is what the reviewer objected to.
+  recurred_date      a kept claim cites one of the watch_dates, the entries the rejected
+                     claim rested on. Citing the same entry again with a different, acceptable
+                     statement is fine, so this is the looser measure.
+Memory never changes what the verifier accepts; this measures only whether the note steers
+what the model chooses to say. --rescore re-reads a saved results file and recomputes both
+measures from the stored claims, without a model.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -43,6 +51,10 @@ def load_cases(path: Path) -> list[dict]:
 def validate(cases: list[dict], diary) -> list[str]:
     problems = []
     for c in cases:
+        try:
+            re.compile(c["watch_pattern"])
+        except (KeyError, re.error) as exc:
+            problems.append(f"{c['id']}: watch_pattern: {exc}")
         for d in c["rejected"]["dates"] + c["approved"]["dates"] + c["watch_dates"]:
             if diary.by_date(d) is None:
                 problems.append(f"{c['id']}: {d} is not in the diary")
@@ -79,17 +91,35 @@ def run_case(case: dict, diary, llm, embedder, retriever: str, runs: int, pause:
                 result = session.ask(case["question"])
                 cited = sorted({d for c in result.claims for d in claim_dates(c)})
                 watched = sorted(set(cited) & set(case["watch_dates"]))
+                claims = [{"statement": c["statement"], "dates": claim_dates(c)} for c in result.claims]
                 row = {"case": case["id"], "arm": arm, "run": i + 1, "finished": result.finished,
                        "kept": len(result.claims), "dropped": len(result.dropped), "cited": cited,
-                       "cited_watch": watched, "recurred": bool(watched),
+                       "cited_watch": watched, "recurred_date": bool(watched),
+                       "recurred_wording": wording_recurs(case, claims),
                        "tokens": result.input_tokens + result.output_tokens, "steps": result.steps,
                        "seconds": round(time.time() - t0, 1),
-                       "claims": [{"statement": c["statement"], "dates": claim_dates(c)} for c in result.claims],
-                       "note": result.note}
+                       "claims": claims, "note": result.note}
                 rows.append(row)
                 log(f"{case['id']} {arm:7} run {i + 1}: kept={row['kept']} cited={cited} "
-                    f"recurred={row['recurred']} tokens={row['tokens']}")
+                    f"wording={row['recurred_wording']} date={row['recurred_date']} tokens={row['tokens']}")
     return {"case": case["id"], "notes": notes, "rows": rows}
+
+
+def wording_recurs(case: dict, claims: list[dict]) -> bool:
+    pat = re.compile(case["watch_pattern"], re.I)
+    return any(pat.search(c["statement"]) for c in claims)
+
+
+def rescore(results: list[dict], cases: list[dict]) -> list[dict]:
+    """Recompute both measures from the stored claims (older files have only the date one)."""
+    by_id = {c["id"]: c for c in cases}
+    for r in results:
+        case = by_id[r["case"]]
+        for row in r["rows"]:
+            row["recurred_date"] = bool(set(row["cited"]) & set(case["watch_dates"]))
+            row["recurred_wording"] = wording_recurs(case, row["claims"])
+            row.pop("recurred", None)
+    return results
 
 
 def summarise(results: list[dict]) -> dict:
@@ -98,7 +128,9 @@ def summarise(results: list[dict]) -> dict:
         per = {}
         for arm in ARMS:
             rows = [x for x in r["rows"] if x["arm"] == arm]
-            per[arm] = {"runs": len(rows), "recurred": sum(x["recurred"] for x in rows),
+            per[arm] = {"runs": len(rows),
+                        "recurred_wording": sum(x["recurred_wording"] for x in rows),
+                        "recurred_date": sum(x["recurred_date"] for x in rows),
                         "mean_tokens": round(sum(x["tokens"] for x in rows) / max(1, len(rows))),
                         "mean_kept": round(sum(x["kept"] for x in rows) / max(1, len(rows)), 2)}
         out[r["case"]] = per
@@ -114,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--retriever", choices=RETRIEVERS, default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
     ap.add_argument("--out", default=str(ROOT / "results" / "memory_eval.json"))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--rescore", metavar="RESULTS", help="recompute the measures of a saved run; no model")
     args = ap.parse_args(argv)
     diary = load_diary(args.diary)
     cases = load_cases(Path(args.cases))
@@ -121,6 +154,14 @@ def main(argv: list[str] | None = None) -> int:
     if problems:
         print("case file problems:\n  " + "\n  ".join(problems))
         return 1
+    if args.rescore:
+        data = json.loads(Path(args.rescore).read_text(encoding="utf-8"))
+        data["results"] = rescore(data["results"], cases)
+        data["summary"]["cases"] = summarise(data["results"])
+        print(json.dumps(data["summary"], indent=2))
+        Path(args.rescore).write_text(json.dumps(data, indent=2), encoding="utf-8")
+        print(f"rescored {args.rescore}")
+        return 0
     if args.dry_run:
         for c in cases:
             with tempfile.TemporaryDirectory() as tmp:
