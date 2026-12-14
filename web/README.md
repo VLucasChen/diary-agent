@@ -33,7 +33,7 @@ line. The agent itself stays standard-library Python; only the web layer has dep
 ## Run it
 
 ```bash
-# demo: scripted answers replayed from a recorded run, bundled into the page; no server, no key
+# demo: recorded answers bundled into the page; no server, no key
 cd web && npm install && npm run dev:demo           # http://localhost:5173
 
 # live: the API server plus the dev server. Set keys in your own shell, never in a file

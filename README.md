@@ -38,7 +38,7 @@ tested and measured.*
 
 ## Highlights
 
-- **Unsupported claims are removed by code.** A claim is kept only if its quote appears word for word in an entry the
+- **Unsupported claims are removed by code.** A claim is kept only if every quote it cites appears word for word in an entry the
   agent retrieved before answering; the model cannot talk its way past a string match.
 - **All answerable questions correct, all unanswerable ones refused** on a 9-question benchmark with Claude Sonnet,
   with every citation verified.
@@ -64,7 +64,7 @@ tested and measured.*
   as the command line; the agent itself stays standard-library Python.
 - **A second, harder diary** with drug names and doses, typos, negation, repeated events and keyword-list misses,
   built to break what the first one could not. Embeddings still beat BM25 and the hybrid on it.
-- **158 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+- **161 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, tracing and both API adapters are tested without a key; the web
   page adds 37 component tests and 4 end-to-end tests in a browser.
 
@@ -419,9 +419,10 @@ claim's statement and citations. Ranges are over the three runs:
   this ... 2026-09-24, one crutch", split off as their own claims. v07 (negation) and v11 (keyword false alarm)
   cited only gold dates in every run. `trap_cited` over-counts for exactly this reason; `trap_only_claims` is the
   measure, and even it needs reading.
-- **It costs about 10% more.** All nine runs used more tokens than any of the three single-citation runs above
-  (longer instructions, longer claims). Within one configuration the three runs differ by about 4–5% in tokens and
-  by up to two flags, which is the spread that earlier "one run each" comparisons should be read against.
+- **It costs more: 4% to 23% more tokens, 14% on average.** All nine runs used more tokens than any of the three
+  single-citation runs above (longer instructions, longer claims); the range is wide because the single runs it is
+  measured against are themselves one sample each. Within one configuration the three runs differ by 3–4% in
+  tokens and by up to two flags, which is the spread that earlier "one run each" comparisons should be read against.
 - **Wording the verifier cannot see.** One claim (embeddings, run 1) reads "... is 2 October... correction: 3 October
   2026, after an earlier shop walk on 24 September ...". Its quotes are real and its content right, so verifier and
   judge both passed it; a clinician would still see the model correcting itself mid-sentence.
@@ -484,7 +485,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 158 tests, no network (22 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 161 tests, no network (22 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
