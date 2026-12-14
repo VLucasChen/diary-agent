@@ -74,7 +74,7 @@ tested and measured.*
 - **Monitoring, not just traces.** The web API logs every request (sizes and outcomes, not the question), saves
   its trace, and serves drop rate, abstention rate, flags, errors, latency and cost over a window, with alerts when
   a rate crosses a threshold; the page shows them.
-- **208 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+- **213 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, tracing and both API adapters are tested without a key; the web
   page adds 43 component tests and 4 end-to-end tests in a browser.
 
@@ -201,7 +201,7 @@ flowchart LR
 - **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
   "the model ignored it", and costs nothing to run.
 - **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
-  visible in about 1,700 lines of standard-library Python, MCP server included. The optional web layer (`server/`,
+  visible in about 2,000 lines of standard-library Python, MCP server, sessions and memory included. The optional web layer (`server/`,
   `web/`) has its own dependencies; the agent package does not.
 
 ## Evaluation
@@ -447,7 +447,8 @@ claim's statement and citations. Ranges are over the three runs:
   2026-10-08", "Five days later the GP switched ..."), each flagged by the judge as it should be. The fourth was a
   false alarm from the history check: "pain fell from first to last entry" is "first" as a position, not an event,
   and the check compared it with other entries anyway. The trigger now skips such phrasings and the judge is told
-  about them; that fix has not been run live.
+  about them. In the 36 runs since (228 judged claims, 72 of them saying "first", "earliest" or "only") the
+  history check raised no flag at all: no false alarm, and no wrong "first" to catch either.
 - **Nobody fell for a trap.** With every claim recorded, the trap questions can finally be read. v09's claims cite
   the 09-24 entry in all nine runs, always as contrast ("before that, with one crutch"), never as the answer. The two
   claims that rest on a trap date alone are both correct readings: "repeated the walk on 2026-10-08" and "before
@@ -714,7 +715,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 208 tests, no network (31 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 213 tests, no network (31 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -809,7 +810,8 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   showed what that misses. 28 cases and one model, run once; a perfect score means no failure was seen on them, not
   that the judge has none.
 - **The "first" and "only" check has run live only on claims that were right.** On the harder diary it checked the
-  v09 claims in three runs and flagged none, correctly; it has not yet been seen catching a wrong "first". Its word
+  v09 claims in three runs and flagged none, correctly, and in 36 later runs it flagged none of 72 such claims,
+  all of which were right; it has not yet been seen catching a wrong "first". Its word
   list is matched loosely, so some claims get an extra call they do not need. The labelled-case numbers and the
   first diary's agent numbers are from before it.
 - **The agent still searches with BM25 by default.** With embeddings and with the hybrid it gave the same answers
