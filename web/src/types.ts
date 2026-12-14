@@ -75,11 +75,23 @@ export interface TraceStep {
 
 export type Retriever = "bm25" | "embed" | "hybrid";
 
+// Set when the server keeps the conversation; null in the demo.
+export interface SessionInfo {
+  id: string;
+  turn: number;
+  recap_turns: number;
+  recap_full: number;
+  context_chars: number;
+}
+
 export interface Answer {
   id: string;
   question: string;
   model: string | null;
   retriever: Retriever;
+  session: SessionInfo | null;
+  // Earlier reviewers' decisions on similar questions, given to the model as hints, not evidence.
+  memory: string[];
   claims: Claim[];
   dropped: DroppedClaim[];
   metrics: PainTrend[];
@@ -125,6 +137,31 @@ export interface ReviewResponse {
   released: boolean;
   report: Report | null;
   path: string | null;
+}
+
+// GET /api/metrics: the request log aggregated over a window (server/monitor.py).
+export interface Metrics {
+  window_hours: number;
+  asks: number;
+  errors: number;
+  error_rate: number | null;
+  claims_kept: number;
+  claims_dropped: number;
+  drop_rate: number | null;
+  abstain_rate: number | null;
+  unfinished: number;
+  code_flagged: number;
+  judge_flagged: number;
+  follow_ups: number;
+  tokens: number;
+  cache_read_share: number | null;
+  cost_usd: number;
+  latency_p50_s: number | null;
+  latency_p95_s: number | null;
+  reviews: { released: number; not_released: number; approved: number; rejected: number };
+  by_retriever: Record<string, { asks: number; mean_tokens: number; mean_steps: number }>;
+  alerts: { metric: string; value: number; threshold: number; meaning: string }[];
+  thresholds: Record<string, number>;
 }
 
 export interface Health {

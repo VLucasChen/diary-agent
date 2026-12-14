@@ -115,6 +115,17 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
 .glance { font-family: var(--serif); margin: 0.2rem 0 0; }
 .glance .quote-date { margin-right: 0.3rem; }
 
+.ops { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 1rem 1.2rem; margin: 1rem 0 0; }
+.ops h2 { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; margin: 0; }
+.ops-controls { display: flex; gap: 0.3rem; align-items: center; }
+.chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.alerts { margin: 0.6rem 0; padding: 0.6rem 0.9rem 0.6rem 1.8rem; background: var(--flag-soft); border-left: 3px solid var(--flag); border-radius: 4px; font-size: 0.9rem; }
+.ops-kpis { grid-template-columns: repeat(8, 1fr); margin-top: 0.6rem; }
+@media (max-width: 900px) { .ops-kpis { grid-template-columns: repeat(4, 1fr); } }
+.ops-table { border-collapse: collapse; font-size: 0.85rem; margin-top: 0.4rem; }
+.ops-table th, .ops-table td { text-align: left; padding: 0.2rem 0.9rem 0.2rem 0; border-bottom: 1px solid var(--rule); font-weight: 400; }
+.ops-table th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
 /* Workspace */
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 2rem; align-items: start; border-top: 1px solid var(--rule); padding-top: 2rem; }
 @media (max-width: 980px) { .workspace { grid-template-columns: 1fr; } .rail { position: static !important; } }
@@ -128,6 +139,15 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
 .attention .eyebrow { color: var(--alert); }
 .attention-item { display: block; text-align: left; background: none; border: none; padding: 0.15rem 0; font-family: var(--serif); font-size: 1.02rem; }
 .attention-item .quote-date { background: var(--alert); color: #fff; }
+
+.earlier { margin: 0 0 1.25rem; font-size: 0.9rem; border-left: 2px solid var(--rule); padding-left: 0.9rem; }
+.earlier summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.earlier ol { margin: 0.5rem 0 0; padding-left: 1rem; }
+.earlier-q { font-family: var(--serif); margin: 0.4rem 0 0.1rem; }
+.earlier ul { margin: 0; padding-left: 1rem; color: var(--ink-2); }
+
+.memory { background: var(--paper-2); border-radius: 8px; padding: 0.7rem 1rem; margin-bottom: 1rem; font-size: 0.88rem; }
+.memory ul { margin: 0; padding-left: 1.1rem; }
 
 /* Claims */
 .claims { list-style: none; padding: 0; margin: 0; }

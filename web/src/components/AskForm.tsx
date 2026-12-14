@@ -13,10 +13,12 @@ interface Props {
   retrievers?: Record<Retriever, boolean>;
   defaultRetriever?: Retriever;
   retrieverProblem?: string | null;
+  followUp?: boolean; // a conversation is open: the next question continues it
   onAsk: (question: string, judge: boolean, retriever?: Retriever) => void;
+  onNewConversation?: () => void;
 }
 
-export default function AskForm({ suggestions, loading, retrievers, defaultRetriever, retrieverProblem, onAsk }: Props) {
+export default function AskForm({ suggestions, loading, retrievers, defaultRetriever, retrieverProblem, followUp, onAsk, onNewConversation }: Props) {
   const [question, setQuestion] = useState("");
   const [judge, setJudge] = useState(true);
   const [retriever, setRetriever] = useState<Retriever | undefined>(undefined);
@@ -54,7 +56,7 @@ export default function AskForm({ suggestions, loading, retrievers, defaultRetri
             submit(question);
           }
         }}
-        placeholder="Ask about this patient's diary…"
+        placeholder={followUp ? "Ask a follow-up… (\"that\", \"afterwards\" refer to the earlier answers)" : "Ask about this patient's diary…"}
         maxLength={500}
       />
       <div className="composer-bar">
@@ -79,6 +81,11 @@ export default function AskForm({ suggestions, loading, retrievers, defaultRetri
               </button>
             ))}
           </div>
+        )}
+        {followUp && onNewConversation && (
+          <button type="button" className="chip" onClick={onNewConversation} disabled={loading}>
+            New conversation
+          </button>
         )}
         <button type="submit" className="send" disabled={loading || !question.trim()} aria-label="Ask">
           {loading ? "…" : "↑"}

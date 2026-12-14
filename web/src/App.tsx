@@ -10,6 +10,7 @@ import EntryPanel from "./components/EntryPanel";
 import NumbersPanel from "./components/NumbersPanel";
 import SignOff from "./components/SignOff";
 import TracePanel from "./components/TracePanel";
+import OpsPanel from "./components/OpsPanel";
 
 const fmtDay = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
@@ -21,6 +22,7 @@ export default function App({ api }: { api: Api }) {
   const [health, setHealth] = useState<Health | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const [earlier, setEarlier] = useState<Answer[]>([]); // earlier turns of the open conversation
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [decisions, setDecisions] = useState<(Decision | null)[]>([]);
@@ -28,6 +30,7 @@ export default function App({ api }: { api: Api }) {
   const [focus, setFocus] = useState<{ date: string; quote?: string } | null>(null);
   const [tab, setTab] = useState<"evidence" | "run">("evidence");
   const [glance, setGlance] = useState<string | null>(null);
+  const [ops, setOps] = useState(false);
   const glanceEntry = entries.find((e) => e.date === glance);
   const focusEntry = entries.find((e) => e.date === focus?.date);
 
@@ -56,14 +59,27 @@ export default function App({ api }: { api: Api }) {
     [answer],
   );
 
+  const sessionId = answer?.session?.id;
+
+  function newConversation() {
+    setAnswer(null);
+    setEarlier([]);
+    setSignedOff(null);
+    setFocus(null);
+    setError(null);
+  }
+
   async function ask(question: string, judge: boolean, retriever?: Retriever) {
     setLoading(true);
     setError(null);
-    setAnswer(null);
     setSignedOff(null);
     setFocus(null);
+    const previous = answer;
+    setAnswer(null);
     try {
-      const a = await api.ask(question, judge, retriever);
+      const a = await api.ask(question, judge, retriever, sessionId);
+      // A follow-up keeps the earlier turns above it; a fresh question starts over.
+      setEarlier(a.session && previous?.session?.id === a.session.id ? [...earlier, previous] : []);
       setAnswer(a);
       setDecisions(a.claims.map(() => null));
       const first = a.claims[0]?.citations[0];
@@ -113,6 +129,11 @@ export default function App({ api }: { api: Api }) {
           {health ? health.patient_id : "…"} · {entries.length} entries
           {first && last && ` · ${fmtDay(first)} – ${fmtDay(last)}`}
         </p>
+        {api.metrics && (
+          <button type="button" className="chip" onClick={() => setOps((o) => !o)} aria-pressed={ops}>
+            Ops
+          </button>
+        )}
         <span className={`mode ${api.mode}`}>
           <i />
           {api.mode === "demo" ? "Demo data" : health?.live ? "Live model" : "No model key"}
@@ -120,6 +141,7 @@ export default function App({ api }: { api: Api }) {
       </header>
 
       <div className="hero-grid">
+      {ops && api.metrics && <OpsPanel api={api} onClose={() => setOps(false)} />}
       <section className="hero">
         <p className="eyebrow">Clinician review</p>
         <h2 className="display">
@@ -132,7 +154,9 @@ export default function App({ api }: { api: Api }) {
           retrievers={health?.retrievers}
           defaultRetriever={health?.default_retriever}
           retrieverProblem={health?.retriever_problem}
+          followUp={!!sessionId}
           onAsk={ask}
+          onNewConversation={newConversation}
         />
         {api.mode === "demo" && (
           <p className="fineprint" role="note" title={api.sourceNote}>
@@ -181,9 +205,44 @@ export default function App({ api }: { api: Api }) {
       {answer && (
         <div className="workspace">
           <main className="doc">
-            <p className="eyebrow">Question</p>
+            {earlier.length > 0 && (
+              <details className="earlier" open={false}>
+                <summary>
+                  Earlier in this conversation · {earlier.length} turn{earlier.length > 1 ? "s" : ""}
+                  {answer.session && ` · the model saw ${answer.session.recap_full} of ${answer.session.recap_turns} in full`}
+                </summary>
+                <ol>
+                  {earlier.map((e) => (
+                    <li key={e.id}>
+                      <p className="earlier-q">{e.question}</p>
+                      <ul>
+                        {e.claims.map((c, i) => (
+                          <li key={i}>
+                            {c.statement} <span className="muted small">[{c.citations.map((x) => x.date).join(", ")}]</span>
+                          </li>
+                        ))}
+                        {e.claims.length === 0 && <li className="muted">Not in the diary.</li>}
+                      </ul>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+            <p className="eyebrow">{answer.session && answer.session.turn > 1 ? `Follow-up · turn ${answer.session.turn}` : "Question"}</p>
             <h2 className="question">{answer.question}</h2>
 
+            {answer.memory.length > 0 && (
+              <section className="memory" aria-labelledby="memory-h">
+                <p className="eyebrow" id="memory-h">
+                  From earlier sessions · reviewer decisions, not evidence
+                </p>
+                <ul>
+                  {answer.memory.map((m, i) => (
+                    <li key={i}>{m}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <AttentionPanel
               entries={answer.attention}
               onOpen={(date) => {

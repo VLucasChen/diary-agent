@@ -2,15 +2,17 @@
 // bundled into the page (the demo, which needs no server and no API key). Components
 // only see Api, so they do not know which one they are talking to.
 
-import type { Answer, Decision, Entry, Health, Report, Retriever, ReviewResponse } from "./types";
+import type { Answer, Decision, Entry, Health, Metrics, Report, Retriever, ReviewResponse } from "./types";
 
 export interface Api {
   mode: "live" | "demo";
   health(): Promise<Health>;
-  // retriever undefined: the server picks its default.
-  ask(question: string, judge: boolean, retriever?: Retriever): Promise<Answer>;
+  // retriever undefined: the server picks its default. sessionId: continue that conversation.
+  ask(question: string, judge: boolean, retriever?: Retriever, sessionId?: string): Promise<Answer>;
   entries(): Promise<Entry[]>;
   review(answerId: string, reviewer: string, decisions: Decision[], release: boolean): Promise<ReviewResponse>;
+  // Live only: the request log aggregated over the last windowHours.
+  metrics?(windowHours: number): Promise<Metrics>;
   // Demo only: the questions it has answers for, and where those answers came from.
   suggestions?: string[];
   sourceNote?: string;
@@ -48,10 +50,12 @@ const post = (body: unknown): RequestInit => ({
 export const liveApi: Api = {
   mode: "live",
   health: () => call<Health>("/api/health"),
-  ask: (question, judge, retriever) => call<Answer>("/api/ask", post({ question, judge, retriever })),
+  ask: (question, judge, retriever, sessionId) =>
+    call<Answer>("/api/ask", post({ question, judge, retriever, session_id: sessionId })),
   entries: () => call<Entry[]>("/api/entries"),
   review: (answerId, reviewer, decisions, release) =>
     call<ReviewResponse>(`/api/answers/${encodeURIComponent(answerId)}/review`, post({ reviewer, decisions, release })),
+  metrics: (windowHours) => call<Metrics>(`/api/metrics?window_hours=${windowHours}`),
 };
 
 interface DemoData {
@@ -81,7 +85,7 @@ export function makeDemoApi(data: DemoData, diary: { patient_id: string; entries
       if (!found) throw new ApiError("The demo only has answers for the suggested questions. Run the server for any question.");
       // Return a copy so the page cannot change the bundled data. The demo answers were
       // recorded with the judge on; with it off, hide its verdicts as the server would.
-      const copy: Answer = structuredClone(found);
+      const copy: Answer = { ...structuredClone(found), session: null, memory: [] }; // the demo has no follow-ups or memory
       if (!judge) {
         copy.claims = copy.claims.map(({ judge: _omit, ...c }) => ({ ...c, flagged: false }));
         copy.judge_input_tokens = 0;
