@@ -53,3 +53,14 @@ Each file holds the run's summary block, a compact row per question and the SHA-
 | `long-conversation-budget350-notice-run2` | Eight-turn conversation, budget 350, recap announces omitted turns, run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.875 |  | 41,387 | 0.0442 |
 | `long-conversation-budget350-notice-run3` | Eight-turn conversation, budget 350, recap announces omitted turns, run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.875 |  | 44,228 | 0.0427 |
 | `memory-eval` | Memory experiment: five runs per arm per case, BM25 (2026-12-15); rescored on the rejected wording |  |  |  |  |  |  |  |  |
+| `memory-eval-wrong` | Memory experiment with WRONG rejections: does the model drop a true claim to please the note? (2026-12-15) |  |  |  |  |  |  |  |  |
+| `longer-conversation-budget600-run1` | Fourteen-turn conversation, recap budget 600 chars, run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.857 |  | 69,958 | 0.0905 |
+| `longer-conversation-budget600-run2` | Fourteen-turn conversation, recap budget 600 chars, run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.857 |  | 72,269 | 0.0821 |
+| `longer-conversation-budget600-run3` | Fourteen-turn conversation, recap budget 600 chars, run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 0.857 |  | 68,160 | 0.0782 |
+| `longer-conversation-budget2500-run1` | Fourteen-turn conversation, recap budget 2500 chars, run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 86,358 | 0.1001 |
+| `longer-conversation-budget2500-run2` | Fourteen-turn conversation, recap budget 2500 chars, run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 87,691 | 0.1 |
+| `longer-conversation-budget2500-run3` | Fourteen-turn conversation, recap budget 2500 chars, run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 |  | 1.0 | 1.0 |  | 81,548 | 0.097 |
+| `v2-code-checks-live-bm25-run1` | Harder diary with the code checks live (named-date drop, relation mark): bm25 run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 1 | 82,286 | 0.1032 |
+| `v2-code-checks-live-bm25-run2` | Harder diary with the code checks live (named-date drop, relation mark): bm25 run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 81,919 | 0.0848 |
+| `v2-code-checks-live-bm25-run3` | Harder diary with the code checks live (named-date drop, relation mark): bm25 run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 85,704 | 0.0849 |
+| `v2-code-checks-live-embed-run1` | Harder diary with the code checks live (named-date drop, relation mark): embed run 1 (2026-12-15) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 77,538 | 0.1066 |

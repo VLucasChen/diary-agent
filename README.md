@@ -594,7 +594,16 @@ walk without the stick, 2026-10-01 → 2026-10-02); turns 2 to 7 are unrelated q
   three runs. The budget still decides what can be answered; the notice decides whether a miss is visible.
 - **The recap is not where the tokens are.** The four budgets differ by about 6% in total tokens; the search
   results each turn fetches are the bulk, so the budget is a limit on what the model can resolve, not a saving.
-- One conversation, three runs per budget, and the notice tested only at the budget that needed it.
+- **Fourteen turns** ([`evals/conversations_longer.json`](evals/conversations_longer.json)): twelve answered
+  questions, then "go back to my second question: what did the patient write the day after that?" and "and my
+  very first question". At a 600-character budget the recap had dropped the first three turns (and said so): both
+  questions were refused in all three runs, with no claim and no trap date, "the second question is among the
+  omitted turns, please repeat it". At 2,500 every one of the thirteen earlier turns had been squeezed to its
+  one-line form by the end, and both questions were answered correctly in all three runs, turn 14 citing 10-01
+  and 10-02 together. Turns 2 to 12 were right at both budgets. Tokens: 68,160–72,269 at 600, 81,548–87,691 at 2,500, so
+  here the fuller recap did cost about a fifth more. The one-line form is the recap's working unit: as long as a
+  turn keeps its question and the dates it cited, a question twelve turns later can still reach it.
+- Two conversations, three runs per budget; the notice tested at the budgets that dropped turns.
 
 ### Does memory change the answer? (2026-12-15)
 
@@ -824,9 +833,10 @@ In order of what they would change:
 5. **A wrong memory.** The memory experiment recorded correct rejections. Record a wrong one (a rejection of a
    claim the diary supports) and measure whether the model drops a true claim to please the note; the design says
    memory steers but does not testify, and that is the case that would show whether the model treats it that way.
-6. **Longer conversations.** Eight turns showed that a squeezed turn still works and a dropped one must be
-   announced. Conversations long enough for several turns to be dropped, and follow-ups that depend on two of
-   them, would show whether "say you cannot see them" holds up when most of the history is gone.
+6. **Budgets by what a turn is worth.** Fourteen turns showed the one-line form of a turn is enough to answer
+   from, and that dropped turns are refused honestly. The next question is which turns to keep: a turn the
+   clinician cited a claim from is worth more than one that abstained, so the recap could degrade by value rather
+   than by age.
 
 ## Contact
 

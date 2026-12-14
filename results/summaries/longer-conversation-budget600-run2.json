@@ -1,0 +1,640 @@
+{
+ "label": "longer-conversation-budget600-run2",
+ "note": "Fourteen-turn conversation, recap budget 600 chars, run 2 (2026-12-15)",
+ "source": "longer_b600_run2.json",
+ "sha256": "154c42efbea957dc3376beaf354b81badcbefd5613f75aeda36362ba4467d3fc",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "retriever": "bm25",
+  "budget": 600,
+  "conversations": 1,
+  "turns": 14,
+  "citation_precision": 1.0,
+  "mean_gold_recall": 0.857,
+  "follow_up_recall": 0.846,
+  "follow_ups_without_search": 2,
+  "total_tokens": 72269,
+  "mean_context_chars": 546,
+  "cost_usd": 0.0821,
+  "code_flagged": 2
+ },
+ "rows": [
+  {
+   "id": "L2t1",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7304,
+   "cache_read": 5836,
+   "cost": 0.0072,
+   "seconds": 5.4,
+   "cited": [
+    "2026-10-01"
+   ],
+   "kept": [
+    {
+     "statement": "The first diary entry describing walking without the stick is 2026-10-01, when the patient walked to the park and back without it.",
+     "citations": [
+      {
+       "date": "2026-10-01",
+       "quote": "Walked to the park and back without the stick. Tired but pleased."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 1,
+   "context_chars": 0,
+   "recap_turns": 0,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09",
+    "2026-09-17",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02",
+    "2026-10-03",
+    "2026-10-10"
+   ],
+   "tool_calls": 4
+  },
+  {
+   "id": "L2t2",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4328,
+   "cache_read": 3308,
+   "cost": 0.0051,
+   "seconds": 2.6,
+   "cited": [
+    "2026-09-17"
+   ],
+   "kept": [
+    {
+     "statement": "The patient first managed the stairs at home without the rail on 2026-09-17, which they described as slow but with no sharp pain.",
+     "citations": [
+      {
+       "date": "2026-09-17",
+       "quote": "Managed the stairs at home without the rail for the first time, slow but no sharp pain."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 2,
+   "context_chars": 201,
+   "recap_turns": 1,
+   "recap_full": 1,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-17",
+    "2026-10-01",
+    "2026-10-03",
+    "2026-10-10"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t3",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5273,
+   "cache_read": 3374,
+   "cost": 0.008,
+   "seconds": 3.0,
+   "cited": [
+    "2026-09-20"
+   ],
+   "kept": [
+    {
+     "statement": "Yes. On 2026-09-20 the patient wrote that the physio changed the exercises to include single leg raises, and that they were sore the next morning but the patient kept going.",
+     "citations": [
+      {
+       "date": "2026-09-20",
+       "quote": "Physio changed the exercises to include single leg raises. Sore the next morning but I kept going."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 3,
+   "context_chars": 408,
+   "recap_turns": 2,
+   "recap_full": 2,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-11",
+    "2026-09-15",
+    "2026-09-20",
+    "2026-09-23",
+    "2026-09-25",
+    "2026-09-26",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t4",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5076,
+   "cache_read": 3422,
+   "cost": 0.0068,
+   "seconds": 2.9,
+   "cited": [
+    "2026-09-09"
+   ],
+   "kept": [
+    {
+     "statement": "The patient reported the knee swollen and warm after a walk to the shops on 2026-09-09, and they had to sit and ice it for an hour.",
+     "citations": [
+      {
+       "date": "2026-09-09",
+       "quote": "Knee swollen and warm after the walk to the shops. Had to sit down and ice it for an hour."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 4,
+   "context_chars": 513,
+   "recap_turns": 3,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09",
+    "2026-09-16",
+    "2026-09-18",
+    "2026-09-19",
+    "2026-09-21",
+    "2026-09-22",
+    "2026-09-27",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t5",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5363,
+   "cache_read": 3457,
+   "cost": 0.0079,
+   "seconds": 3.1,
+   "cited": [
+    "2026-09-25"
+   ],
+   "kept": [
+    {
+     "statement": "Yes. On 2026-09-25 the patient wrote that they skipped the exercises, and said they felt hopeless and were thinking there was no point and giving up.",
+     "citations": [
+      {
+       "date": "2026-09-25",
+       "quote": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 5,
+   "context_chars": 580,
+   "recap_turns": 4,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-15",
+    "2026-09-20",
+    "2026-09-23",
+    "2026-09-25",
+    "2026-09-26",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t6",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4813,
+   "cache_read": 3438,
+   "cost": 0.006,
+   "seconds": 2.4,
+   "cited": [
+    "2026-09-15"
+   ],
+   "kept": [
+    {
+     "statement": "The patient used the exercise bike on 2026-09-15, cycling gently for ten minutes. No other entries mention the bike.",
+     "citations": [
+      {
+       "date": "2026-09-15",
+       "quote": "Cycled gently on the exercise bike for ten minutes."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 6,
+   "context_chars": 487,
+   "recap_turns": 5,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-15",
+    "2026-09-20",
+    "2026-09-23",
+    "2026-09-25",
+    "2026-09-26",
+    "2026-10-06",
+    "2026-10-07",
+    "2026-10-08"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t7",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 6856,
+   "cache_read": 5688,
+   "cost": 0.0061,
+   "seconds": 3.3,
+   "cited": [
+    "2026-09-11"
+   ],
+   "kept": [
+    {
+     "statement": "The patient recorded a dressing change on 2026-09-11, saying it went fine. No other entries mention a dressing.",
+     "citations": [
+      {
+       "date": "2026-09-11",
+       "quote": "Dressing change went fine."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 7,
+   "context_chars": 516,
+   "recap_turns": 6,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-11",
+    "2026-09-20"
+   ],
+   "tool_calls": 4
+  },
+  {
+   "id": "L2t8",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4708,
+   "cache_read": 3478,
+   "cost": 0.0058,
+   "seconds": 3.0,
+   "cited": [
+    "2026-09-19",
+    "2026-09-22"
+   ],
+   "kept": [
+    {
+     "statement": "The patient reported the knee clicking when straightening on 2026-09-19, noting it did not hurt.",
+     "citations": [
+      {
+       "date": "2026-09-19",
+       "quote": "Knee clicks when I straighten it but it does not hurt."
+      }
+     ]
+    },
+    {
+     "statement": "They reported the same thing again on 2026-09-22, again with no pain from the click.",
+     "citations": [
+      {
+       "date": "2026-09-22",
+       "quote": "Knee clicks when I straighten it but it does not hurt."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [
+    {
+     "dates": [
+      "2026-09-22"
+     ],
+     "statement": "They reported the same thing again on 2026-09-22, again with no pain from the click.",
+     "reason": "says \"again\" but cites one entry; the entry it compares with is not cited"
+    }
+   ],
+   "conversation": "L2",
+   "turn": 8,
+   "context_chars": 567,
+   "recap_turns": 7,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09",
+    "2026-09-19",
+    "2026-09-22"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t9",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4826,
+   "cache_read": 3830,
+   "cost": 0.0047,
+   "seconds": 2.5,
+   "cited": [
+    "2026-09-27"
+   ],
+   "kept": [
+    {
+     "statement": "The patient had a nap after lunch on 2026-09-27, noting they were tired by the afternoon.",
+     "citations": [
+      {
+       "date": "2026-09-27",
+       "quote": "Tired by the afternoon, had a nap after lunch."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 9,
+   "context_chars": 540,
+   "recap_turns": 8,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-01",
+    "2026-09-04",
+    "2026-09-05",
+    "2026-09-09",
+    "2026-09-16",
+    "2026-09-18",
+    "2026-09-21",
+    "2026-09-24",
+    "2026-09-27"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t10",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 4,
+   "tokens": 9428,
+   "cache_read": 8411,
+   "cost": 0.0068,
+   "seconds": 7.2,
+   "cited": [
+    "2026-09-29"
+   ],
+   "kept": [
+    {
+     "statement": "The first diary entry mentioning driving is 2026-09-29, when they drove a short distance and were careful at junctions.",
+     "citations": [
+      {
+       "date": "2026-09-29",
+       "quote": "Drove a short distance and was careful at the junctions."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 10,
+   "context_chars": 625,
+   "recap_turns": 8,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-29",
+    "2026-10-09",
+    "2026-10-11",
+    "2026-10-12"
+   ],
+   "tool_calls": 5
+  },
+  {
+   "id": "L2t11",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4912,
+   "cache_read": 3936,
+   "cost": 0.0065,
+   "seconds": 4.2,
+   "cited": [
+    "2026-10-03",
+    "2026-10-10"
+   ],
+   "kept": [
+    {
+     "statement": "The patient first wrote about being back at the desk on 2026-10-03, for a half day, and said they sat for a while without stiffness.",
+     "citations": [
+      {
+       "date": "2026-10-03",
+       "quote": "Back at the desk for a half day. Sat for a while without stiffness."
+      }
+     ]
+    },
+    {
+     "statement": "An entry on 2026-10-10 has the same wording, again describing a half day back at the desk.",
+     "citations": [
+      {
+       "date": "2026-10-10",
+       "quote": "Back at the desk for a half day. Sat for a while without stiffness."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [
+    {
+     "dates": [
+      "2026-10-10"
+     ],
+     "statement": "An entry on 2026-10-10 has the same wording, again describing a half day back at the desk.",
+     "reason": "says \"again\" but cites one entry; the entry it compares with is not cited"
+    }
+   ],
+   "conversation": "L2",
+   "turn": 11,
+   "context_chars": 677,
+   "recap_turns": 9,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-10-01",
+    "2026-10-03",
+    "2026-10-10"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t12",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4645,
+   "cache_read": 4406,
+   "cost": 0.0028,
+   "seconds": 3.4,
+   "cited": [
+    "2026-10-01"
+   ],
+   "kept": [
+    {
+     "statement": "The patient walked to the park and back without the stick on 2026-10-01, and reported being tired but pleased.",
+     "citations": [
+      {
+       "date": "2026-10-01",
+       "quote": "Walked to the park and back without the stick. Tired but pleased."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 12,
+   "context_chars": 669,
+   "recap_turns": 9,
+   "recap_full": 0,
+   "searched": true,
+   "retrieved_this_turn": [
+    "2026-09-09",
+    "2026-09-30",
+    "2026-10-01",
+    "2026-10-02"
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "L2t13",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": 0.0,
+   "steps": 1,
+   "tokens": 2363,
+   "cache_read": 1978,
+   "cost": 0.004,
+   "seconds": 3.5,
+   "cited": [],
+   "trap_cited": [],
+   "trap_only_claims": [],
+   "kept": [],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 13,
+   "context_chars": 664,
+   "recap_turns": 9,
+   "recap_full": 0,
+   "searched": false,
+   "retrieved_this_turn": [],
+   "tool_calls": 1
+  },
+  {
+   "id": "L2t14",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": 0.0,
+   "steps": 1,
+   "tokens": 2374,
+   "cache_read": 1949,
+   "cost": 0.0044,
+   "seconds": 3.9,
+   "cited": [],
+   "trap_cited": [],
+   "trap_only_claims": [],
+   "kept": [],
+   "dropped": [],
+   "code_flagged": [],
+   "conversation": "L2",
+   "turn": 14,
+   "context_chars": 654,
+   "recap_turns": 8,
+   "recap_full": 0,
+   "searched": false,
+   "retrieved_this_turn": [],
+   "tool_calls": 1
+  }
+ ]
+}
