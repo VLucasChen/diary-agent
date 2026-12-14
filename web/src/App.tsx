@@ -1,0 +1,278 @@
+import { useEffect, useMemo, useState } from "react";
+import type { Api } from "./api";
+import type { Answer, Decision, DecisionKind, Entry, Health, Retriever, ReviewResponse } from "./types";
+import AskForm from "./components/AskForm";
+import AttentionPanel from "./components/AttentionPanel";
+import ClaimCard from "./components/ClaimCard";
+import DiaryTimeline from "./components/DiaryTimeline";
+import DroppedList from "./components/DroppedList";
+import EntryPanel from "./components/EntryPanel";
+import NumbersPanel from "./components/NumbersPanel";
+import SignOff from "./components/SignOff";
+import TracePanel from "./components/TracePanel";
+
+const fmtDay = (d: string) =>
+  new Date(`${d}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+
+// App owns the state that more than one component needs: the answer, the reviewer's
+// decision per claim, the sign-off result and which diary day is in focus. Components get
+// data and callbacks as props and keep only their own UI state (an input's text).
+export default function App({ api }: { api: Api }) {
+  const [health, setHealth] = useState<Health | null>(null);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<(Decision | null)[]>([]);
+  const [signedOff, setSignedOff] = useState<ReviewResponse | null>(null);
+  const [focus, setFocus] = useState<{ date: string; quote?: string } | null>(null);
+  const [tab, setTab] = useState<"evidence" | "run">("evidence");
+  const [glance, setGlance] = useState<string | null>(null);
+  const glanceEntry = entries.find((e) => e.date === glance);
+  const focusEntry = entries.find((e) => e.date === focus?.date);
+
+  useEffect(() => {
+    api.health().then(setHealth, (e: Error) => setError(e.message));
+    api.entries().then(setEntries, (e: Error) => setError(e.message));
+  }, [api]);
+
+  // Derived, not stored: which claim numbers cite each day.
+  const cited = useMemo(() => {
+    const m = new Map<string, number[]>();
+    answer?.claims.forEach((c, i) => m.set(c.date, [...(m.get(c.date) ?? []), i + 1]));
+    return m;
+  }, [answer]);
+  const ranges = useMemo(
+    () => [
+      ...(answer?.metrics ?? []).map((m) => ({ start: m.start_date, end: m.end_date })),
+      ...(answer?.comparisons ?? []).flatMap((c) => [
+        { start: c.first_period.start_date, end: c.first_period.end_date },
+        { start: c.second_period.start_date, end: c.second_period.end_date },
+      ]),
+    ],
+    [answer],
+  );
+
+  async function ask(question: string, judge: boolean, retriever?: Retriever) {
+    setLoading(true);
+    setError(null);
+    setAnswer(null);
+    setSignedOff(null);
+    setFocus(null);
+    try {
+      const a = await api.ask(question, judge, retriever);
+      setAnswer(a);
+      setDecisions(a.claims.map(() => null));
+      if (a.claims[0]) setFocus({ date: a.claims[0].date, quote: a.claims[0].quote });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function decide(index: number, decision: DecisionKind, reason = "") {
+    setDecisions((prev) => prev.map((d, i) => (i === index ? { decision, reason } : d)));
+  }
+
+  async function release(reviewer: string, doRelease: boolean) {
+    if (!answer) return;
+    setError(null);
+    if (!doRelease) {
+      // Declining saves nothing, so there is nothing to tell the server.
+      setSignedOff({ released: false, report: null, path: null });
+      return;
+    }
+    try {
+      setSignedOff(await api.review(answer.id, reviewer, decisions as Decision[], true));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  const first = entries[0]?.date;
+  const last = entries[entries.length - 1]?.date;
+  const locked = signedOff?.released === true;
+
+  return (
+    <div className="page">
+      <header className="masthead">
+        <div className="brand">
+          <span className="mark" aria-hidden>
+            ❦
+          </span>
+          <h1>
+            diary<span>·</span>agent
+          </h1>
+        </div>
+        <p className="meta">
+          {health ? health.patient_id : "…"} · {entries.length} entries
+          {first && last && ` · ${fmtDay(first)} – ${fmtDay(last)}`}
+        </p>
+        <span className={`mode ${api.mode}`}>
+          <i />
+          {api.mode === "demo" ? "Demo data" : health?.live ? "Live model" : "No model key"}
+        </span>
+      </header>
+
+      <div className="hero-grid">
+      <section className="hero">
+        <p className="eyebrow">Clinician review</p>
+        <h2 className="display">
+          What did the patient <em>actually</em> write?
+        </h2>
+        <p className="lede">Every claim quotes the diary, checked by code. Nothing is saved until you sign off.</p>
+        <AskForm
+          suggestions={api.suggestions}
+          loading={loading}
+          retrievers={health?.retrievers}
+          defaultRetriever={health?.default_retriever}
+          retrieverProblem={health?.retriever_problem}
+          onAsk={ask}
+        />
+        {api.mode === "demo" && (
+          <p className="fineprint" role="note" title={api.sourceNote}>
+            Demo · scripted answers · nothing is saved
+          </p>
+        )}
+        {api.mode === "live" && health && !health.live && (
+          <p className="fineprint warn" role="note">
+            The server has no model key: {health.problem}
+          </p>
+        )}
+      </section>
+      {!answer && entries.length > 0 && (
+        <aside className="preview-card" aria-label="The diary at a glance">
+          <p className="eyebrow">The diary at a glance</p>
+          <DiaryTimeline
+            entries={entries}
+            cited={new Map()}
+            attention={new Set()}
+            ranges={[]}
+            activeDate={glance}
+            onSelect={setGlance}
+          />
+          {glanceEntry ? (
+            <p className="glance">
+              <span className="quote-date">{glanceEntry.date}</span> {glanceEntry.text}
+            </p>
+          ) : (
+            <p className="muted small">Pick a day to read it.</p>
+          )}
+        </aside>
+      )}
+      </div>
+
+      {error && (
+        <p className="error-line" role="alert">
+          {error}
+        </p>
+      )}
+      {loading && (
+        <p className="working">
+          <span className="pulse" /> The agent is searching the diary…
+        </p>
+      )}
+
+      {answer && (
+        <div className="workspace">
+          <main className="doc">
+            <p className="eyebrow">Question</p>
+            <h2 className="question">{answer.question}</h2>
+
+            <AttentionPanel
+              entries={answer.attention}
+              onOpen={(date) => {
+                setFocus({ date });
+                setTab("evidence");
+              }}
+            />
+
+            <div className="doc-head">
+              <p className="eyebrow">Answer</p>
+              <p className="tally">
+                {answer.claims.length} verified · {answer.claims.filter((c) => c.flagged).length} flagged ·{" "}
+                {answer.dropped.length} dropped by code
+              </p>
+            </div>
+
+            {!answer.finished && <p className="error-line">The model did not submit an answer within the step limit.</p>}
+            {answer.finished && answer.claims.length === 0 && (
+              <div className="abstain">
+                <p className="abstain-title">Not in the diary.</p>
+              </div>
+            )}
+
+            <ol className="claims">
+              {answer.claims.map((c, i) => (
+                <ClaimCard
+                  key={`${answer.id}-${i}`}
+                  claim={c}
+                  index={i}
+                  decision={decisions[i] ?? null}
+                  locked={locked}
+                  active={focus?.date === c.date && focus?.quote === c.quote}
+                  onDecide={decide}
+                  onHover={(date, quote) => setFocus({ date, quote })}
+                  onOpen={(date, quote) => {
+                    setFocus({ date, quote });
+                    setTab("evidence");
+                  }}
+                />
+              ))}
+            </ol>
+
+            {answer.note && (
+              <aside className="note">
+                <p className="eyebrow">Agent's note · unverified</p>
+                <p>{answer.note}</p>
+              </aside>
+            )}
+
+            <NumbersPanel metrics={answer.metrics} comparisons={answer.comparisons} />
+            <DroppedList dropped={answer.dropped} />
+
+            {answer.claims.length > 0 && (
+              <SignOff decisions={decisions} result={signedOff} saves={api.mode === "live"} onSubmit={release} />
+            )}
+          </main>
+
+          <aside className="rail">
+            <div className="tabs" role="tablist">
+              <button role="tab" aria-selected={tab === "evidence"} onClick={() => setTab("evidence")}>
+                Evidence
+              </button>
+              <button role="tab" aria-selected={tab === "run"} onClick={() => setTab("run")}>
+                Run log <span className="tab-num">{answer.steps}</span>
+              </button>
+            </div>
+            {tab === "evidence" ? (
+              <div role="tabpanel" aria-label="Evidence">
+                <DiaryTimeline
+                  entries={entries}
+                  cited={cited}
+                  attention={new Set(answer.attention.map((a) => a.date))}
+                  ranges={ranges}
+                  activeDate={focus?.date ?? null}
+                  onSelect={(date) => {
+                    const n = cited.get(date)?.[0];
+                    setFocus({ date, quote: n ? answer.claims[n - 1].quote : undefined });
+                  }}
+                />
+                {focusEntry ? (
+                  <EntryPanel entry={focusEntry} quote={focus?.quote} claimNumbers={cited.get(focusEntry.date)} />
+                ) : (
+                  <p className="muted small pad">Pick a day.</p>
+                )}
+              </div>
+            ) : (
+              <div role="tabpanel" aria-label="Run log">
+                <TracePanel answer={answer} />
+              </div>
+            )}
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

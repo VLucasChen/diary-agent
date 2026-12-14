@@ -1,0 +1,219 @@
+"""HTTP API for the web client: ask a question, then sign the answer off.
+
+  pip install -r server/requirements.txt
+  uvicorn server.app:app --reload          # from the repository root, port 8000
+
+The agent package stays standard-library only. This layer translates HTTP into the same
+calls the command line makes (run_agent, then review) and adds nothing to what they decide:
+code still drops unverifiable claims, the judge still only flags, and a report is still
+saved only when a named reviewer approves claims and releases it.
+
+Search: BM25 needs nothing; embedding and hybrid search embed each query the model writes
+with Gemini, so they need GEMINI_API_KEY (the answering model can still be Claude). With
+that key the default is embedding search, the best of the three in the retrieval
+evaluation; DIARY_AGENT_RETRIEVER overrides the default.
+
+Answers are kept in memory between /api/ask and the review, so the reviewer signs off the
+claims the server produced, not whatever a browser sends back. A restart forgets them.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import os
+import threading
+import uuid
+from collections import OrderedDict
+from dataclasses import asdict
+from pathlib import Path
+from typing import Callable, Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from agent.agent import Result, run_agent
+from agent.corpus import Diary, load_diary
+from agent.embeddings import Embedder, EmbeddingError, live_embedder
+from agent.llm import LLM, LLMError, estimate_cost, make_llm
+from agent.review import APPROVE, REJECT, review
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DIARY = ROOT / "data" / "synthetic_diary.json"
+DEFAULT_REPORTS = ROOT / "reports"
+MAX_KEPT_ANSWERS = 100
+Retriever = Literal["bm25", "embed", "hybrid"]
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    judge: bool = True
+    retriever: Retriever | None = None   # None: the server's default (see /api/health)
+    max_steps: int = Field(default=8, ge=1, le=12)
+
+
+class Decision(BaseModel):
+    decision: Literal["approve", "reject"]
+    reason: str = Field(default="", max_length=500)
+
+
+class ReviewRequest(BaseModel):
+    reviewer: str = Field(min_length=1, max_length=100)
+    decisions: list[Decision]
+    release: bool
+
+
+def answer_payload(answer_id: str, question: str, result: Result, model: str | None,
+                   retriever: str) -> dict:
+    """The JSON the web client renders. Also what server/make_demo.py saves for the demo."""
+    body = asdict(result)
+    # Result.flagged decides what counts as flagged; this only marks those claims. A copy,
+    # so the claims kept for review are not changed by what is added for display.
+    flagged = {id(c) for c in result.flagged}
+    body["claims"] = [{**copy.deepcopy(c), "flagged": id(c) in flagged} for c in result.claims]
+    agent_cost = estimate_cost(model or "", result.input_tokens, result.cache_read_tokens,
+                               result.cache_write_tokens, result.output_tokens)
+    judge_cost = (estimate_cost(model or "", result.judge_input_tokens, 0, 0,
+                                result.judge_output_tokens)
+                  if result.judge_input_tokens else 0.0)
+    return {
+        "id": answer_id,
+        "question": question,
+        "model": model,
+        "retriever": retriever,
+        **body,
+        "cost_usd": {"agent": agent_cost, "judge": judge_cost},
+    }
+
+
+def create_app(diary: Diary | None = None,
+               llm_factory: Callable[[], LLM] = make_llm,
+               embedder_factory: Callable[[], Embedder] = lambda: live_embedder("embed"),
+               reports_dir: Path = DEFAULT_REPORTS,
+               cors_origins: tuple[str, ...] = ("http://localhost:5173",)) -> FastAPI:
+    diary = diary or load_diary(DEFAULT_DIARY)
+    entries = {e.date: e for e in diary.entries}
+    answers: OrderedDict[str, dict] = OrderedDict()   # id -> {"question", "result", "reviewed"}
+    lock = threading.Lock()
+    shared: dict[str, Embedder] = {}   # one embedder, so its in-memory query cache is reused
+
+    def embedder() -> Embedder:
+        """The shared embedder; EmbeddingError if GEMINI_API_KEY is not set."""
+        if "e" not in shared:
+            made = embedder_factory()
+            if made is None:
+                raise EmbeddingError("embedding search needs GEMINI_API_KEY")
+            shared["e"] = made
+        return shared["e"]
+
+    def can_embed() -> tuple[bool, str | None]:
+        try:
+            embedder()
+            return True, None
+        except EmbeddingError as exc:
+            return False, str(exc)
+
+    def default_retriever() -> str:
+        chosen = os.environ.get("DIARY_AGENT_RETRIEVER", "").lower()
+        if chosen in ("bm25", "embed", "hybrid"):
+            return chosen
+        return "embed" if can_embed()[0] else "bm25"
+
+    app = FastAPI(title="diary-agent", version="0.3.0")
+    app.add_middleware(CORSMiddleware, allow_origins=list(cors_origins),
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+    @app.get("/api/health")
+    def health() -> dict:
+        try:
+            llm_factory()
+            live, problem = True, None
+        except LLMError as exc:
+            live, problem = False, str(exc)
+        embed_ok, embed_problem = can_embed()
+        return {"ok": True, "live": live, "problem": problem,
+                "patient_id": diary.patient_id, "entries": len(diary.entries),
+                "retrievers": {"bm25": True, "embed": embed_ok, "hybrid": embed_ok},
+                "retriever_problem": embed_problem,
+                "default_retriever": default_retriever()}
+
+    @app.get("/api/entries")
+    def list_entries() -> list[dict]:
+        return [asdict(e) for e in diary.entries]
+
+    @app.get("/api/entries/{date}")
+    def get_entry(date: str) -> dict:
+        if date not in entries:
+            raise HTTPException(404, f"no entry for {date}")
+        return asdict(entries[date])
+
+    # Plain def, not async: run_agent blocks on HTTPS, so FastAPI runs it in a worker thread.
+    @app.post("/api/ask")
+    def ask(req: AskRequest) -> dict:
+        try:
+            llm = llm_factory()
+        except LLMError as exc:
+            raise HTTPException(503, str(exc)) from exc
+        retriever = req.retriever or default_retriever()
+        emb = None
+        if retriever != "bm25":
+            try:
+                emb = embedder()
+            except EmbeddingError as exc:
+                raise HTTPException(503, str(exc)) from exc
+        try:
+            result = run_agent(req.question, diary, llm, max_steps=req.max_steps,
+                               retriever=retriever, embedder=emb,
+                               judge=llm if req.judge else None)
+        except LLMError as exc:
+            raise HTTPException(502, f"model call failed: {exc}") from exc
+        except EmbeddingError as exc:     # a search query could not be embedded
+            raise HTTPException(502, f"embedding call failed: {exc}") from exc
+        answer_id = uuid.uuid4().hex[:12]
+        with lock:
+            answers[answer_id] = {"question": req.question, "result": result, "reviewed": False}
+            while len(answers) > MAX_KEPT_ANSWERS:
+                answers.popitem(last=False)
+        return answer_payload(answer_id, req.question, result, getattr(llm, "model", None),
+                              retriever)
+
+    @app.post("/api/answers/{answer_id}/review")
+    def sign_off(answer_id: str, req: ReviewRequest) -> dict:
+        with lock:
+            kept = answers.get(answer_id)
+            if kept is None:
+                raise HTTPException(404, "unknown answer id (the server may have restarted)")
+            if kept["reviewed"]:
+                raise HTTPException(409, "this answer has already been signed off")
+            result: Result = kept["result"]
+            if len(req.decisions) != len(result.claims):
+                raise HTTPException(422, f"expected {len(result.claims)} decisions, "
+                                         f"got {len(req.decisions)}")
+            pending = iter(req.decisions)
+
+            def ask_one(_claim, _i, _n):
+                d = next(pending)
+                return (APPROVE if d.decision == "approve" else REJECT), d.reason
+
+            try:
+                report = review(kept["question"], result, req.reviewer, ask_one,
+                                lambda _line: req.release)
+            except ValueError as exc:      # e.g. a reviewer name of only spaces
+                raise HTTPException(422, str(exc)) from exc
+            if report is None:
+                return {"released": False, "report": None, "path": None}
+            # Marked as reviewed only once the report is on disk, so a failed write can be
+            # retried instead of leaving an answer that is "signed off" with no record.
+            path = reports_dir / f"{answer_id}.json"
+            try:
+                reports_dir.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+            except OSError as exc:
+                raise HTTPException(500, f"could not save the report: {exc}") from exc
+            kept["reviewed"] = True
+        return {"released": True, "report": report, "path": str(path)}
+
+    return app
+
+
+app = create_app()
