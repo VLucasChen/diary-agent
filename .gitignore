@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
-results/
+results/*
+!results/summaries/
 .env
 reports/
 .venv/

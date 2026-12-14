@@ -1,0 +1,319 @@
+{
+ "label": "v2-multi-citation-bm25-single",
+ "note": "Harder diary, multi-citation, one run per retriever: BM25 (2026-12-14 22:39)",
+ "source": "v2_bm25.json",
+ "sha256": "533cbbebabf95078761d95c86f33a1102a2b5a0824054cd60bdfb84164acd168",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "retriever": "bm25",
+  "questions": 14,
+  "citation_precision": 1.0,
+  "mean_gold_recall": 1.0,
+  "total_tokens": 78162,
+  "cache": true,
+  "cache_read_tokens": 62559,
+  "cache_write_tokens": 9322,
+  "cost_usd": 0.0915,
+  "trap_cited": 2,
+  "judge_flagged": 2,
+  "judge_tokens": 26538
+ },
+ "rows": [
+  {
+   "id": "v01",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4177,
+   "cache_read": 3807,
+   "cost": 0.004,
+   "seconds": 9.1,
+   "cited": [
+    "2026-09-06",
+    "2026-09-11"
+   ],
+   "judge_tokens": 2406,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v02",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4104,
+   "cache_read": 3154,
+   "cost": 0.0046,
+   "seconds": 4.1,
+   "cited": [
+    "2026-09-11"
+   ],
+   "judge_tokens": 1016,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v03",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 4,
+   "tokens": 9073,
+   "cache_read": 7960,
+   "cost": 0.0087,
+   "seconds": 8.7,
+   "cited": [
+    "2026-09-06",
+    "2026-09-11"
+   ],
+   "judge_tokens": 2085,
+   "flagged": [],
+   "tool_calls": 8
+  },
+  {
+   "id": "v04",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4209,
+   "cache_read": 3060,
+   "cost": 0.0057,
+   "seconds": 4.9,
+   "cited": [
+    "2026-09-26",
+    "2026-10-05"
+   ],
+   "judge_tokens": 1134,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v05",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 6219,
+   "cache_read": 4976,
+   "cost": 0.0071,
+   "seconds": 5.3,
+   "cited": [
+    "2026-09-18"
+   ],
+   "judge_tokens": 1032,
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v06",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7066,
+   "cache_read": 5364,
+   "cost": 0.009,
+   "seconds": 8.0,
+   "cited": [
+    "2026-09-09"
+   ],
+   "judge_tokens": 1023,
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v07",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4127,
+   "cache_read": 3057,
+   "cost": 0.0061,
+   "seconds": 5.9,
+   "cited": [
+    "2026-09-04",
+    "2026-09-22"
+   ],
+   "trap_cited": [],
+   "judge_tokens": 1950,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v08",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 4,
+   "tokens": 8792,
+   "cache_read": 7313,
+   "cost": 0.0088,
+   "seconds": 8.6,
+   "cited": [
+    "2026-09-29"
+   ],
+   "judge_tokens": 3252,
+   "flagged": [],
+   "tool_calls": 5
+  },
+  {
+   "id": "v09",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4660,
+   "cache_read": 3061,
+   "cost": 0.008,
+   "seconds": 12.4,
+   "cited": [
+    "2026-09-24",
+    "2026-10-03",
+    "2026-10-08"
+   ],
+   "trap_cited": [
+    "2026-09-24",
+    "2026-10-08"
+   ],
+   "judge_tokens": 4976,
+   "flagged": [
+    {
+     "dates": [
+      "2026-10-08"
+     ],
+     "statement": "The patient repeated the walk on 2026-10-08 and wrote that it was easier than the week before.",
+     "checks": [
+      "CHECK: judge says not_supported: The entry says the patient walked to the shop and back without crutches and that it was easier than last week, but it never says the walk was repeated. \"Back again\" only describes the return trip, so \"repeated the walk\" adds a detail the entry does not state."
+     ]
+    }
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "v10",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 6065,
+   "cache_read": 4979,
+   "cost": 0.0068,
+   "seconds": 7.1,
+   "cited": [
+    "2026-09-16",
+    "2026-09-30"
+   ],
+   "judge_tokens": 1976,
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v11",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4063,
+   "cache_read": 3065,
+   "cost": 0.0054,
+   "seconds": 4.1,
+   "cited": [
+    "2026-09-20"
+   ],
+   "trap_cited": [],
+   "judge_tokens": 1016,
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v12",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 5527,
+   "cache_read": 4832,
+   "cost": 0.0047,
+   "seconds": 3.4,
+   "cited": [],
+   "abstained": true,
+   "tool_calls": 4
+  },
+  {
+   "id": "v13",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 5918,
+   "cache_read": 4864,
+   "cost": 0.0059,
+   "seconds": 3.7,
+   "cited": [],
+   "abstained": true,
+   "tool_calls": 5
+  },
+  {
+   "id": "v14",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": null,
+   "steps": 2,
+   "tokens": 4162,
+   "cache_read": 3067,
+   "cost": 0.0067,
+   "seconds": 13.3,
+   "cited": [
+    "2026-09-01",
+    "2026-10-12"
+   ],
+   "metrics_returned": true,
+   "judge_tokens": 4672,
+   "flagged": [
+    {
+     "dates": [
+      "2026-09-01",
+      "2026-10-12"
+     ],
+     "statement": "At the start of the period the patient reported poor sleep with waking when turning over; pain was recorded at the start of the period and the diary shows it was lower by the end, when the patient wrote about walking the dog round the block with a neighbour. Overall, pain fell between the first and last entries.",
+     "checks": [
+      "CHECK: other entries: contradicted: The same events recur in other entries: 2026-09-10 repeats the poor sleep with waking when turning over, and 2026-10-07 already describes taking the dog round the block with the neighbour."
+     ]
+    }
+   ],
+   "tool_calls": 4
+  }
+ ]
+}

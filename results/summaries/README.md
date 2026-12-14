@@ -1,0 +1,33 @@
+# Evaluation run summaries
+
+Written by `python3 -m evals.summarise_runs` from the full result files, which are not committed.
+Each file holds the run's summary block, a compact row per question and the SHA-256 of its source.
+
+| Label | Note | Model | Retriever | Questions | Precision | Recall | Flags | Tokens | Cost |
+|---|---|---|---|---|---|---|---|---|---|
+| `v1-run3-bm25` | First diary, run 3 (2026-12-07): BM25, tracing on, no judge | claude-sonnet-5-5 |  | 9 | 1.0 | 1.0 |  | 44,720 |  |
+| `v1-run4-embed` | First diary, run 4 (2026-12-07): embedding search | claude-sonnet-5-5 | embed | 9 | 1.0 | 1.0 |  | 44,644 |  |
+| `v1-run5-hybrid` | First diary, run 5 (2026-12-08): hybrid search | claude-sonnet-5-5 | hybrid | 9 | 1.0 | 1.0 |  | 48,147 |  |
+| `v1-judge-cases-24` | Judge on 24 labelled claims, before the scores fix (2026-12-11) | claude-sonnet-5-5 |  | 24 |  |  |  |  |  |
+| `v1-judge-cases-28` | Judge on 28 labelled claims, after the scores fix (2026-12-11) | claude-sonnet-5-5 |  | 28 |  |  |  |  |  |
+| `v1-judge-in-agent-first` | First diary with --judge, first run: 2 false alarms (2026-12-11) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 | 2 | 52,096 | 0.0532 |
+| `v1-judge-in-agent-second` | First diary with --judge, second run: 1 flag (2026-12-11) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 | 1 | 52,023 | 0.0506 |
+| `v1-cache-on` | Prompt caching comparison, cache on (2026-12-11) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 |  | 61,297 | 0.0759 |
+| `v1-cache-off` | Prompt caching comparison, DIARY_AGENT_CACHE=0 (2026-12-11) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 |  | 50,295 | 0.1356 |
+| `v2-retrieval` | Harder diary, retrieval only (2026-12-14) |  |  |  |  |  |  |  |  |
+| `v2-single-citation-embed` | Harder diary, single-citation claims, embedding (2026-12-14) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 2 | 75,723 | 0.1143 |
+| `v2-single-citation-hybrid` | Harder diary, single-citation claims, hybrid (2026-12-14) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 2 | 65,815 | 0.1073 |
+| `v2-multi-citation-bm25-first` | Harder diary, first multi-citation run, BM25 (2026-12-14 22:27) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 77,196 | 0.1021 |
+| `v2-multi-citation-bm25-single` | Harder diary, multi-citation, one run per retriever: BM25 (2026-12-14 22:39) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 2 | 78,162 | 0.0915 |
+| `v2-multi-citation-embed-single` | Harder diary, multi-citation, one run per retriever: embedding | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 77,896 | 0.1078 |
+| `v2-multi-citation-hybrid-single` | Harder diary, multi-citation, one run per retriever: hybrid | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 1 | 77,746 | 0.1126 |
+| `v2-multi-citation-bm25-run1` | Harder diary, multi-citation, three runs per retriever: bm25 run 1 (2026-12-14) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 2 | 83,143 | 0.1081 |
+| `v2-multi-citation-bm25-run2` | Harder diary, multi-citation, three runs per retriever: bm25 run 2 (2026-12-14) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 79,842 | 0.0864 |
+| `v2-multi-citation-bm25-run3` | Harder diary, multi-citation, three runs per retriever: bm25 run 3 (2026-12-14) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 1 | 80,982 | 0.0826 |
+| `v2-multi-citation-embed-run1` | Harder diary, multi-citation, three runs per retriever: embed run 1 (2026-12-14) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 81,659 | 0.1106 |
+| `v2-multi-citation-embed-run2` | Harder diary, multi-citation, three runs per retriever: embed run 2 (2026-12-14) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 81,774 | 0.08 |
+| `v2-multi-citation-embed-run3` | Harder diary, multi-citation, three runs per retriever: embed run 3 (2026-12-14) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 79,022 | 0.087 |
+| `v2-multi-citation-hybrid-run1` | Harder diary, multi-citation, three runs per retriever: hybrid run 1 (2026-12-14) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 0 | 80,110 | 0.113 |
+| `v2-multi-citation-hybrid-run2` | Harder diary, multi-citation, three runs per retriever: hybrid run 2 (2026-12-14) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 0 | 80,949 | 0.0902 |
+| `v2-multi-citation-hybrid-run3` | Harder diary, multi-citation, three runs per retriever: hybrid run 3 (2026-12-14) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 1 | 77,706 | 0.0872 |
+| `v1-multi-citation-bm25-run1` | First diary, multi-citation claims, judge on, BM25 run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 | 0 | 58,975 | 0.0736 |

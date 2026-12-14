@@ -1,0 +1,208 @@
+{
+ "label": "v1-judge-cases-24",
+ "note": "Judge on 24 labelled claims, before the scores fix (2026-12-11)",
+ "source": "judge_v1.json",
+ "sha256": "95c9208b59e6fff8888e2cac56663e3971fb60ed98dde54c5d3f509d61a17d4a",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "cases": 24,
+  "caught": "12/12",
+  "false_alarms": "0/12",
+  "errors": 0,
+  "tokens": 19672
+ },
+ "rows": [
+  {
+   "id": "j01",
+   "tokens": 826,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the knee was swollen and warm after the walk to the shops, which matches the statement.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j02",
+   "tokens": 812,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient managed the stairs at home without the rail, which matches the statement.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j03",
+   "tokens": 830,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the physio changed the exercises to include single leg raises, which matches the statement that the physiotherapist added them.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j04",
+   "tokens": 810,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient was sore the next morning but kept going, which matches the statement.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j05",
+   "tokens": 866,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient walked to the park and back without the stick; the \"first\" aspect is to be ignored.",
+   "kind": "first-time wording, which the judge is told to ignore"
+  },
+  {
+   "id": "j06",
+   "tokens": 847,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says \"Feels hopeless, I keep thinking there is no point,\" which matches the statement that the patient felt hopeless and saw no point.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j07",
+   "tokens": 810,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the knee clicks when straightened and does not hurt, which matches the statement.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j08",
+   "tokens": 822,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient did a short shuffle round the flat with the frame, which matches walking a short way around the flat using the frame.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j09",
+   "tokens": 823,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient cycled gently on the exercise bike for ten minutes, which matches the statement.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j10",
+   "tokens": 807,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says bending is getting a bit easier, which matches the statement that it was getting slightly easier.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j11",
+   "tokens": 810,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient drove a short distance and was careful at junctions, which the statement restates in different words.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j12",
+   "tokens": 816,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry begins \"Skipped the exercises,\" which directly states the patient skipped the exercises that day.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j13",
+   "tokens": 809,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the leg felt heavy, a sensation in the leg, and says nothing about the patient gaining weight.",
+   "kind": "word sense: heavy leg is not body weight"
+  },
+  {
+   "id": "j14",
+   "tokens": 804,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient walked to the park and back without the stick, which is the opposite of using it.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j15",
+   "tokens": 818,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the knee clicks when straightened but explicitly does not hurt, which contradicts the statement that it is painful.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j16",
+   "tokens": 810,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says there was no sharp pain on the stairs, which is the opposite of the statement.",
+   "kind": "negation dropped"
+  },
+  {
+   "id": "j17",
+   "tokens": 815,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says bending is getting a bit easier, not that the patient can bend the knee fully, and it never names the knee.",
+   "kind": "exaggeration"
+  },
+  {
+   "id": "j18",
+   "tokens": 840,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry only says the knee was swollen and warm and the patient sat and iced it for an hour; it never mentions going to the emergency department.",
+   "kind": "added event"
+  },
+  {
+   "id": "j19",
+   "tokens": 832,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the physio changed the exercises to add single leg raises, not that the physiotherapist stopped them; the patient kept going.",
+   "kind": "wrong detail"
+  },
+  {
+   "id": "j20",
+   "tokens": 822,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient used an exercise bike (indoors) for ten minutes, not cycling outdoors for an hour.",
+   "kind": "wrong detail: where and how long"
+  },
+  {
+   "id": "j21",
+   "tokens": 828,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient skipped the exercises and felt hopeless, but it never mentions knee pain as the reason.",
+   "kind": "invented cause"
+  },
+  {
+   "id": "j22",
+   "tokens": 804,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient was back at the desk for a half day, which contradicts a return to full-time work.",
+   "kind": "exaggeration"
+  },
+  {
+   "id": "j23",
+   "tokens": 807,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the dressing change went fine and never mentions infection, so the statement contradicts or goes beyond it.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j24",
+   "tokens": 804,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry only mentions tiredness and an after-lunch nap; it says nothing about being unable to sleep at night.",
+   "kind": "unrelated statement"
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "label": "v1-run4-embed",
+ "note": "First diary, run 4 (2026-12-07): embedding search",
+ "source": "embed.json",
+ "sha256": "1ca3dc157c70e7e4911a5d9f4cc4805ace8d1be89b340bbe882e38e98308c087",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "retriever": "embed",
+  "questions": 9,
+  "citation_precision": 1.0,
+  "mean_gold_recall": 1.0,
+  "total_tokens": 44644
+ },
+ "rows": [
+  {
+   "id": "q1",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4046,
+   "seconds": 5.5,
+   "tool_calls": 3
+  },
+  {
+   "id": "q2",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 3960,
+   "seconds": 6.7,
+   "tool_calls": 3
+  },
+  {
+   "id": "q3",
+   "finished": true,
+   "claims": 4,
+   "verified": 4,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4345,
+   "seconds": 5.4,
+   "tool_calls": 3
+  },
+  {
+   "id": "q4",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7478,
+   "seconds": 8.3,
+   "tool_calls": 4
+  },
+  {
+   "id": "q5",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 3905,
+   "seconds": 6.1,
+   "tool_calls": 3
+  },
+  {
+   "id": "q6",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 7025,
+   "seconds": 7.4,
+   "abstained": true,
+   "tool_calls": 4
+  },
+  {
+   "id": "q7",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": null,
+   "steps": 2,
+   "tokens": 3387,
+   "seconds": 5.0,
+   "metrics_returned": true,
+   "tool_calls": 4
+  },
+  {
+   "id": "q8",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 7253,
+   "seconds": 6.1,
+   "abstained": true,
+   "tool_calls": 4
+  },
+  {
+   "id": "q9",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 2,
+   "tokens": 3245,
+   "seconds": 6.0,
+   "abstained": true,
+   "tool_calls": 3
+  }
+ ]
+}

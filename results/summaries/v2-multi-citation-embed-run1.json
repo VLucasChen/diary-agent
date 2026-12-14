@@ -1,0 +1,544 @@
+{
+ "label": "v2-multi-citation-embed-run1",
+ "note": "Harder diary, multi-citation, three runs per retriever: embed run 1 (2026-12-14)",
+ "source": "v2_embed_run1.json",
+ "sha256": "6f485c2a76d13ae7f1c23039dfa149e31ee6acf8c7c127f6b9245efe8f1d063b",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "retriever": "embed",
+  "questions": 14,
+  "citation_precision": 1.0,
+  "mean_gold_recall": 1.0,
+  "total_tokens": 81659,
+  "cache": true,
+  "cache_read_tokens": 55738,
+  "cache_write_tokens": 20453,
+  "cost_usd": 0.1106,
+  "trap_cited": 1,
+  "trap_only_claims": 0,
+  "judge_flagged": 0,
+  "judge_tokens": 22064
+ },
+ "rows": [
+  {
+   "id": "v01",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4309,
+   "cache_read": 1613,
+   "cost": 0.0088,
+   "seconds": 5.1,
+   "cited": [
+    "2026-09-11"
+   ],
+   "judge_tokens": 1006,
+   "kept": [
+    {
+     "statement": "The patient was switched from codeine to ibuprofen on 2026-09-11, by their GP.",
+     "citations": [
+      {
+       "date": "2026-09-11",
+       "quote": "GP switched me from codeine to ibuprofen 400mg three times a day with food."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry dated 2026-09-11 says the GP switched the patient from codeine to ibuprofen, which matches the statement."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v02",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4327,
+   "cache_read": 3135,
+   "cost": 0.0053,
+   "seconds": 4.6,
+   "cited": [
+    "2026-09-11"
+   ],
+   "judge_tokens": 1007,
+   "kept": [
+    {
+     "statement": "The patient wrote that the GP switched them from codeine to ibuprofen 400mg three times a day with food.",
+     "citations": [
+      {
+       "date": "2026-09-11",
+       "quote": "GP switched me from codeine to ibuprofen 400mg three times a day with food."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry states exactly that the GP switched the patient from codeine to ibuprofen 400mg three times a day with food."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v03",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4974,
+   "cache_read": 3127,
+   "cost": 0.0075,
+   "seconds": 5.5,
+   "cited": [
+    "2026-09-06"
+   ],
+   "judge_tokens": 968,
+   "kept": [
+    {
+     "statement": "Yes. The patient attributed constipation and a foggy head to codeine.",
+     "citations": [
+      {
+       "date": "2026-09-06",
+       "quote": "The codeine is making me constipated and foggy headed."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the codeine is making the patient constipated and foggy headed, which matches the statement."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v04",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5023,
+   "cache_read": 3132,
+   "cost": 0.0078,
+   "seconds": 5.6,
+   "cited": [
+    "2026-09-26",
+    "2026-10-05"
+   ],
+   "judge_tokens": 1138,
+   "kept": [
+    {
+     "statement": "The patient stopped ibuprofen completely on 2026-10-05, having cut it to a morning dose only on 2026-09-26; they noted paracetamol only if needed.",
+     "citations": [
+      {
+       "date": "2026-09-26",
+       "quote": "Cut the ibuprofen down to the morning dose only."
+      },
+      {
+       "date": "2026-10-05",
+       "quote": "Stopped the ibuprofen altogether. Paracetamol only if I need it."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "Entry 1 says ibuprofen was cut to the morning dose only; entry 2 says it was stopped altogether, with paracetamol only if needed. The statement matches both."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v05",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5034,
+   "cache_read": 3133,
+   "cost": 0.0079,
+   "seconds": 6.9,
+   "cited": [
+    "2026-09-18"
+   ],
+   "judge_tokens": 1017,
+   "kept": [
+    {
+     "statement": "Yes. On 2026-09-18 the patient wrote that they forgot the midday ibuprofen dose, and that the knee throbbed by evening.",
+     "citations": [
+      {
+       "date": "2026-09-18",
+       "quote": "Forgot the midday ibuprofen and the knee throbbed by evening."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the patient forgot the midday ibuprofen and the knee throbbed by evening, which matches the statement."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v06",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5042,
+   "cache_read": 3131,
+   "cost": 0.0079,
+   "seconds": 9.0,
+   "cited": [
+    "2026-09-09"
+   ],
+   "judge_tokens": 1011,
+   "kept": [
+    {
+     "statement": "The patient wrote that paracetamol failed to control the pain on 2026-09-09 (knee achy and hot).",
+     "citations": [
+      {
+       "date": "2026-09-09",
+       "quote": "Parcetamol didnt touch the pain tonight, knee achy and hot."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says paracetamol \"didnt touch the pain tonight\" and describes the knee as achy and hot, which matches the statement."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v07",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5018,
+   "cache_read": 3129,
+   "cost": 0.0081,
+   "seconds": 12.0,
+   "cited": [
+    "2026-09-04",
+    "2026-09-22"
+   ],
+   "trap_cited": [],
+   "trap_only_claims": [],
+   "judge_tokens": 1969,
+   "kept": [
+    {
+     "statement": "The patient reported a swollen, tight knee on 4 September 2026, and iced and elevated it.",
+     "citations": [
+      {
+       "date": "2026-09-04",
+       "quote": "Knee swollen and tight all day. Kept it iced and raised."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the knee was swollen and tight all day and that the patient iced and raised (elevated) it, which matches the statement."
+     }
+    },
+    {
+     "statement": "The patient reported the knee swollen again on 22 September 2026, after standing at the sink too long.",
+     "citations": [
+      {
+       "date": "2026-09-22",
+       "quote": "Knee swollen again after standing at the sink too long."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry states the knee was swollen again after standing at the sink too long, matching the statement."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v08",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 8758,
+   "cache_read": 6116,
+   "cost": 0.0106,
+   "seconds": 18.1,
+   "cited": [
+    "2026-09-29"
+   ],
+   "judge_tokens": 3290,
+   "kept": [
+    {
+     "statement": "The first diary entry describing the patient managing the stairs without holding on is 29 September 2026, when they climbed to the bedroom without holding the banister. Searches found no earlier stair entry.",
+     "citations": [
+      {
+       "date": "2026-09-29",
+       "quote": "Climed the stairs to the bedroom with out holding the banister."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the patient climbed the stairs to the bedroom without holding the banister, which matches the statement; the \"first\" and \"no earlier entry\" parts compare with uncited entries and are ignored.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "No earlier entry (2026-09-01 to 2026-09-28) describes climbing stairs without holding on; the only related entry, 09-16, is a shower slip where the patient grabbed a rail, and no entry mentions stairs."
+      }
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v09",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 8679,
+   "cache_read": 6093,
+   "cost": 0.0108,
+   "seconds": 13.1,
+   "cited": [
+    "2026-09-24",
+    "2026-10-03"
+   ],
+   "trap_cited": [
+    "2026-09-24"
+   ],
+   "trap_only_claims": [],
+   "judge_tokens": 3644,
+   "kept": [
+    {
+     "statement": "The first diary entry reporting a walk to the shop without crutches is 2 October... correction: 3 October 2026, after an earlier shop walk on 24 September that still used one crutch.",
+     "citations": [
+      {
+       "date": "2026-09-24",
+       "quote": "Walked to the corner shop with one crutch."
+      },
+      {
+       "date": "2026-10-03",
+       "quote": "Walked to the shop and back without any crutches."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The 24 September entry describes a walk to the corner shop with one crutch, and the 3 October entry describes a walk to the shop and back without crutches, which matches the statement.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "No earlier entry describes a walk to the shop without crutches; 24 September used one crutch and 2 October was a walk around the block with no mention of crutches or the shop."
+      }
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v10",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5048,
+   "cache_read": 3130,
+   "cost": 0.0084,
+   "seconds": 8.8,
+   "cited": [
+    "2026-09-16",
+    "2026-09-30"
+   ],
+   "judge_tokens": 1995,
+   "kept": [
+    {
+     "statement": "The patient slipped in the shower on 16 September but caught themselves on the rail, with no harm done.",
+     "citations": [
+      {
+       "date": "2026-09-16",
+       "quote": "Slipped in the shower but grabbed the rail. No harm done, just a fright."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the patient slipped in the shower, grabbed the rail, and suffered no harm, which matches the statement."
+     }
+    },
+    {
+     "statement": "On 30 September the patient nearly tripped on a hallway rug, and wrote that the knee held.",
+     "citations": [
+      {
+       "date": "2026-09-30",
+       "quote": "Nearly tripped on the rug in the hall, but the knee held."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the patient nearly tripped on the rug in the hall and that the knee held, which matches the statement."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v11",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7167,
+   "cache_read": 5521,
+   "cost": 0.0078,
+   "seconds": 12.5,
+   "cited": [
+    "2026-09-20"
+   ],
+   "trap_cited": [],
+   "trap_only_claims": [],
+   "judge_tokens": 3892,
+   "kept": [
+    {
+     "statement": "Yes. On 2026-09-20 the patient wrote that they felt low, felt like a burden on everyone, and could not see the point of any of this. This was the only entry I found on low mood or being a burden.",
+     "citations": [
+      {
+       "date": "2026-09-20",
+       "quote": "Low today. I feel like a burden on everyone and can't see the point of any of this."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the patient felt low, felt like a burden on everyone, and couldn't see the point of any of this. The \"only entry\" remark compares with entries I can't see, so I ignored it.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "No other entry describes low mood, feeling like a burden, or hopelessness; the rest cover pain, mobility, medication and exercise."
+      }
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v12",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 7084,
+   "cache_read": 5859,
+   "cost": 0.0064,
+   "seconds": 72.0,
+   "cited": [],
+   "abstained": true,
+   "kept": [],
+   "dropped": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v13",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 6967,
+   "cache_read": 5480,
+   "cost": 0.0066,
+   "seconds": 5.6,
+   "cited": [],
+   "abstained": true,
+   "kept": [],
+   "dropped": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v14",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": null,
+   "steps": 2,
+   "tokens": 4229,
+   "cache_read": 3139,
+   "cost": 0.0067,
+   "seconds": 5.8,
+   "cited": [
+    "2026-09-01",
+    "2026-10-12"
+   ],
+   "metrics_returned": true,
+   "judge_tokens": 1127,
+   "kept": [
+    {
+     "statement": "Pain was lower at the end of the period than at the start. The patient wrote about poor sleep on 2026-09-01, and on 2026-10-12 about walking the dog round the block with a neighbour.",
+     "citations": [
+      {
+       "date": "2026-09-01",
+       "quote": "Slept badly, kept waking when I turned over."
+      },
+      {
+       "date": "2026-10-12",
+       "quote": "Took the dog round the block with my neighbour."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "Pain fell from 7/10 on 2026-09-01 to 3/10 on 2026-10-12, and the entries describe poor sleep and walking the dog round the block with a neighbour, as the statement says."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 4
+  }
+ ]
+}

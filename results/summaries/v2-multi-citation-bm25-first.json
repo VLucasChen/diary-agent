@@ -1,0 +1,296 @@
+{
+ "label": "v2-multi-citation-bm25-first",
+ "note": "Harder diary, first multi-citation run, BM25 (2026-12-14 22:27)",
+ "source": "v2_bm25_run1_2227.json",
+ "sha256": "5abe0d9a86f88bd3c2f851b1c2f7268c7aadb240fd88b5694bcb33ec97e7c0c7",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "retriever": "bm25",
+  "questions": 14,
+  "citation_precision": 1.0,
+  "mean_gold_recall": 1.0,
+  "total_tokens": 77196,
+  "cache": true,
+  "cache_read_tokens": 57761,
+  "cache_write_tokens": 12975,
+  "cost_usd": 0.1021,
+  "trap_cited": 1,
+  "judge_flagged": 0,
+  "judge_tokens": 23600
+ },
+ "rows": [
+  {
+   "id": "v01",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4174,
+   "cache_read": 1577,
+   "cost": 0.0094,
+   "seconds": 8.0,
+   "cited": [
+    "2026-09-06",
+    "2026-09-11"
+   ],
+   "judge_tokens": 2328,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v02",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 3983,
+   "cache_read": 3063,
+   "cost": 0.0048,
+   "seconds": 4.4,
+   "cited": [
+    "2026-09-11"
+   ],
+   "judge_tokens": 1008,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v03",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 4,
+   "tokens": 9109,
+   "cache_read": 7151,
+   "cost": 0.0109,
+   "seconds": 9.1,
+   "cited": [
+    "2026-09-06",
+    "2026-09-11"
+   ],
+   "judge_tokens": 2035,
+   "flagged": [],
+   "tool_calls": 8
+  },
+  {
+   "id": "v04",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4420,
+   "cache_read": 3060,
+   "cost": 0.0064,
+   "seconds": 4.7,
+   "cited": [
+    "2026-09-26",
+    "2026-10-05"
+   ],
+   "judge_tokens": 1150,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v05",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 6219,
+   "cache_read": 4976,
+   "cost": 0.0071,
+   "seconds": 5.9,
+   "cited": [
+    "2026-09-18"
+   ],
+   "judge_tokens": 1016,
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v06",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4320,
+   "cache_read": 3059,
+   "cost": 0.0067,
+   "seconds": 5.7,
+   "cited": [
+    "2026-09-09"
+   ],
+   "judge_tokens": 1011,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v07",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4440,
+   "cache_read": 3057,
+   "cost": 0.0069,
+   "seconds": 7.3,
+   "cited": [
+    "2026-09-04",
+    "2026-09-22"
+   ],
+   "trap_cited": [],
+   "judge_tokens": 3033,
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "v08",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 6482,
+   "cache_read": 5085,
+   "cost": 0.0079,
+   "seconds": 7.4,
+   "cited": [
+    "2026-09-29"
+   ],
+   "judge_tokens": 3262,
+   "flagged": [],
+   "tool_calls": 5
+  },
+  {
+   "id": "v09",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7568,
+   "cache_read": 5649,
+   "cost": 0.009,
+   "seconds": 8.1,
+   "cited": [
+    "2026-09-24",
+    "2026-10-03"
+   ],
+   "trap_cited": [
+    "2026-09-24"
+   ],
+   "judge_tokens": 3632,
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v10",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 6340,
+   "cache_read": 5075,
+   "cost": 0.008,
+   "seconds": 6.9,
+   "cited": [
+    "2026-09-16",
+    "2026-09-30"
+   ],
+   "judge_tokens": 1990,
+   "flagged": [],
+   "tool_calls": 5
+  },
+  {
+   "id": "v11",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 4070,
+   "cache_read": 3065,
+   "cost": 0.0055,
+   "seconds": 4.3,
+   "cited": [
+    "2026-09-20"
+   ],
+   "trap_cited": [],
+   "judge_tokens": 1018,
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "v12",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 5943,
+   "cache_read": 4918,
+   "cost": 0.0065,
+   "seconds": 3.9,
+   "cited": [],
+   "abstained": true,
+   "tool_calls": 6
+  },
+  {
+   "id": "v13",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 5923,
+   "cache_read": 4864,
+   "cost": 0.0061,
+   "seconds": 3.6,
+   "cited": [],
+   "abstained": true,
+   "tool_calls": 5
+  },
+  {
+   "id": "v14",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": null,
+   "steps": 2,
+   "tokens": 4205,
+   "cache_read": 3162,
+   "cost": 0.0069,
+   "seconds": 6.3,
+   "cited": [
+    "2026-09-01",
+    "2026-10-12"
+   ],
+   "metrics_returned": true,
+   "judge_tokens": 2117,
+   "flagged": [],
+   "tool_calls": 4
+  }
+ ]
+}

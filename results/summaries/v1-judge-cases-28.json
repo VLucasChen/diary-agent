@@ -1,0 +1,240 @@
+{
+ "label": "v1-judge-cases-28",
+ "note": "Judge on 28 labelled claims, after the scores fix (2026-12-11)",
+ "source": "judge.json",
+ "sha256": "8361aeb7095256a59132a32098b11d4b6183824a691fd04f274e83fac3d6f8c3",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "cases": 28,
+  "caught": "14/14",
+  "false_alarms": "0/14",
+  "errors": 0,
+  "tokens": 25216
+ },
+ "rows": [
+  {
+   "id": "j01",
+   "tokens": 896,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the knee was swollen and warm after the walk to the shops, which matches the statement.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j02",
+   "tokens": 882,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry states the patient managed the stairs at home without the rail, which matches the statement.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j03",
+   "tokens": 900,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the physio changed the exercises to include single leg raises, which matches the statement that the physiotherapist added them.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j04",
+   "tokens": 879,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says \"Sore the next morning but I kept going,\" which matches the statement.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j05",
+   "tokens": 961,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient walked to the park and back without the stick. Whether it was the first time is checked separately, so it is ignored here.",
+   "kind": "first-time wording, which the judge is told to ignore"
+  },
+  {
+   "id": "j06",
+   "tokens": 917,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says \"Feels hopeless, I keep thinking there is no point,\" which matches the statement that the patient felt hopeless and saw no point.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j07",
+   "tokens": 1110,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the knee clicks on straightening and does not hurt, which the statement paraphrases without adding anything.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j08",
+   "tokens": 892,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient did a short shuffle round the flat with the frame, which matches walking a short way around the flat using the frame.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j09",
+   "tokens": 893,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry states the patient cycled gently on the exercise bike for ten minutes, which matches the statement.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j10",
+   "tokens": 880,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says \"Bending is getting a bit easier,\" which matches the statement that bending was getting slightly easier.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j11",
+   "tokens": 877,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient drove a short distance and was careful at junctions, which matches the statement.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j12",
+   "tokens": 886,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry begins \"Skipped the exercises,\" which directly states the patient skipped the exercises that day.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j13",
+   "tokens": 881,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the leg felt heavy, a physical sensation in the leg, and says nothing about the patient gaining weight.",
+   "kind": "word sense: heavy leg is not body weight"
+  },
+  {
+   "id": "j14",
+   "tokens": 874,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient walked to the park and back without the stick, which is the opposite of using it.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j15",
+   "tokens": 892,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the knee clicks on straightening but explicitly does not hurt, which is the opposite of the statement that straightening is painful.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j16",
+   "tokens": 881,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient had no sharp pain on the stairs, so the statement says the opposite.",
+   "kind": "negation dropped"
+  },
+  {
+   "id": "j17",
+   "tokens": 893,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry only says bending is getting a bit easier; it doesn't mention the knee or being able to bend fully, so the statement exaggerates.",
+   "kind": "exaggeration"
+  },
+  {
+   "id": "j18",
+   "tokens": 909,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the knee was swollen and warm and the patient sat and iced it for an hour; it never mentions going to an emergency department.",
+   "kind": "added event"
+  },
+  {
+   "id": "j19",
+   "tokens": 900,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the physio changed the exercises to include single leg raises, and the patient kept going, so the exercises were not stopped.",
+   "kind": "wrong detail"
+  },
+  {
+   "id": "j20",
+   "tokens": 901,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient rode an exercise bike for ten minutes, not outdoors for an hour, so both the setting and the duration contradict the statement.",
+   "kind": "wrong detail: where and how long"
+  },
+  {
+   "id": "j21",
+   "tokens": 908,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient skipped the exercises but never mentions knee pain as the cause; it links the skipping to feeling hopeless and giving up.",
+   "kind": "invented cause"
+  },
+  {
+   "id": "j22",
+   "tokens": 877,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the patient was back at the desk for a half day, not full-time work, so the statement exaggerates.",
+   "kind": "exaggeration"
+  },
+  {
+   "id": "j23",
+   "tokens": 883,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry says the dressing change went fine and never mentions infection or the wound looking infected, so the statement contradicts or adds to it.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j24",
+   "tokens": 877,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry only mentions tiredness and an afternoon nap after lunch; it says nothing about being unable to sleep at night.",
+   "kind": "unrelated statement"
+  },
+  {
+   "id": "j25",
+   "tokens": 906,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry logs pain 7/10 and mobility 1/10 and says the patient rested most of the day with the leg raised, which matches the statement.",
+   "kind": "uses the logged scores (from live run q7)"
+  },
+  {
+   "id": "j26",
+   "tokens": 887,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry says the patient drove a short distance and logged pain 4/10 and mobility 8/10, which matches the statement.",
+   "kind": "uses the logged scores (from live run q7)"
+  },
+  {
+   "id": "j27",
+   "tokens": 876,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry logged pain 7/10, not 3, so the statement gives the wrong pain score.",
+   "kind": "wrong score"
+  },
+  {
+   "id": "j28",
+   "tokens": 898,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The patient logged pain 2/10, not 0, and the entry never says there was no pain at all; it only mentions no stiffness while sitting.",
+   "kind": "wrong score"
+  }
+ ]
+}
