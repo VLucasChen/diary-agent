@@ -15,12 +15,17 @@ evaluation; DIARY_AGENT_RETRIEVER overrides the default.
 
 Answers are kept in memory between /api/ask and the review, so the reviewer signs off the
 claims the server produced, not whatever a browser sends back. A restart forgets them.
+
+Follow-up questions: POST /api/ask with the session_id an earlier answer returned continues
+that conversation (agent.session): the model sees a recap of the earlier turns and may cite
+entries retrieved earlier in the session. Each turn is still its own answer to sign off.
 """
 from __future__ import annotations
 
 import copy
 import json
 import os
+import time
 import threading
 import uuid
 from collections import OrderedDict
@@ -36,12 +41,16 @@ from agent.agent import Result, run_agent
 from agent.corpus import Diary, load_diary
 from agent.embeddings import Embedder, EmbeddingError, live_embedder
 from agent.llm import LLM, LLMError, estimate_cost, make_llm
+from agent.memory import MemoryStore
 from agent.review import APPROVE, REJECT, review
+from agent.session import DEFAULT_BUDGET, Session
+from .monitor import RequestLog, metrics as metrics_for
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DIARY = ROOT / "data" / "synthetic_diary.json"
 DEFAULT_REPORTS = ROOT / "reports"
 MAX_KEPT_ANSWERS = 100
+MAX_SESSIONS = 50
 Retriever = Literal["bm25", "embed", "hybrid"]
 
 
@@ -49,6 +58,7 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     judge: bool = True
     retriever: Retriever | None = None   # None: the server's default (see /api/health)
+    session_id: str | None = None        # continue an earlier conversation
     max_steps: int = Field(default=8, ge=1, le=12)
 
 
@@ -64,7 +74,7 @@ class ReviewRequest(BaseModel):
 
 
 def answer_payload(answer_id: str, question: str, result: Result, model: str | None,
-                   retriever: str) -> dict:
+                   retriever: str, session: dict | None = None) -> dict:
     """The JSON the web client renders. Also what server/make_demo.py saves for the demo."""
     body = asdict(result)
     # Result.flagged decides what counts as flagged; this only marks those claims. A copy,
@@ -81,9 +91,17 @@ def answer_payload(answer_id: str, question: str, result: Result, model: str | N
         "question": question,
         "model": model,
         "retriever": retriever,
+        "session": session,   # {"id", "turn", "recap_turns", "recap_full"} or None
         **body,
         "cost_usd": {"agent": agent_cost, "judge": judge_cost},
     }
+
+
+def session_lock(session: Session) -> threading.Lock:
+    """One lock per conversation, created on first use."""
+    if not hasattr(session, "_lock"):
+        session._lock = threading.Lock()  # type: ignore[attr-defined]
+    return session._lock  # type: ignore[attr-defined]
 
 
 def create_app(diary: Diary | None = None,
@@ -94,6 +112,9 @@ def create_app(diary: Diary | None = None,
     diary = diary or load_diary(DEFAULT_DIARY)
     entries = {e.date: e for e in diary.entries}
     answers: OrderedDict[str, dict] = OrderedDict()   # id -> {"question", "result", "reviewed"}
+    sessions: OrderedDict[str, Session] = OrderedDict()
+    memory = MemoryStore(reports_dir / "memory.json")   # reviewers' decisions, across restarts
+    log = RequestLog(reports_dir)                       # requests.jsonl + traces/, for /api/metrics
     lock = threading.Lock()
     shared: dict[str, Embedder] = {}   # one embedder, so its in-memory query cache is reused
 
@@ -147,35 +168,74 @@ def create_app(diary: Diary | None = None,
             raise HTTPException(404, f"no entry for {date}")
         return asdict(entries[date])
 
+    @app.get("/api/metrics")
+    def get_metrics(window_hours: float = 24.0) -> dict:
+        """Rates, latency, cost and alerts over the request log for the last window_hours."""
+        return metrics_for(log, max(0.01, min(window_hours, 24 * 365)))
+
+    def fail(question: str, status: int, detail: str, t0: float) -> HTTPException:
+        log.error(question, status, detail, time.perf_counter() - t0)
+        return HTTPException(status, detail)
+
     # Plain def, not async: run_agent blocks on HTTPS, so FastAPI runs it in a worker thread.
     @app.post("/api/ask")
     def ask(req: AskRequest) -> dict:
+        t0 = time.perf_counter()
         try:
             llm = llm_factory()
         except LLMError as exc:
-            raise HTTPException(503, str(exc)) from exc
+            raise fail(req.question, 503, str(exc), t0) from exc
         retriever = req.retriever or default_retriever()
         emb = None
         if retriever != "bm25":
             try:
                 emb = embedder()
             except EmbeddingError as exc:
-                raise HTTPException(503, str(exc)) from exc
+                raise fail(req.question, 503, str(exc), t0) from exc
+        with lock:
+            if req.session_id is not None:
+                session = sessions.get(req.session_id)
+                if session is None:
+                    raise fail(req.question, 404, "unknown session id (the server may have restarted)", t0)
+                session.llm, session.judge = llm, (llm if req.judge else None)
+                session.retriever, session.embedder = retriever, emb
+                session_id = req.session_id
+                sessions.move_to_end(session_id)
+            else:
+                session = Session(diary, llm, max_steps=req.max_steps, retriever=retriever, embedder=emb,
+                                  judge=llm if req.judge else None, budget=DEFAULT_BUDGET,
+                                  memory_notes=memory.recall(req.question, diary.patient_id))
+                session_id = uuid.uuid4().hex[:12]
+                sessions[session_id] = session
+                while len(sessions) > MAX_SESSIONS:
+                    sessions.popitem(last=False)
         try:
-            result = run_agent(req.question, diary, llm, max_steps=req.max_steps,
-                               retriever=retriever, embedder=emb,
-                               judge=llm if req.judge else None)
+            # The session serialises its own turns; one conversation answers one question at a time.
+            with session_lock(session):
+                result = session.ask(req.question)
         except LLMError as exc:
-            raise HTTPException(502, f"model call failed: {exc}") from exc
+            raise fail(req.question, 502, f"model call failed: {exc}", t0) from exc
         except EmbeddingError as exc:     # a search query could not be embedded
-            raise HTTPException(502, f"embedding call failed: {exc}") from exc
+            raise fail(req.question, 502, f"embedding call failed: {exc}", t0) from exc
         answer_id = uuid.uuid4().hex[:12]
         with lock:
             answers[answer_id] = {"question": req.question, "result": result, "reviewed": False}
             while len(answers) > MAX_KEPT_ANSWERS:
                 answers.popitem(last=False)
-        return answer_payload(answer_id, req.question, result, getattr(llm, "model", None),
-                              retriever)
+        recap = session.last_recap
+        payload = answer_payload(answer_id, req.question, result, getattr(llm, "model", None), retriever,
+                                 session={"id": session_id, "turn": len(session.turns),
+                                          "recap_turns": recap.turns, "recap_full": recap.full,
+                                          "context_chars": result.context_chars})
+        payload["memory"] = list(session.memory_notes)
+        try:
+            log.ask(answer_id, req.question, result, retriever=retriever, judge=req.judge, session_id=session_id,
+                    turn=len(session.turns), latency_s=time.perf_counter() - t0,
+                    cost=(payload["cost_usd"]["agent"] or 0) + (payload["cost_usd"]["judge"] or 0)
+                    if payload["cost_usd"]["agent"] is not None else None, model=getattr(llm, "model", None))
+        except OSError as exc:            # logging must never cost the clinician the answer
+            payload["log_error"] = str(exc)
+        return payload
 
     @app.post("/api/answers/{answer_id}/review")
     def sign_off(answer_id: str, req: ReviewRequest) -> dict:
@@ -201,6 +261,7 @@ def create_app(diary: Diary | None = None,
             except ValueError as exc:      # e.g. a reviewer name of only spaces
                 raise HTTPException(422, str(exc)) from exc
             if report is None:
+                log.review(answer_id, False, 0, 0, req.reviewer)
                 return {"released": False, "report": None, "path": None}
             # Marked as reviewed only once the report is on disk, so a failed write can be
             # retried instead of leaving an answer that is "signed off" with no record.
@@ -211,6 +272,8 @@ def create_app(diary: Diary | None = None,
             except OSError as exc:
                 raise HTTPException(500, f"could not save the report: {exc}") from exc
             kept["reviewed"] = True
+            memory.record(report, diary.patient_id)
+            log.review(answer_id, True, len(report["approved_claims"]), len(report["rejected_claims"]), req.reviewer)
         return {"released": True, "report": report, "path": str(path)}
 
     return app

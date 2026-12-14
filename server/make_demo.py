@@ -150,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
                 for call in rec["calls"]:
                     if "ms" in call:
                         call["ms"] = 0  # local tool time varies by machine; keep the file stable
-        answers.append(answer_payload(f"demo{n}", question, result, model, "bm25"))
+        answers.append({**answer_payload(f"demo{n}", question, result, model, "bm25"), "memory": []})
         print(f"{question}\n  {len(result.claims)} kept, {len(result.dropped)} dropped, "
               f"{len(result.flagged)} flagged, {result.steps} steps")
 

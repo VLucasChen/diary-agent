@@ -146,7 +146,9 @@ class ServerTests(_ApiCase):
         body = self.ask(client)
         r = self.review(client, body["id"], ["approve"], release=False)
         self.assertEqual(r.json(), {"released": False, "report": None, "path": None})
-        self.assertFalse(self.reports.exists())
+        # The request log lives in the reports folder, so the folder exists; no report or memory does.
+        self.assertFalse((self.reports / f"{body['id']}.json").exists())
+        self.assertFalse((self.reports / "memory.json").exists())
 
     def test_review_needs_one_decision_per_claim(self):
         client = self.make(answer_replies([GOOD], ["supported"]))
@@ -170,9 +172,10 @@ class ServerTests(_ApiCase):
     def test_failed_save_can_be_retried(self):
         client = self.make(answer_replies([GOOD], ["supported"]))
         body = self.ask(client)
-        self.reports.write_text("a file where the reports folder should be")
+        blocker = self.reports / f"{body['id']}.json"
+        blocker.mkdir(parents=True)            # a directory where the report file should go
         self.assertEqual(self.review(client, body["id"], ["approve"]).status_code, 500)
-        self.reports.unlink()
+        blocker.rmdir()
         self.assertEqual(self.review(client, body["id"], ["approve"]).status_code, 200)
 
     def test_code_mark_is_flagged_without_a_judge(self):
@@ -188,6 +191,101 @@ class ServerTests(_ApiCase):
             [GOOD, {**GOOD, "statement": "Kept going.", "quote": "Sore the next morning but I kept going."}],
             ["supported", "not_supported"])))
         self.assertEqual([c["flagged"] for c in body["claims"]], [False, True])
+
+
+@unittest.skipIf(TestClient is None, "pip install -r server/requirements.txt")
+class SessionTests(_ApiCase):
+    """Follow-up questions continue a conversation."""
+
+    def test_follow_up_cites_an_entry_retrieved_in_the_first_turn(self):
+        client = self.make(answer_replies([GOOD], ["supported"]) + [
+            tool_reply(("submit_answer", {"claims": [
+                {"statement": "Kept going the next morning.", "citations": [
+                    {"date": "2026-09-20", "quote": "Sore the next morning but I kept going."}]}], "note": "n"})),
+            tool_reply(("record_verdict", {"verdict": "supported", "reason": "r"})),
+        ])
+        first = self.ask(client)
+        self.assertEqual(first["session"]["turn"], 1)
+        self.assertEqual(first["session"]["context_chars"], 0)
+        sid = first["session"]["id"]
+        r = client.post("/api/ask", json={"question": "And the morning after that?", "session_id": sid})
+        self.assertEqual(r.status_code, 200, r.text)
+        second = r.json()
+        self.assertEqual(second["session"]["id"], sid)
+        self.assertEqual(second["session"]["turn"], 2)
+        self.assertGreater(second["session"]["context_chars"], 0)
+        self.assertEqual(len(second["claims"]), 1)          # no search in turn 2; turn 1's retrieval counts
+        self.assertEqual(second["dropped"], [])
+        # Each turn is its own answer for sign-off.
+        self.assertNotEqual(first["id"], second["id"])
+        self.assertEqual(self.review(client, second["id"], ["approve"]).status_code, 200)
+
+    def test_unknown_session_is_404(self):
+        r = self.make().post("/api/ask", json={"question": "q", "session_id": "nope"})
+        self.assertEqual(r.status_code, 404)
+
+    def test_a_new_question_without_session_id_starts_a_new_conversation(self):
+        client = self.make(answer_replies([GOOD], ["supported"]) + answer_replies([GOOD], ["supported"]))
+        a, b = self.ask(client), self.ask(client)
+        self.assertNotEqual(a["session"]["id"], b["session"]["id"])
+        self.assertEqual(b["session"]["turn"], 1)
+
+
+@unittest.skipIf(TestClient is None, "pip install -r server/requirements.txt")
+class MemoryTests(_ApiCase):
+    """A release is remembered; a similar later question gets the decisions as notes."""
+
+    def test_rejection_is_recalled_for_a_similar_question(self):
+        client = self.make(answer_replies([GOOD], ["supported"]) + answer_replies([GOOD], ["supported"]))
+        first = self.ask(client)
+        self.assertEqual(first["memory"], [])
+        r = client.post(f"/api/answers/{first['id']}/review", json={
+            "reviewer": "Dr Lee", "release": True,
+            "decisions": [{"decision": "reject", "reason": "too strong"}]})
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue((self.reports / "memory.json").exists())
+        second = self.ask(client)      # same question again, new conversation
+        self.assertEqual(len(second["memory"]), 1)
+        self.assertIn("REJECTED", second["memory"][0])
+        self.assertIn("too strong", second["memory"][0])
+
+    def test_memory_survives_a_restart_but_not_release_false(self):
+        client = self.make(answer_replies([GOOD], ["supported"]))
+        body = self.ask(client)
+        self.review(client, body["id"], ["approve"], release=False)
+        self.assertFalse((self.reports / "memory.json").exists())
+
+
+@unittest.skipIf(TestClient is None, "pip install -r server/requirements.txt")
+class MonitoringTests(_ApiCase):
+    """Every request leaves a log line; /api/metrics aggregates them."""
+
+    def test_ask_review_and_error_are_logged_and_aggregated(self):
+        client = self.make(answer_replies([GOOD, INVENTED], ["supported"]))
+        body = self.ask(client)
+        self.review(client, body["id"], ["approve"])
+        self.assertEqual(client.post("/api/ask", json={"question": "q", "session_id": "nope"}).status_code, 404)
+        lines = [json.loads(l) for l in (self.reports / "requests.jsonl").read_text().splitlines()]
+        self.assertEqual([e["type"] for e in lines], ["ask", "review", "error"])
+        self.assertEqual((lines[0]["kept"], lines[0]["dropped"], lines[0]["turn"]), (1, 1, 1))
+        self.assertTrue((self.reports / "traces" / f"{body['id']}.json").exists())
+        m = client.get("/api/metrics").json()
+        self.assertEqual((m["asks"], m["errors"], m["claims_dropped"], m["drop_rate"]), (1, 1, 1, 0.5))
+        self.assertEqual(m["reviews"]["approved"], 1)
+        self.assertEqual(m["alerts"], [])                   # one request is below min_requests
+        self.assertEqual(client.get("/api/metrics?window_hours=0.5").json()["asks"], 1)
+
+    def test_no_key_is_logged_as_an_error(self):
+        def no_key():
+            raise LLMError("set GEMINI_API_KEY or ANTHROPIC_API_KEY to use a live model")
+        client = self.make(factory=no_key)
+        client.post("/api/ask", json={"question": "q"})
+        m = client.get("/api/metrics").json()
+        self.assertEqual((m["asks"], m["errors"]), (0, 1))
+
+    def test_metrics_on_an_empty_log(self):
+        m = self.make().get("/api/metrics").json()
+        self.assertEqual((m["asks"], m["drop_rate"], m["alerts"]), (0, None, []))
 
 
 @unittest.skipIf(TestClient is None, "pip install -r server/requirements.txt")
