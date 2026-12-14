@@ -523,9 +523,9 @@ harder diary (`results/v2_live_*`, 140 verified claims):
 
 Eight code marks in nine runs, all the familiar shapes ("Before the switch, on 2026-09-06 ...", "The GP later
 switched ...", "Before that, on 2026-09-24 ..."), seven of them on BM25 runs; one coincided with a judge flag. The
-one judge-only flag was something code cannot see: "By the end of the period the patient was doing a light
-outing, walking the dog round the block", where "light outing" is the model's gloss on an entry that only says the
-patient took the dog round the block. No claim named a date it did not cite, so the drop rule did not fire live;
+one judge-only flag was something code cannot see: a claim ending "with a lower recorded pain score than at the
+start (7 to 3)" that cited only the last entry, where 3 is the pain score and 7 the mobility score; the judge read
+the numbers, code cannot. No claim named a date it did not cite, so the drop rule did not fire live;
 it fired once in the offline re-score and once in the conversation runs before dates from earlier turns were
 exempted.
 
