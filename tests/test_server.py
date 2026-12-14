@@ -87,7 +87,7 @@ class _ApiCase(unittest.TestCase):
 class ServerTests(_ApiCase):
     def test_ask_returns_verified_claims_dropped_claims_and_trace(self):
         body = self.ask(self.make(answer_replies([GOOD, INVENTED], ["supported"])))
-        self.assertEqual([c["quote"] for c in body["claims"]], [QUOTE])
+        self.assertEqual([c["citations"] for c in body["claims"]], [[{"date": "2026-09-20", "quote": QUOTE}]])
         self.assertEqual(body["dropped"][0]["statement"], INVENTED["statement"])
         self.assertTrue(body["finished"])
         self.assertEqual(body["steps"], 2)
@@ -203,7 +203,7 @@ class RetrieverTests(_ApiCase):
         self.assertEqual(h["default_retriever"], "embed")
         body = self.ask(client)
         self.assertEqual(body["retriever"], "embed")
-        self.assertEqual([c["quote"] for c in body["claims"]], [QUOTE])  # search returned 09-20
+        self.assertEqual(body["claims"][0]["citations"][0]["quote"], QUOTE)  # search returned 09-20
 
     def test_the_client_can_choose(self):
         for kind in ("bm25", "hybrid"):

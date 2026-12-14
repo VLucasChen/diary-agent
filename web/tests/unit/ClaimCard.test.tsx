@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import ClaimCard from "../../src/components/ClaimCard";
-import { claim } from "./fixtures";
+import { claim, resumed } from "./fixtures";
 
 const setup = (props: Partial<Parameters<typeof ClaimCard>[0]> = {}) => {
   const onDecide = vi.fn();
@@ -76,6 +76,17 @@ describe("ClaimCard", () => {
     setup({ locked: true, decision: { decision: "approve", reason: "" } });
     expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Reject" })).toBeDisabled();
+  });
+
+  it("shows one quote per citation and opens whichever is clicked", async () => {
+    const { onOpen, onHover } = setup({ claim: resumed() });
+    const quotes = screen.getAllByRole("button", { name: /Sept|Oct/ });
+    expect(quotes).toHaveLength(2);
+    expect(screen.getByText("✓ 2 quotes")).toBeInTheDocument();
+    await userEvent.click(quotes[1]);
+    expect(onOpen).toHaveBeenCalledWith("2026-10-06", "Did the full set of exercises and added a few more reps.");
+    await userEvent.hover(screen.getByRole("listitem"));
+    expect(onHover).toHaveBeenCalledWith("2026-09-25", "Skipped the exercises.");
   });
 
   it("opens the source entry from the quote", async () => {

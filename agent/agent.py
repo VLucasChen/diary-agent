@@ -14,8 +14,12 @@ from .verify import verify_claims
 SYSTEM = """You answer a clinician's questions about ONE patient's recovery diary.
 
 Use the tools to look entries up. Do not answer from memory or general knowledge.
-Every statement you make must be supported by a verbatim quote from a single diary
-entry that you retrieved with a tool. Finish by calling submit_answer exactly once.
+Every statement you make must be supported by verbatim quotes from diary entries you
+retrieved with a tool, one quote per cited entry. Usually one entry is enough. When a
+statement connects entries (a change, a "first", something resumed or stopped), cite
+every entry it relies on, up to three; each quote must support part of the statement.
+Numbers from pain_trend and compare_periods are shown to the clinician as computed, so
+do not restate them in claims. Finish by calling submit_answer exactly once.
 If the diary does not contain the answer, submit an empty claims list and say so in
 note. Absence is a valid answer: if two or three searches with different wording
 (synonyms, related terms) find nothing relevant, stop searching and submit. More
@@ -44,7 +48,7 @@ class Result:
 
     @property
     def flagged(self) -> list:
-        """Verified claims the judge says the quote does not support, or whose "first" or
+        """Verified claims the judge says the quotes do not support, or whose "first" or
         "only" another entry contradicts."""
         return [c for c in self.claims if "judge" in c and is_flagged(c["judge"])]
 
@@ -75,7 +79,7 @@ def summarise(name: str, args: dict, out: dict | None) -> str:
 def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
               retriever: str = "bm25", embedder=None, judge: LLM | None = None) -> Result:
     """Answer one question. With judge, a second model call checks each verified claim's
-    quote against its statement and marks it (claim["judge"]); nothing is removed."""
+    quotes against its statement and marks it (claim["judge"]); nothing is removed."""
     box = ToolBox(diary, retriever, embedder)
     result = Result(attention=[
         {"date": e.date, "text": e.text} for e in attention_entries(diary)

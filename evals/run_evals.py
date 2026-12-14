@@ -14,7 +14,7 @@ Metrics, per question and in total:
   cost                estimated USD at list prices, for models in agent.llm.PRICES
   trap_cited          verified claims citing a trap date: an entry that looks like an answer
                       but is not (questions with trap_dates only)
-  flagged             with --judge: verified claims the judge says their quote does not support,
+  flagged             with --judge: verified claims the judge says their quotes do not support,
                       or whose "first" or "only" another entry contradicts
 
 The synthetic diaries are small and templated, so these numbers will look better than they
@@ -34,6 +34,7 @@ from agent.agent import run_agent
 from agent.corpus import load_diary
 from agent.embeddings import EmbeddingError, live_embedder
 from agent.judge import check_lines
+from agent.verify import claim_dates
 from agent.llm import LLMError, estimate_cost, make_llm
 from agent.retrieval import RETRIEVERS
 
@@ -60,7 +61,7 @@ def validate(questions: list[dict], diary) -> list[str]:
 
 def score(q: dict, result, seconds: float, model: str = "") -> dict:
     submitted = len(result.claims) + len(result.dropped)
-    cited = {c["date"] for c in result.claims}
+    cited = {d for c in result.claims for d in claim_dates(c)}
     gold = set(q.get("gold_dates", []))
     row = {
         "id": q["id"], "finished": result.finished, "claims": submitted,
@@ -82,7 +83,7 @@ def score(q: dict, result, seconds: float, model: str = "") -> dict:
     if q.get("expect_metrics"):
         row["metrics_returned"] = bool(result.metrics)
     if any("judge" in c for c in result.claims):
-        row["flagged"] = [{"date": c["date"], "statement": c["statement"],
+        row["flagged"] = [{"dates": claim_dates(c), "statement": c["statement"],
                            "checks": check_lines(c)} for c in result.flagged]
         row["judge_tokens"] = result.judge_input_tokens + result.judge_output_tokens
     return row
@@ -99,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--retriever", choices=RETRIEVERS,
                     default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
     ap.add_argument("--judge", action="store_true",
-                    help="also have the model check each verified claim's quote against its statement")
+                    help="also have the model check each verified claim's quotes against its statement")
     args = ap.parse_args(argv)
 
     diary = load_diary(args.diary)

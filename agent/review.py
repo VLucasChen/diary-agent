@@ -1,7 +1,7 @@
 """Clinician sign-off: nothing the model wrote is released until a person approves it.
 
 The agent's answer is a draft. Code has already dropped claims that cannot show a source,
-and the judge (if used) has marked claims whose quote may not support them. What is left
+and the judge (if used) has marked claims whose quotes may not support them. What is left
 still goes to a person: each claim is approved or rejected one by one, then the whole
 report is released or not. Only approved claims are released as the answer; rejected ones
 are kept apart with the reviewer's reason, and the report records who decided what and
@@ -60,7 +60,9 @@ def review(question: str, result, reviewer: str, ask: Ask, confirm: Confirm) -> 
 
 def terminal_ask(claim: dict, i: int, n: int) -> tuple[str, str]:
     """Prompt on the terminal. End of input counts as stop, so nothing is released by accident."""
-    print(f"\n[{i}/{n}] {claim['statement']}\n      [{claim['date']}] \"{claim['quote']}\"")
+    print(f"\n[{i}/{n}] {claim['statement']}")
+    for cit in claim["citations"]:
+        print(f"      [{cit['date']}] \"{cit['quote']}\"")
     for line in check_lines(claim):
         print(f"      {line}")
     while True:

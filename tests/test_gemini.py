@@ -114,7 +114,7 @@ class GeminiAgentLoopTest(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", fake_urlopen):
             result = run_agent("Did the exercises change?", diary, llm.GeminiLLM(api_key="k"))
         self.assertTrue(result.finished)
-        self.assertEqual([c["date"] for c in result.claims], ["2026-09-20"])
+        self.assertEqual([x["date"] for c in result.claims for x in c["citations"]], ["2026-09-20"])
         # second request must carry the search result back as a functionResponse
         last = sent[1]["contents"][-1]["parts"][0]
         self.assertEqual(last["functionResponse"]["name"], "search_entries")

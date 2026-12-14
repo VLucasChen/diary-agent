@@ -20,16 +20,22 @@ export default function ClaimCard({ claim, index, decision, locked, active, onDe
   const cls = ["claim", claim.flagged ? "flagged" : "", decision?.decision ?? "", active ? "active" : ""].join(" ");
 
   return (
-    <li className={cls} aria-label={`Claim ${index + 1}`} onMouseEnter={() => onHover(claim.date, claim.quote)}>
+    <li
+      className={cls}
+      aria-label={`Claim ${index + 1}`}
+      onMouseEnter={() => onHover(claim.citations[0].date, claim.citations[0].quote)}
+    >
       <span className="claim-num" aria-hidden>
         {index + 1}
       </span>
       <div className="claim-body">
         <p className="statement">{claim.statement}</p>
-        <button type="button" className="quote" onClick={() => onOpen(claim.date, claim.quote)}>
-          <span className="quote-date">{fmt(claim.date)}</span>
-          <span className="quote-text">“{claim.quote}”</span>
-        </button>
+        {claim.citations.map((c, i) => (
+          <button key={`${c.date}-${i}`} type="button" className="quote" onClick={() => onOpen(c.date, c.quote)}>
+            <span className="quote-date">{fmt(c.date)}</span>
+            <span className="quote-text">“{c.quote}”</span>
+          </button>
+        ))}
 
         {claim.flagged && j && (
           <p className="judge-flag" role="status">
@@ -41,8 +47,15 @@ export default function ClaimCard({ claim, index, decision, locked, active, onDe
 
         <div className="claim-foot">
         <div className="stamps">
-          <span className="stamp ok" title="Code found this quote word for word (ignoring case and spacing) in an entry the agent retrieved">
-            ✓ Quote
+          <span
+            className="stamp ok"
+            title={
+              claim.citations.length > 1
+                ? `Code found all ${claim.citations.length} quotes word for word (ignoring case and spacing) in entries the agent retrieved`
+                : "Code found this quote word for word (ignoring case and spacing) in an entry the agent retrieved"
+            }
+          >
+            ✓ {claim.citations.length > 1 ? `${claim.citations.length} quotes` : "Quote"}
           </span>
           {j?.verdict === "supported" && !claim.flagged && <span className="stamp ok">✓ Judge</span>}
           {claim.flagged && <span className="stamp warn">⚑ Check</span>}

@@ -7,16 +7,23 @@ export interface JudgeVerdict {
   history?: { verdict: "consistent" | "contradicted" | "error"; reason: string };
 }
 
-export interface Claim {
-  statement: string;
+export interface Citation {
   date: string;
   quote: string;
+}
+
+// One to three citations; code kept the claim only if every one checked out.
+export interface Claim {
+  statement: string;
+  citations: Citation[];
   judge?: JudgeVerdict;
   flagged: boolean;
 }
 
+// Returned as the model submitted it, in either the old or the new form.
 export interface DroppedClaim {
   statement?: string;
+  citations?: Partial<Citation>[];
   date?: string;
   quote?: string;
   reason: string;

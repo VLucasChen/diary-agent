@@ -1,8 +1,13 @@
-"""A second model checks whether each quote actually supports its statement.
+"""A second model checks whether a claim's quotes actually support its statement.
 
 verify.py proves a quote exists in an entry the agent retrieved. It cannot tell whether
 the quote supports what the claim says: "Leg felt heavy" is a real quote, and attached to
 "the patient gained weight" it passes. Deciding that needs reading, so a model does it.
+
+A claim may cite up to three entries (verify.py). The judge sees every cited entry with
+its quote and decides whether they, read together, support the statement, so a claim
+that connects entries ("resumed", "before stopping") can be checked rather than flagged
+for saying more than any single entry does.
 
 The judge flags; it does not delete. Code still decides what is dropped (things that are
 provably wrong). The judge marks claims that are probably wrong, for the clinician to
@@ -10,9 +15,10 @@ decide on, because the judge is a model and can itself be wrong. How often it is
 measured by evals/judge_eval.py on hand-labelled cases.
 
 Words like "first", "earliest" or "the only time" compare one entry with others, so the
-judge of a single entry cannot check them. For claims that use them, a second call shows
-the judge the other entries that matter (earlier ones for "first", all others for "only")
-and asks whether any of them describes the same kind of event. That also only flags.
+judge of the cited entries cannot check them. For claims that use them, a second call
+shows the judge the other entries that matter (uncited ones before the latest cited entry
+for "first", all uncited ones for "only") and asks whether any of them describes the same
+kind of event. That also only flags.
 """
 from __future__ import annotations
 
@@ -30,19 +36,20 @@ EARLIER_WORDS = re.compile(r"\b(first|earliest|never before|for the first time)\
 ONLY_WORDS = re.compile(r"\b(the only|only time|only once|only day)\b", re.I)
 
 JUDGE_SYSTEM = """You check one claim taken from a summary of a patient's recovery diary.
-You get the diary entry (its text and the pain and mobility scores the patient logged with
-it), a quote from the text, and the statement the quote is meant to support. A statement
-may rely on the scores as well as the text.
+You get the diary entries the claim cites (each with its text and the pain and mobility
+scores the patient logged with it), a quote from each, and the statement the quotes are
+meant to support. A statement may rely on the scores as well as the text, and on what the
+cited entries show together (an order of events, a change between them).
 
-Decide whether the entry, read as written, supports the statement.
+Decide whether the cited entries, read as written and together, support the statement.
 - supported: everything the statement says about what the patient wrote, felt or did is
-  stated in the entry. Paraphrase is fine.
-- not_supported: the statement adds something the entry does not say, says the opposite,
-  exaggerates, or changes a detail (what, how much, how long, who, why).
+  stated in the cited entries. Paraphrase is fine.
+- not_supported: the statement adds something the cited entries do not say, says the
+  opposite, exaggerates, or changes a detail (what, how much, how long, who, why).
 
-Judge only what this one entry says. Ignore whether the date is right (code checks it), and
-ignore words that compare with other entries, such as "first", "earliest", "only" or "never
-before": you see one entry, so you cannot check them.
+Judge only what the cited entries say. Ignore whether the dates are right (code checks
+them), and ignore words that compare with entries that are not cited, such as "first",
+"earliest", "only" or "never before": you cannot see those entries, so you cannot check them.
 Call record_verdict exactly once."""
 
 VERDICT_TOOL = {
@@ -59,16 +66,25 @@ VERDICT_TOOL = {
 }
 
 
-def judge_claim(llm: LLM, statement: str, quote: str, entry: Entry) -> dict:
+def _entry_block(entry: Entry, quote: str, label: str = "") -> str:
+    return (f"Diary entry{label} {entry.date} (pain {entry.pain}/10, mobility {entry.mobility}/10, "
+            f"both logged by the patient):\n{entry.text}\n\nQuote{label}:\n{quote}")
+
+
+def judge_claim(llm: LLM, statement: str, cited: list[tuple[Entry, str]]) -> dict:
     """{"verdict", "reason", "input_tokens", "output_tokens"} for one claim.
 
-    The judge gets the whole entry, scores included: the agent sees the scores in every
-    search result, so its claims may use them, and a judge shown only the text would
-    flag true statements about pain or mobility (it did, in the first live run).
+    cited is [(entry, quote), ...], one pair per citation, in the claim's order. The judge
+    gets each whole entry, scores included: the agent sees the scores in every search
+    result, so its claims may use them, and a judge shown only the text would flag true
+    statements about pain or mobility (it did, in the first live run). With one citation
+    the prompt is the same as before multi-citation claims existed.
     """
-    prompt = (f"Diary entry {entry.date} (pain {entry.pain}/10, mobility {entry.mobility}/10, "
-              f"both logged by the patient):\n{entry.text}\n\nQuote:\n{quote}\n\n"
-              f"Statement:\n{statement}")
+    if len(cited) == 1:
+        blocks = _entry_block(*cited[0])
+    else:
+        blocks = "\n\n".join(_entry_block(e, q, f" {i}") for i, (e, q) in enumerate(cited, 1))
+    prompt = f"{blocks}\n\nStatement:\n{statement}"
     reply = llm.complete(JUDGE_SYSTEM, [{"role": "user", "content": prompt}], [VERDICT_TOOL])
     usage = reply.get("usage", {})
     out = {"verdict": ERROR, "reason": "the judge did not call record_verdict",
@@ -90,13 +106,16 @@ def judge_claims(llm: LLM, claims: list[dict], diary: Diary) -> list[dict]:
     "first" or "only" also get a "history" verdict, and its tokens are added in."""
     verdicts = []
     for c in claims:
-        entry = diary.by_date(c["date"])
-        v = judge_claim(llm, c["statement"], c["quote"], entry)
+        cited = [(diary.by_date(x["date"]), x["quote"]) for x in c["citations"]]
+        v = judge_claim(llm, c["statement"], cited)
         kind = comparison_kind(c["statement"])
         if kind is not None:
-            others = [e for e in diary.entries if e.date != entry.date
-                      and (kind == "only" or e.date < entry.date)]
-            h = check_history(llm, c["statement"], entry, others)
+            dates = {e.date for e, _ in cited}
+            latest = max(dates)
+            others = [e for e in diary.entries if e.date not in dates
+                      and (kind == "only" or e.date < latest)]
+            entries = [e for e in diary.entries if e.date in dates]
+            h = check_history(llm, c["statement"], entries, others)
             v["history"] = {"verdict": h["verdict"], "reason": h["reason"]}
             v["input_tokens"] += h["input_tokens"]
             v["output_tokens"] += h["output_tokens"]
@@ -105,15 +124,15 @@ def judge_claims(llm: LLM, claims: list[dict], diary: Diary) -> list[dict]:
 
 
 HISTORY_SYSTEM = """You check one claim from a summary of a patient's recovery diary. The
-claim says an event happened for the first time, or only once. You get the entry the claim
-cites and the other diary entries that matter: the earlier ones for "first", all the others
-for "only".
+claim says an event happened for the first time, or only once. You get the entries the
+claim cites and the other diary entries that matter: the earlier ones for "first", all the
+others for "only".
 
 - contradicted: another entry describes the same kind of event, so it was not the first or
   only time. Name its date in the reason.
 - consistent: no other entry describes it.
 
-Judge only that. Whether the cited entry supports the rest of the claim is checked
+Judge only that. Whether the cited entries support the rest of the claim is checked
 separately. Call record_history_verdict exactly once."""
 
 HISTORY_TOOL = {
@@ -143,14 +162,15 @@ def _line(e: Entry) -> str:
     return f"{e.date} (pain {e.pain}/10, mobility {e.mobility}/10): {e.text}"
 
 
-def check_history(llm: LLM, statement: str, entry: Entry, others: list[Entry]) -> dict:
+def check_history(llm: LLM, statement: str, cited: list[Entry], others: list[Entry]) -> dict:
     """{"verdict", "reason", "input_tokens", "output_tokens"}: do the other entries
     contradict the statement's "first" or "only"? With no other entries, nothing can, and
     no model is called."""
     if not others:
         return {"verdict": CONSISTENT, "reason": "no other entries to compare with",
                 "input_tokens": 0, "output_tokens": 0}
-    prompt = (f"Cited entry:\n{_line(entry)}\n\nOther entries:\n"
+    prompt = (f"Cited entr{'y' if len(cited) == 1 else 'ies'}:\n" + "\n".join(_line(e) for e in cited)
+              + "\n\nOther entries:\n"
               + "\n".join(_line(e) for e in others) + f"\n\nStatement:\n{statement}")
     reply = llm.complete(HISTORY_SYSTEM, [{"role": "user", "content": prompt}], [HISTORY_TOOL])
     usage = reply.get("usage", {})
@@ -169,7 +189,7 @@ def check_history(llm: LLM, statement: str, entry: Entry, others: list[Entry]) -
 
 
 def is_flagged(verdict: dict) -> bool:
-    """A claim needs a second look if the quote does not support it or another entry
+    """A claim needs a second look if the quotes do not support it or another entry
     contradicts its "first" or "only". Judge errors are shown but not counted as flags."""
     return (verdict.get("verdict") == NOT_SUPPORTED
             or verdict.get("history", {}).get("verdict") == CONTRADICTED)

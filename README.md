@@ -25,8 +25,9 @@
 
 A clinician has a few minutes before an appointment and a patient's diary of several weeks. A language model can
 summarise it fluently, and that is the problem: it will also state things the diary never says, and nobody has time
-to check. diary-agent lets the model search the diary with tools, but every statement it returns must carry a
-verbatim quote from an entry it actually retrieved, and the code drops any statement that cannot show one. The hard
+to check. diary-agent lets the model search the diary with tools, but every statement it returns must carry
+verbatim quotes from entries it actually retrieved (one entry usually, up to three when the statement connects
+entries), and the code drops any statement that cannot show every one of them. The hard
 part is not getting an answer but knowing which parts of it to trust, and measuring that.
 
 *Personal project, 2026. Built without an agent framework, so every model call, tool call and token can be traced,
@@ -63,9 +64,9 @@ tested and measured.*
   as the command line; the agent itself stays standard-library Python.
 - **A second, harder diary** with drug names and doses, typos, negation, repeated events and keyword-list misses,
   built to break what the first one could not. Embeddings still beat BM25 and the hybrid on it.
-- **142 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+- **158 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, tracing and both API adapters are tested without a key; the web
-  page adds 34 component tests and 4 end-to-end tests in a browser.
+  page adds 36 component tests and 4 end-to-end tests in a browser.
 
 ## What it looks like
 
@@ -93,7 +94,7 @@ flowchart LR
     Q[Question] --> L[Agent loop]
     L -->|tool call| T["Tools<br/>search_entries · get_entry · pain_trend · compare_periods"]
     T -->|results, recorded as seen| L
-    L -->|submit_answer| V{"Verify each claim<br/>date retrieved? quote verbatim?"}
+    L -->|submit_answer| V{"Verify every citation<br/>date retrieved? quote verbatim?"}
     V -->|yes| K[Kept claims with quotes]
     V -->|no| D[Dropped, with the reason]
     S[Safety keywords over whole diary] --> O[Draft answer]
@@ -108,12 +109,14 @@ flowchart LR
 1. The model gets the question and five tools. It searches the diary (BM25 by default, or embeddings or a hybrid with
    `--retriever`; all with date filters), opens single entries
    and asks for pain statistics for one period or a comparison of two; each entry it sees is recorded.
-2. It finishes by calling `submit_answer` with claims of the form *statement, date, quote*, or no claims if the diary
-   does not answer the question.
-3. Code checks each claim: the date must have been retrieved before the submit call, and the quote must appear in that
-   entry (ignoring case and whitespace, at least 8 characters). Failures are dropped with a reason.
+2. It finishes by calling `submit_answer` with claims of the form *statement* plus one to three *citations* (date,
+   quote), or no claims if the diary does not answer the question. More than one citation is for statements that
+   connect entries: a change, a "first", something resumed or stopped.
+3. Code checks every citation: the date must have been retrieved before the submit call, and the quote must appear in
+   that entry (ignoring case and whitespace, at least 8 characters). A claim is kept only if all of its citations
+   pass; one failure drops the whole claim, with the reason.
 4. Safety flags and pain statistics are added from code and shown as returned.
-5. Optionally (`--judge`), a second model call reads each kept claim's entry, quote and statement and marks claims
+5. Optionally (`--judge`), a second model call reads each kept claim's cited entries, quotes and statement and marks claims
    the quote does not support. A claim that says "first", "earliest" or "the only time" gets a second call that
    shows the judge the other entries that matter (earlier ones, or all of them) and asks whether any describes the
    same event. Marked claims stay in the answer with the judge's reason.
@@ -126,8 +129,8 @@ flowchart LR
 | Loop | [`agent/agent.py`](agent/agent.py) | Calls the model, runs tools, enforces a step limit |
 | Tools | [`agent/tools.py`](agent/tools.py) | Tool schemas and their implementations; errors go back to the model as data |
 | Retrieval | [`agent/retrieval.py`](agent/retrieval.py) | BM25 with light stemming, written from scratch; embedding and hybrid (RRF) indexes |
-| Verification | [`agent/verify.py`](agent/verify.py) | Keeps a claim only if its date was retrieved and its quote is verbatim |
-| Judge | [`agent/judge.py`](agent/judge.py) | Second model call: does the quote support the statement? Flags, never deletes |
+| Verification | [`agent/verify.py`](agent/verify.py) | Keeps a claim only if every citation (up to three) names a retrieved entry and quotes it verbatim |
+| Judge | [`agent/judge.py`](agent/judge.py) | Second model call: do the cited entries, read together, support the statement? Flags, never deletes |
 | Review | [`agent/review.py`](agent/review.py) | Clinician approves or rejects each claim, then releases; only approved claims are released as the answer |
 | MCP server | [`agent/mcp_server.py`](agent/mcp_server.py) | The same tools over MCP (JSON-RPC on stdio), plus `check_claims` |
 | Safety flags | [`agent/safety.py`](agent/safety.py) | Finds worrying entries by keyword, shown verbatim |
@@ -163,7 +166,7 @@ flowchart LR
 - **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
   "the model ignored it", and costs nothing to run.
 - **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
-  visible in about 1,500 lines of standard-library Python, MCP server included. The optional web layer (`server/`,
+  visible in about 1,600 lines of standard-library Python, MCP server included. The optional web layer (`server/`,
   `web/`) has its own dependencies; the agent package does not.
 
 ## Evaluation
@@ -438,7 +441,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 142 tests, no network (22 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 158 tests, no network (22 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -553,10 +556,10 @@ In order of what they would change:
 
 1. **Judge cases from someone else.** Claims labelled by a person who did not build the judge, including claims
    drawn from real agent output, which is where its one design bug was found.
-2. **Claims that cite more than one entry.** "Resumed", "first", "before stopping" are about change, the part a
-   clinician most wants, and need two entries. Today a claim carries one quote, so these are either squeezed into
-   one quote and flagged by the judge (all 7 flags on the harder diary) or left out. Each quote would still have to
-   pass the verifier, and the judge would see every cited entry.
+2. **Measure multi-citation claims.** "Resumed", "first", "before stopping" are about change, the part a clinician
+   most wants, and need two entries. Claims can now cite up to three (every quote still has to pass the verifier,
+   and the judge sees every cited entry), but the harder-diary runs above predate that: whether the 7 flags
+   disappear, and whether the model starts padding claims with citations it does not use, has not been measured.
 3. **Repeated runs.** Each configuration was run once. Running each several times would turn "looks like noise" into
    a measured spread, and would measure the trap questions, which the runs so far did not record.
 4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost

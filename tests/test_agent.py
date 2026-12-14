@@ -19,10 +19,30 @@ class AgentLoopTests(unittest.TestCase):
         ])
         r = run_agent("when was it swollen?", tiny_diary(), llm)
         self.assertTrue(r.finished)
-        self.assertEqual([c["date"] for c in r.claims], ["2026-01-01"])
+        self.assertEqual([c["citations"] for c in r.claims],
+                         [[{"date": "2026-01-01", "quote": "Knee swollen and warm"}]])
+        self.assertNotIn("date", r.claims[0])   # old form is canonicalised, not kept alongside
         self.assertEqual(len(r.dropped), 1)
         self.assertEqual((r.steps, r.tool_calls), (2, 1))
         self.assertEqual((r.input_tokens, r.output_tokens), (20, 10))
+
+    def test_claim_citing_two_entries_is_kept_whole_or_dropped_whole(self):
+        def run(second_quote):
+            llm = ScriptedLLM([
+                # Both entries must be retrieved, or the claim fails for that reason instead.
+                reply(tool_use("a", "search_entries", query="swollen"),
+                      tool_use("a2", "search_entries", query="walked stick")),
+                reply(tool_use("b", "submit_answer", claims=[{
+                    "statement": "Swollen at first, walking by the end",
+                    "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"},
+                                  {"date": "2026-01-03", "quote": second_quote}]}])),
+            ])
+            return run_agent("how did it go?", tiny_diary(), llm)
+        good = run("Walked without the stick")
+        self.assertEqual([c["date"] for c in good.claims[0]["citations"]], ["2026-01-01", "2026-01-03"])
+        bad = run("Ran a marathon")
+        self.assertEqual(bad.claims, [])
+        self.assertEqual(bad.dropped[0]["reason"], "citation 2: quote not found in the cited entry")
 
     def test_quote_from_entry_never_retrieved_is_dropped(self):
         llm = ScriptedLLM([reply(tool_use("a", "submit_answer", claims=[

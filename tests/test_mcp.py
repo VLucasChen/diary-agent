@@ -58,6 +58,20 @@ class HandleTests(unittest.TestCase):
         self.s.handle(req(2, "tools/call", name="get_entry", arguments={"date": "2026-10-01"}))
         self.assertEqual(len(call()["kept"]), 1)
 
+    def test_check_claims_accepts_citations_and_drops_on_any_bad_one(self):
+        self.s.call("search_entries", {"query": "park stick"})
+        self.s.call("search_entries", {"query": "stairs rail"})
+        out = self.s.call("check_claims", {"claims": [
+            {"statement": "two true", "citations": [
+                {"date": "2026-10-01", "quote": "Walked to the park and back without the stick"},
+                {"date": "2026-09-17", "quote": "Managed the stairs at home without the rail"}]},
+            {"statement": "one invented", "citations": [
+                {"date": "2026-10-01", "quote": "Walked to the park and back without the stick"},
+                {"date": "2026-09-17", "quote": "Fell down the stairs"}]},
+        ]})
+        self.assertEqual([len(c["citations"]) for c in out["kept"]], [2])
+        self.assertEqual(out["dropped"][0]["reason"], "citation 2: quote not found in the cited entry")
+
     def test_attention_entries_come_from_code(self):
         r = self.s.handle(req(1, "tools/call", name="attention_entries", arguments={}))["result"]
         self.assertEqual([e["date"] for e in r["structuredContent"]["entries"]], ["2026-09-25"])

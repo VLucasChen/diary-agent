@@ -43,17 +43,23 @@ EXTRA_TOOLS = [
     },
     {
         "name": "check_claims",
-        "description": ("Check claims before you state them. Each claim needs a statement, the "
-                        "date of an entry you retrieved in this session, and a verbatim quote from "
-                        "it (8+ characters). Returns which claims are kept and why others were "
+        "description": ("Check claims before you state them. Each claim needs a statement and one "
+                        "to three citations: the date of an entry you retrieved in this session "
+                        "and a verbatim quote from it (8+ characters). A claim is kept only if "
+                        "every citation checks out. Returns kept claims and why others were "
                         "dropped. Only state kept claims."),
         "inputSchema": {
             "type": "object",
             "properties": {"claims": {"type": "array", "items": {
                 "type": "object",
-                "properties": {"statement": {"type": "string"}, "date": {"type": "string"},
-                               "quote": {"type": "string"}},
-                "required": ["statement", "date", "quote"]}}},
+                "properties": {
+                    "statement": {"type": "string"},
+                    "citations": {"type": "array", "minItems": 1, "maxItems": 3, "items": {
+                        "type": "object",
+                        "properties": {"date": {"type": "string"}, "quote": {"type": "string"}},
+                        "required": ["date", "quote"]}},
+                },
+                "required": ["statement", "citations"]}}},
             "required": ["claims"],
         },
     },

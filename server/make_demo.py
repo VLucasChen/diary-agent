@@ -64,19 +64,18 @@ SCRIPTS = [
             "claims": [
                 {"statement": ("On 2026-09-20 the physio added single leg raises; the patient was "
                                "sore the next morning but kept going."),
-                 "date": "2026-09-20",
-                 "quote": ("Physio changed the exercises to include single leg raises. "
-                           "Sore the next morning but I kept going.")},
+                 "citations": [{"date": "2026-09-20",
+                                "quote": ("Physio changed the exercises to include single leg raises. "
+                                          "Sore the next morning but I kept going.")}]},
                 {"statement": ("On 2026-09-23 the patient did the exercise sheet twice and wrote "
                                "that bending was getting a bit easier."),
-                 "date": "2026-09-23",
-                 "quote": "Did the exercise sheet twice today. Bending is getting a bit easier."},
+                 "citations": [{"date": "2026-09-23",
+                                "quote": "Did the exercise sheet twice today. Bending is getting a bit easier."}]},
                 {"statement": "On 2026-09-25 the patient skipped the exercises and felt hopeless.",
-                 "date": "2026-09-25",
-                 "quote": "Skipped the exercises. Feels hopeless"},
+                 "citations": [{"date": "2026-09-25", "quote": "Skipped the exercises. Feels hopeless"}]},
                 {"statement": "The patient later resumed the exercises, doing the full set with added reps.",
-                 "date": "2026-10-06",
-                 "quote": "Did the full set of exercises and added a few more reps."},
+                 "citations": [{"date": "2026-10-06",
+                                "quote": "Did the full set of exercises and added a few more reps."}]},
             ]})], 2614, 2612, 483),
         _verdict("supported", "The entry states both the change to single leg raises and the "
                  "soreness the next morning, and that the patient kept going.", 900, 58),
@@ -100,11 +99,11 @@ SCRIPTS = [
             "claims": [
                 {"statement": ("At the start of the period (2026-09-01) the patient recorded pain 7 "
                                "(mobility 1) and was resting with the leg raised."),
-                 "date": "2026-09-01", "quote": "Rested most of the day with the leg raised."},
+                 "citations": [{"date": "2026-09-01", "quote": "Rested most of the day with the leg raised."}]},
                 {"statement": ("At the end of the period (2026-10-12) the patient recorded pain 4 "
                                "(mobility 8) and drove a short distance."),
-                 "date": "2026-10-12",
-                 "quote": "Drove a short distance and was careful at the junctions."},
+                 "citations": [{"date": "2026-10-12",
+                                "quote": "Drove a short distance and was careful at the junctions."}]},
             ]})], 1851, 1849, 427),
         _verdict("supported", "The entry logs pain 7 and mobility 1 and says the patient rested "
                  "with the leg raised.", 860, 51),

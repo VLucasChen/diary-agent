@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--retriever", choices=RETRIEVERS,
                     default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
     ap.add_argument("--judge", action="store_true",
-                    help="have the model check each verified claim's quote against its statement")
+                    help="have the model check each verified claim's quotes against its statement")
     ap.add_argument("--review", metavar="SAVE_PATH",
                     help="approve or reject each claim, then save the signed-off report here")
     ap.add_argument("--reviewer", default=os.environ.get("DIARY_AGENT_REVIEWER", ""),
@@ -55,7 +55,9 @@ def main(argv: list[str] | None = None) -> int:
     if not r.finished:
         print("The model did not submit an answer (it hit the step limit or stopped early).")
     for c in r.claims:
-        print(f"- {c['statement']}\n    [{c['date']}] \"{c['quote']}\"")
+        print(f"- {c['statement']}")
+        for cit in c["citations"]:
+            print(f"    [{cit['date']}] \"{cit['quote']}\"")
         for line in check_lines(c):
             print(f"    {line}")
     if r.dropped:

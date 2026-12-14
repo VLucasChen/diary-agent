@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         if i and args.pause:
             time.sleep(args.pause)
         try:
-            v = judge_claim(llm, c["statement"], c["quote"], diary.by_date(c["date"]))
+            v = judge_claim(llm, c["statement"], [(diary.by_date(c["date"]), c["quote"])])
         except LLMError as exc:
             print(f"error on {c['id']}: {exc}", file=sys.stderr)
             return 2

@@ -65,8 +65,10 @@ TOOL_SCHEMAS = [
     {
         "name": "submit_answer",
         "description": (
-            "Finish. Give claims, each supported by a verbatim quote from one retrieved entry. "
-            "If the diary does not contain the answer, submit no claims and say so in note."
+            "Finish. Give claims; each cites one to three retrieved entries, with a verbatim quote "
+            "from each. Cite more than one only when the statement connects entries (a change, "
+            "a 'first', something resumed or stopped). If the diary does not contain the answer, "
+            "submit no claims and say so in note."
         ),
         "input_schema": {
             "type": "object",
@@ -77,10 +79,21 @@ TOOL_SCHEMAS = [
                         "type": "object",
                         "properties": {
                             "statement": {"type": "string"},
-                            "date": {"type": "string"},
-                            "quote": {"type": "string"},
+                            "citations": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 3,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "date": {"type": "string", "description": "ISO date of a retrieved entry"},
+                                        "quote": {"type": "string", "description": "verbatim text from that entry"},
+                                    },
+                                    "required": ["date", "quote"],
+                                },
+                            },
                         },
-                        "required": ["statement", "date", "quote"],
+                        "required": ["statement", "citations"],
                     },
                 },
                 "note": {"type": "string"},

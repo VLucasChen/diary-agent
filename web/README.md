@@ -9,8 +9,9 @@ line. The agent itself stays standard-library Python; only the web layer has dep
 
 - **Needs attention** first: entries found by keyword over the whole diary, by code, shown
   verbatim, whatever was asked.
-- **Numbered claims**, each with its quote and date. `✓ Quote` means code found the quote
-  word for word (ignoring case and spacing) in an entry the agent retrieved; `⚑ Check` means
+- **Numbered claims**, each with one to three quotes and their dates. `✓ Quote` (or `✓ 2 quotes`)
+  means code found every quote word for word (ignoring case and spacing) in an entry the agent
+  retrieved; a claim with one bad quote is dropped whole. `⚑ Check` means
   the judge thinks the quote may not support the claim, or, for a "first" or "only" claim,
   that another entry contradicts it, with its reason. Flagged claims are marked, not removed.
 - **The diary timeline**: one column per day (bar = pain, dot = mobility). Cited days carry

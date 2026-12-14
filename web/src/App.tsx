@@ -39,7 +39,10 @@ export default function App({ api }: { api: Api }) {
   // Derived, not stored: which claim numbers cite each day.
   const cited = useMemo(() => {
     const m = new Map<string, number[]>();
-    answer?.claims.forEach((c, i) => m.set(c.date, [...(m.get(c.date) ?? []), i + 1]));
+    answer?.claims.forEach((c, i) => {
+      // A claim citing a day twice still marks it once.
+      for (const date of new Set(c.citations.map((x) => x.date))) m.set(date, [...(m.get(date) ?? []), i + 1]);
+    });
     return m;
   }, [answer]);
   const ranges = useMemo(
@@ -63,7 +66,8 @@ export default function App({ api }: { api: Api }) {
       const a = await api.ask(question, judge, retriever);
       setAnswer(a);
       setDecisions(a.claims.map(() => null));
-      if (a.claims[0]) setFocus({ date: a.claims[0].date, quote: a.claims[0].quote });
+      const first = a.claims[0]?.citations[0];
+      if (first) setFocus({ date: first.date, quote: first.quote });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -211,7 +215,7 @@ export default function App({ api }: { api: Api }) {
                   index={i}
                   decision={decisions[i] ?? null}
                   locked={locked}
-                  active={focus?.date === c.date && focus?.quote === c.quote}
+                  active={c.citations.some((x) => x.date === focus?.date && x.quote === focus?.quote)}
                   onDecide={decide}
                   onHover={(date, quote) => setFocus({ date, quote })}
                   onOpen={(date, quote) => {
@@ -255,8 +259,10 @@ export default function App({ api }: { api: Api }) {
                   ranges={ranges}
                   activeDate={focus?.date ?? null}
                   onSelect={(date) => {
+                    // Highlight the quote the first citing claim took from this day, if any.
                     const n = cited.get(date)?.[0];
-                    setFocus({ date, quote: n ? answer.claims[n - 1].quote : undefined });
+                    const quote = n ? answer.claims[n - 1].citations.find((x) => x.date === date)?.quote : undefined;
+                    setFocus({ date, quote });
                   }}
                 />
                 {focusEntry ? (

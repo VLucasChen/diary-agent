@@ -19,7 +19,7 @@ ENTRY = Entry("2026-09-01", 7, 1, "ENTRY TEXT")
 class JudgeClaimTests(unittest.TestCase):
     def test_verdict_is_read_from_the_tool_call(self):
         out = judge_claim(ScriptedLLM([verdict(NOT_SUPPORTED, "heavy is not weight")]),
-                          "gained weight", "Leg felt heavy", ENTRY)
+                          "gained weight", [(ENTRY, "Leg felt heavy")])
         self.assertEqual((out["verdict"], out["reason"]), (NOT_SUPPORTED, "heavy is not weight"))
         self.assertEqual((out["input_tokens"], out["output_tokens"]), (10, 5))
 
@@ -28,7 +28,7 @@ class JudgeClaimTests(unittest.TestCase):
         seen = {}
         orig = llm.complete
         llm.complete = lambda system, messages, tools: (seen.update(m=messages), orig(system, messages, tools))[1]
-        judge_claim(llm, "STATEMENT", "QUOTE", ENTRY)
+        judge_claim(llm, "STATEMENT", [(ENTRY, "QUOTE")])
         prompt = seen["m"][0]["content"]
         for part in ("STATEMENT", "QUOTE", "ENTRY TEXT"):
             self.assertIn(part, prompt)
@@ -38,10 +38,23 @@ class JudgeClaimTests(unittest.TestCase):
 
     def test_no_tool_call_is_an_error_not_a_pass(self):
         llm = ScriptedLLM([{"content": [{"type": "text", "text": "looks fine"}], "usage": {}}])
-        self.assertEqual(judge_claim(llm, "s", "q", ENTRY)["verdict"], ERROR)
+        self.assertEqual(judge_claim(llm, "s", [(ENTRY, "q")])["verdict"], ERROR)
 
     def test_made_up_verdict_is_an_error(self):
-        self.assertEqual(judge_claim(ScriptedLLM([verdict("probably")]), "s", "q", ENTRY)["verdict"], ERROR)
+        self.assertEqual(judge_claim(ScriptedLLM([verdict("probably")]), "s", [(ENTRY, "q")])["verdict"], ERROR)
+
+    def test_judge_sees_every_cited_entry_numbered(self):
+        llm = ScriptedLLM([verdict(SUPPORTED)])
+        seen = {}
+        orig = llm.complete
+        llm.complete = lambda system, messages, tools: (seen.update(m=messages), orig(system, messages, tools))[1]
+        second = Entry("2026-09-05", 3, 8, "SECOND TEXT")
+        judge_claim(llm, "it got better", [(ENTRY, "QUOTE ONE"), (second, "QUOTE TWO")])
+        prompt = seen["m"][0]["content"]
+        for part in ("Diary entry 1 2026-09-01", "Diary entry 2 2026-09-05", "ENTRY TEXT", "SECOND TEXT",
+                     "Quote 1:", "QUOTE ONE", "Quote 2:", "QUOTE TWO", "mobility 8/10"):
+            self.assertIn(part, prompt)
+        self.assertLess(prompt.index("ENTRY TEXT"), prompt.index("SECOND TEXT"))  # claim order kept
 
 
 class AgentWithJudgeTests(unittest.TestCase):
@@ -124,6 +137,51 @@ class HistoryCheckTests(unittest.TestCase):
         self.assertIn("2026-01-01", prompts[1])
         self.assertIn("2026-01-03", prompts[1])
         self.assertEqual(out.flagged, [])
+
+    def test_first_claim_with_two_citations_excludes_both_and_bounds_at_the_latest(self):
+        # A "first" claim citing 01-01 and 01-03: the history check sees entries before
+        # 01-03 that are not cited, i.e. only 01-02. Neither cited entry may count against it.
+        sent = {}
+        judge = ScriptedLLM([verdict(SUPPORTED), reply(tool_use("h", "record_history_verdict",
+                                                                 verdict=CONSISTENT, reason="r"))])
+        orig = judge.complete
+        judge.complete = lambda system, messages, tools: (sent.setdefault("m", []).append(messages), orig(system, messages, tools))[1]
+        from agent.judge import judge_claims
+        judge_claims(judge, [{"statement": "First walk after the swelling",
+                              "citations": [{"date": "2026-01-01", "quote": "Knee swollen"},
+                                            {"date": "2026-01-03", "quote": "Walked without the stick"}]}],
+                     tiny_diary())
+        # The support judge (first call) must see both cited entries, not just the first.
+        judge_prompt = sent["m"][0][0]["content"]
+        for part in ("Diary entry 1 2026-01-01", "Diary entry 2 2026-01-03", "Knee swollen and warm",
+                     "Walked without the stick, tired"):
+            self.assertIn(part, judge_prompt)
+        history_prompt = sent["m"][1][0]["content"]
+        others = history_prompt.split("Other entries:")[1].split("Statement:")[0]
+        self.assertIn("2026-01-02", others)
+        self.assertNotIn("2026-01-01", others)
+        self.assertNotIn("2026-01-03", others)
+        cited = history_prompt.split("Cited entries:")[1].split("Other entries:")[0]
+        self.assertIn("2026-01-01", cited)
+        self.assertIn("2026-01-03", cited)
+
+    def test_only_claim_with_two_citations_compares_against_the_uncited_entries(self):
+        # "only" has no date bound, so this is where forgetting to exclude the second cited
+        # entry would show: 01-03 must not be listed among the "other" entries.
+        sent = {}
+        judge = ScriptedLLM([verdict(SUPPORTED), reply(tool_use("h", "record_history_verdict",
+                                                                 verdict=CONSISTENT, reason="r"))])
+        orig = judge.complete
+        judge.complete = lambda system, messages, tools: (sent.setdefault("m", []).append(messages), orig(system, messages, tools))[1]
+        from agent.judge import judge_claims
+        judge_claims(judge, [{"statement": "The only time it was swollen was before the walk",
+                              "citations": [{"date": "2026-01-01", "quote": "Knee swollen"},
+                                            {"date": "2026-01-03", "quote": "Walked without the stick"}]}],
+                     tiny_diary())
+        others = sent["m"][1][0]["content"].split("Other entries:")[1].split("Statement:")[0]
+        self.assertIn("2026-01-02", others)
+        self.assertNotIn("2026-01-01", others)
+        self.assertNotIn("2026-01-03", others)
 
     def test_first_entry_needs_no_call(self):
         out = check_history(ScriptedLLM([]), "first", ENTRY, [])  # would raise if called
