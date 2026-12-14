@@ -481,6 +481,22 @@ Before the negated and search exclusions the rule marked 23: ten were "no earlie
 These numbers are a re-scoring of recorded claims, not a live run with the checks on; the next live runs will
 carry `code_flagged` in their rows.
 
+### The Gemini chat adapter, live for the first time (2026-12-15)
+
+`DIARY_AGENT_PROVIDER=gemini python3 -m evals.run_evals --judge --pause 8`, `gemini-3.5-flash-lite` as agent and
+judge, first diary, BM25. Until now the adapter had only been tested against the published format with HTTP mocked.
+It took three attempts and found three things:
+
+| | |
+|---|---|
+| Adapter bug | The first tool round-trip returned 400: Gemini 3 models sign each function call and refuse a replay without the signature. Fixed (`thought_signature` rides on the tool_use block); a mocked test covers it. |
+| Free tier | Two runs ended on 503 "high demand" after a 1-2-4 s backoff; it is now 5-10-20-40-60 s. |
+| Result | 8 of 9 questions right, 3 of 3 refused, q7 citing two entries; 53,450 tokens, no cache reads reported, no price table so no cost. Precision 1.0, gold recall 0.8. |
+| q1 | Unfinished: after five tool calls the model wrote the `submit_answer` call as text (`submit_answer{claims:[...`) instead of a function call. The loop records that as "stopped without submitting", not as an answer, which is the right outcome and the reason recall is 0.8. |
+| q4 | The judge flagged "The patient first walked without the stick on October 1" for the word "first", against its instruction to leave comparisons to the history check, which passed the claim. Claude's judge followed that instruction in every run so far; the instruction is not enough for this model. |
+
+One run, one model, the smallest Gemini: enough to say the adapter works, not to compare the models.
+
 ### Retrieval only, no model
 
 #### BM25 vs embeddings vs hybrid
@@ -636,8 +652,9 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 - **The agent still searches with BM25 by default.** With embeddings and with the hybrid it gave the same answers
   (runs 4 and 5, one run each of 9 questions); embeddings used fewer tool calls at the same cost, the hybrid used more
   tokens. BM25 needs no key and no network, and nothing here shows either alternative is worth that dependency yet.
-- **The Gemini chat adapter has not been run against the live API.** It is tested against the published format with
-  HTTP mocked; the agent evaluation numbers above are from Claude. (The Gemini embeddings call has been run live.)
+- **The Gemini chat adapter has been run live once** (2026-12-15, `gemini-3.5-flash-lite`, see above); every
+  other agent number here is from Claude. That one run found an adapter bug, a model that wrote a tool call as
+  text, and a judge that ignored an instruction, so treat the adapter as working, not as measured.
 - **Tracing, not monitoring.** Traces are saved per run on the local machine; there is no deployment, so no
   dashboards, alerts or production logs.
 - **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to

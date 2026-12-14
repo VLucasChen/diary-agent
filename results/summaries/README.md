@@ -31,3 +31,6 @@ Each file holds the run's summary block, a compact row per question and the SHA-
 | `v2-multi-citation-hybrid-run2` | Harder diary, multi-citation, three runs per retriever: hybrid run 2 (2026-12-14) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 0 | 80,949 | 0.0902 |
 | `v2-multi-citation-hybrid-run3` | Harder diary, multi-citation, three runs per retriever: hybrid run 3 (2026-12-14) | claude-sonnet-5-5 | hybrid | 14 | 1.0 | 1.0 | 1 | 77,706 | 0.0872 |
 | `v1-multi-citation-bm25-run1` | First diary, multi-citation claims, judge on, BM25 run 1 (2026-12-15) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 | 0 | 58,975 | 0.0736 |
+| `v1-multi-citation-bm25-run2` | First diary, multi-citation claims, judge on, BM25 run 2 (2026-12-15) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 | 1 | 55,854 | 0.059 |
+| `v1-multi-citation-bm25-run3` | First diary, multi-citation claims, judge on, BM25 run 3 (2026-12-15) | claude-sonnet-5-5 | bm25 | 9 | 1.0 | 1.0 | 0 | 58,968 | 0.0543 |
+| `v1-gemini-chat-run1` | First diary with the Gemini chat adapter as agent and judge (2026-12-15) | gemini-3.5-flash-lite | bm25 | 9 | 1.0 | 0.8 | 1 | 53,450 |  |

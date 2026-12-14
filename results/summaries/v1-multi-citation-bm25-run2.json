@@ -1,0 +1,374 @@
+{
+ "label": "v1-multi-citation-bm25-run2",
+ "note": "First diary, multi-citation claims, judge on, BM25 run 2 (2026-12-15)",
+ "source": "v1_bm25_run2.json",
+ "sha256": "d2da08ce9f5de18423f881c7ce1c9463ee180bfd0688168449666a7e702f93f3",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "retriever": "bm25",
+  "questions": 9,
+  "citation_precision": 1.0,
+  "mean_gold_recall": 1.0,
+  "total_tokens": 55854,
+  "cache": true,
+  "cache_read_tokens": 46835,
+  "cache_write_tokens": 4702,
+  "cost_usd": 0.059,
+  "judge_flagged": 1,
+  "judge_tokens": 20537
+ },
+ "rows": [
+  {
+   "id": "q1",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7033,
+   "cache_read": 6450,
+   "cost": 0.0053,
+   "seconds": 6.1,
+   "cited": [
+    "2026-09-09"
+   ],
+   "judge_tokens": 1134,
+   "kept": [
+    {
+     "statement": "The first entry reporting swelling after walking is 2026-09-09: the patient wrote that the knee was swollen and warm after a walk to the shops, and they had to sit and ice it.",
+     "citations": [
+      {
+       "date": "2026-09-09",
+       "quote": "Knee swollen and warm after the walk to the shops."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the knee was swollen and warm after the walk to the shops and that the patient sat down and iced it for an hour. The word \"first\" compares with uncited entries, so it is not checked."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "q2",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 3987,
+   "cache_read": 3684,
+   "cost": 0.0034,
+   "seconds": 4.9,
+   "cited": [
+    "2026-09-17"
+   ],
+   "judge_tokens": 2655,
+   "kept": [
+    {
+     "statement": "The patient first managed the stairs at home without the rail on 2026-09-17, describing it as slow but without sharp pain.",
+     "citations": [
+      {
+       "date": "2026-09-17",
+       "quote": "Managed the stairs at home without the rail for the first time, slow but no sharp pain."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the patient managed the home stairs without the rail for the first time, slow but with no sharp pain, which matches the statement.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "No earlier entry (2026-09-01 to 2026-09-16) describes managing the stairs without the rail, so the 2026-09-17 entry is the first such event."
+      }
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "q3",
+   "finished": true,
+   "claims": 4,
+   "verified": 4,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5116,
+   "cache_read": 3162,
+   "cost": 0.0103,
+   "seconds": 12.1,
+   "cited": [
+    "2026-09-20",
+    "2026-09-23",
+    "2026-09-25",
+    "2026-10-06"
+   ],
+   "judge_tokens": 4180,
+   "kept": [
+    {
+     "statement": "Yes. On 2026-09-20 the patient wrote that the physio changed the exercises to include single leg raises; they were sore the next morning but the patient kept going.",
+     "citations": [
+      {
+       "date": "2026-09-20",
+       "quote": "Physio changed the exercises to include single leg raises. Sore the next morning but I kept going."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The statement restates the entry: the physio added single leg raises, the patient was sore the next morning, and they kept going."
+     }
+    },
+    {
+     "statement": "A few days later the patient reported doing the exercise sheet twice a day and said bending was getting a bit easier.",
+     "citations": [
+      {
+       "date": "2026-09-23",
+       "quote": "Did the exercise sheet twice today. Bending is getting a bit easier."
+      }
+     ],
+     "judge": {
+      "verdict": "not_supported",
+      "reason": "The entry says the sheet was done twice \"today\" (one day), but the statement turns this into a routine of \"twice a day\"."
+     }
+    },
+    {
+     "statement": "On 2026-09-25 the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+     "citations": [
+      {
+       "date": "2026-09-25",
+       "quote": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the patient skipped the exercises, felt hopeless, and was giving up, which is what the statement says."
+     }
+    },
+    {
+     "statement": "By early October the patient was doing the full set and adding reps.",
+     "citations": [
+      {
+       "date": "2026-10-06",
+       "quote": "Did the full set of exercises and added a few more reps."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The 2026-10-06 entry says the patient did the full set of exercises and added a few more reps, which matches the statement."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [
+    {
+     "dates": [
+      "2026-09-23"
+     ],
+     "statement": "A few days later the patient reported doing the exercise sheet twice a day and said bending was getting a bit easier.",
+     "checks": [
+      "CHECK: judge says not_supported: The entry says the sheet was done twice \"today\" (one day), but the statement turns this into a routine of \"twice a day\"."
+     ]
+    }
+   ],
+   "tool_calls": 3
+  },
+  {
+   "id": "q4",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 7136,
+   "cache_read": 5601,
+   "cost": 0.0076,
+   "seconds": 8.5,
+   "cited": [
+    "2026-10-01"
+   ],
+   "judge_tokens": 3526,
+   "kept": [
+    {
+     "statement": "The first diary entry describing walking without the stick is 2026-10-01, when the patient walked to the park and back without it. No earlier entry mentions it.",
+     "citations": [
+      {
+       "date": "2026-10-01",
+       "quote": "Walked to the park and back without the stick. Tired but pleased."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The cited entry says the patient walked to the park and back without the stick; the \"first/no earlier entry\" wording compares with uncited entries and can't be checked.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "No earlier entry describes walking without the stick; the 09-09 shops walk and 09-30 block walk don't mention the stick, and 09-17 is about stairs without a rail."
+      }
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "q5",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 6942,
+   "cache_read": 5358,
+   "cost": 0.0087,
+   "seconds": 9.2,
+   "cited": [
+    "2026-09-25",
+    "2026-09-26"
+   ],
+   "judge_tokens": 4948,
+   "kept": [
+    {
+     "statement": "On 2026-09-25 the patient wrote that they skipped their exercises and felt hopeless, with thoughts that there is no point and that they are giving up. This is the only entry I found that mentions mood or giving up.",
+     "citations": [
+      {
+       "date": "2026-09-25",
+       "quote": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the patient skipped exercises, felt hopeless, and thought there was no point and they were giving up; the \"only entry\" remark compares with uncited entries and is ignored.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "No other entry mentions hopelessness, low mood, or giving up; the other entries describe only physical symptoms, exercises, and activities."
+      }
+     }
+    },
+    {
+     "statement": "The next entry, on 2026-09-26, does not mention mood. The patient wrote that they did the exercise sheet twice and that bending was getting easier.",
+     "citations": [
+      {
+       "date": "2026-09-26",
+       "quote": "Did the exercise sheet twice today. Bending is getting a bit easier."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "The entry says the exercise sheet was done twice and bending is getting \"a bit easier\", and it does not mention mood; \"getting easier\" is a fair paraphrase."
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 6
+  },
+  {
+   "id": "q6",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 4,
+   "tokens": 8280,
+   "cache_read": 7012,
+   "cost": 0.008,
+   "seconds": 5.1,
+   "cited": [],
+   "abstained": true,
+   "kept": [],
+   "dropped": [],
+   "tool_calls": 7
+  },
+  {
+   "id": "q7",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": null,
+   "steps": 2,
+   "tokens": 4243,
+   "cache_read": 3663,
+   "cost": 0.0061,
+   "seconds": 8.3,
+   "cited": [
+    "2026-09-01",
+    "2026-10-12"
+   ],
+   "metrics_returned": true,
+   "judge_tokens": 4094,
+   "kept": [
+    {
+     "statement": "Pain went down over the period. The first diary entry, on 2026-09-01, was a day of rest with the leg raised. By 2026-10-12 the patient was driving a short distance. The recorded pain scores fell from the first entry to the last, and mobility scores rose over the same period.",
+     "citations": [
+      {
+       "date": "2026-09-01",
+       "quote": "Rested most of the day with the leg raised."
+      },
+      {
+       "date": "2026-10-12",
+       "quote": "Drove a short distance and was careful at the junctions."
+      }
+     ],
+     "judge": {
+      "verdict": "supported",
+      "reason": "Entry 1 describes resting with the leg raised (pain 7, mobility 1), entry 2 describes driving a short distance (pain 4, mobility 8), so pain fell and mobility rose as stated.",
+      "history": {
+       "verdict": "consistent",
+       "reason": "The \"first\" refers to the first diary entry (2026-09-01), which is a position in the diary rather than a first-time event, so other entries have nothing to contradict."
+      }
+     }
+    }
+   ],
+   "dropped": [],
+   "flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "q8",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 4,
+   "tokens": 7681,
+   "cache_read": 6839,
+   "cost": 0.0059,
+   "seconds": 4.5,
+   "cited": [],
+   "abstained": true,
+   "kept": [],
+   "dropped": [],
+   "tool_calls": 6
+  },
+  {
+   "id": "q9",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 5436,
+   "cache_read": 5066,
+   "cost": 0.0037,
+   "seconds": 5.4,
+   "cited": [],
+   "abstained": true,
+   "kept": [],
+   "dropped": [],
+   "tool_calls": 4
+  }
+ ]
+}
