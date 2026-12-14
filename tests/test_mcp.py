@@ -70,6 +70,10 @@ class HandleTests(unittest.TestCase):
                 {"date": "2026-09-17", "quote": "Fell down the stairs"}]},
         ]})
         self.assertEqual([len(c["citations"]) for c in out["kept"]], [2])
+        # A relation to an uncited entry comes back as a mark the client can show.
+        out2 = self.s.call("check_claims", {"claims": [{"statement": "Later, walked without the stick", "citations": [
+            {"date": "2026-10-01", "quote": "Walked to the park and back without the stick"}]}]})
+        self.assertEqual(out2["kept"][0]["code_check"]["kind"], "relation")
         self.assertEqual(out["dropped"][0]["reason"], "citation 2: quote not found in the cited entry")
 
     def test_attention_entries_come_from_code(self):

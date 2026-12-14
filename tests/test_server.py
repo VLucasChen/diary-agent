@@ -175,6 +175,12 @@ class ServerTests(_ApiCase):
         self.reports.unlink()
         self.assertEqual(self.review(client, body["id"], ["approve"]).status_code, 200)
 
+    def test_code_mark_is_flagged_without_a_judge(self):
+        later = {"statement": "Later the physio added single leg raises.", "date": "2026-09-20", "quote": QUOTE}
+        body = self.ask(self.make(answer_replies([later])), judge=False)
+        self.assertTrue(body["claims"][0]["flagged"])
+        self.assertEqual(body["claims"][0]["code_check"]["kind"], "relation")
+
     def test_flag_comes_from_the_agent_result(self):
         # The server marks exactly the claims Result.flagged returns, so it cannot
         # disagree with the command line about what needs a second look.

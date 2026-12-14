@@ -53,6 +53,13 @@ describe("ClaimCard", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Also on 2026-09-09.");
   });
 
+  it("shows a code mark with its reason, even with the judge off", () => {
+    setup({ claim: claim({ judge: undefined, flagged: true,
+      code_check: { kind: "relation", reason: 'says "later" but cites one entry; the entry it compares with is not cited' } }) });
+    expect(screen.getByText("⚑ Check (code)")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent('Code: says "later" but cites one entry');
+  });
+
   it("says when the judge was off", () => {
     setup({ claim: claim({ judge: undefined }) });
     expect(screen.getByText("Judge off")).toBeInTheDocument();

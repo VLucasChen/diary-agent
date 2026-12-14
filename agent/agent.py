@@ -9,7 +9,7 @@ from .judge import is_flagged, judge_claims
 from .llm import LLM, input_breakdown
 from .safety import attention_entries
 from .tools import ToolBox
-from .verify import verify_claims
+from .verify import dates_named, verify_claims
 
 SYSTEM = """You answer a clinician's questions about ONE patient's recovery diary.
 
@@ -48,9 +48,11 @@ class Result:
 
     @property
     def flagged(self) -> list:
-        """Verified claims the judge says the quotes do not support, or whose "first" or
-        "only" another entry contradicts."""
-        return [c for c in self.claims if "judge" in c and is_flagged(c["judge"])]
+        """Verified claims that need a second look: code marked them (a relation to an
+        uncited entry), or the judge says the quotes do not support them, or another entry
+        contradicts their "first" or "only"."""
+        return [c for c in self.claims
+                if "code_check" in c or ("judge" in c and is_flagged(c["judge"]))]
 
 
 def summarise(name: str, args: dict, out: dict | None) -> str:
@@ -139,7 +141,8 @@ def run_agent(question: str, diary: Diary, llm: LLM, max_steps: int = 8,
     if submitted is not None:
         result.finished = True
         result.note = str(submitted.get("note", ""))
-        result.claims, result.dropped = verify_claims(submitted.get("claims", []), diary, seen_at_submit)
+        result.claims, result.dropped = verify_claims(submitted.get("claims", []), diary, seen_at_submit,
+                                                      exempt_dates=dates_named(question, diary))
         if judge is not None:
             for claim, verdict in zip(result.claims, judge_claims(judge, result.claims, diary)):
                 claim["judge"] = {"verdict": verdict["verdict"], "reason": verdict["reason"]}

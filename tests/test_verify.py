@@ -1,6 +1,6 @@
 import unittest
 
-from agent.verify import MAX_CITATIONS, claim_dates, verify_claims
+from agent.verify import MAX_CITATIONS, claim_dates, dates_named, relation_mark, verify_claims
 from tests.helpers import tiny_diary
 
 SEEN = {"2026-01-01", "2026-01-03"}
@@ -102,6 +102,75 @@ class MultiCitationTests(unittest.TestCase):
         self.assertEqual(kept[0]["note"], "n")
         self.assertNotIn("date", kept[0])
         self.assertNotIn("quote", kept[0])
+
+
+class NamedDateTests(unittest.TestCase):
+    """A statement that names a diary date must cite it."""
+
+    def check(self, statement, *pairs, exempt=()):
+        c = multi(*pairs, statement=statement)
+        return verify_claims([c], tiny_diary(), SEEN, exempt_dates=set(exempt))
+
+    def test_dates_named_resolves_iso_and_spelled_forms(self):
+        d = tiny_diary()
+        self.assertEqual(dates_named("on 2026-01-03 and 2026-01-01", d), {"2026-01-03", "2026-01-01"})
+        self.assertEqual(dates_named("by 3 January the patient walked; on Jan 1st it was swollen", d),
+                         {"2026-01-03", "2026-01-01"})
+        self.assertEqual(dates_named("January 2, 2026 was easier", d), {"2026-01-02"})
+        self.assertEqual(dates_named("an appointment on 2026-03-15", d), set())  # not a diary date: ignored
+
+    def test_naming_an_uncited_date_drops_the_claim(self):
+        kept, dropped = self.check("Swollen on 2026-01-01; walking by 2026-01-03", SWOLLEN)
+        self.assertEqual(kept, [])
+        self.assertEqual(dropped[0]["reason"], "names 2026-01-03 but does not cite it")
+
+    def test_naming_a_cited_date_is_fine(self):
+        kept, _ = self.check("Swollen on 2026-01-01; walking by 3 January", SWOLLEN, WALKED)
+        self.assertEqual(len(kept), 1)
+
+    def test_dates_from_the_question_are_exempt(self):
+        kept, _ = self.check("Between 2026-01-01 and 2026-01-03 pain fell; by 2026-01-03 walking", WALKED,
+                             exempt=("2026-01-01", "2026-01-03"))
+        self.assertEqual(len(kept), 1)
+
+
+class RelationMarkTests(unittest.TestCase):
+    """A single-citation claim that relates to another entry is marked, not dropped."""
+
+    def test_relation_word_with_one_citation_is_marked(self):
+        kept, dropped = verify_claims([multi(WALKED, statement="After the swelling, walked without the stick")],
+                                      tiny_diary(), SEEN)
+        self.assertEqual(dropped, [])
+        self.assertEqual(kept[0]["code_check"]["kind"], "relation")
+        self.assertIn('"after"', kept[0]["code_check"]["reason"])
+
+    def test_word_the_entry_itself_uses_does_not_mark(self):
+        from agent.corpus import Diary, Entry
+        d = Diary("t", (Entry("2026-02-01", 3, 7, "Walked to the shop again, easier than last week."),))
+        kept, _ = verify_claims([{"statement": "Walked to the shop again",
+                                  "citations": [{"date": "2026-02-01", "quote": "Walked to the shop again"}]}],
+                                d, {"2026-02-01"})
+        self.assertNotIn("code_check", kept[0])
+
+    def test_two_citations_are_not_marked(self):
+        kept, _ = verify_claims([multi(SWOLLEN, WALKED, statement="After the swelling, walked without the stick")],
+                                tiny_diary(), SEEN)
+        self.assertNotIn("code_check", kept[0])
+
+    def test_negated_or_search_related_words_do_not_mark(self):
+        for s in ("Walked without the stick. No earlier entry mentions walking.",
+                  "Walked without the stick; searches found no earlier mention.",
+                  "Walked without the stick. Repeated searches found nothing else.",
+                  "Not before this did the patient walk without the stick"):
+            self.assertIsNone(relation_mark(multi(WALKED, statement=s), tiny_diary()), s)
+        for s in ("Before the swelling settled, walked without the stick",
+                  "A few days later walked without the stick",
+                  "After the change, walked without the stick"):
+            self.assertIsNotNone(relation_mark(multi(WALKED, statement=s), tiny_diary()), s)
+
+    def test_no_relation_word_no_mark(self):
+        self.assertIsNone(relation_mark(multi(WALKED, statement="Walked without the stick, tired but pleased"),
+                                        tiny_diary()))
 
 
 if __name__ == "__main__":

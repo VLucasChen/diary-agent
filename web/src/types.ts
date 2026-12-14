@@ -16,6 +16,8 @@ export interface Citation {
 export interface Claim {
   statement: string;
   citations: Citation[];
+  // Code noticed a relation word ("before", "later", "again") with a single citation.
+  code_check?: { kind: string; reason: string };
   judge?: JudgeVerdict;
   flagged: boolean;
 }

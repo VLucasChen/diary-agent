@@ -20,6 +20,8 @@ Metrics, per question and in total:
                       on the trap. The stricter measure (questions with trap_dates only)
   kept / dropped      every verified claim (statement, citations, judge verdict) and every
                       dropped one, so a run can be audited without re-running it
+  code_flagged        verified claims code marked: one citation plus a relation word
+                      ("before", "later", "again") the cited entry does not contain
   flagged             with --judge: verified claims the judge says their quotes do not support,
                       or whose "first" or "only" another entry contradicts
 
@@ -39,7 +41,7 @@ from pathlib import Path
 from agent.agent import run_agent
 from agent.corpus import load_diary
 from agent.embeddings import EmbeddingError, live_embedder
-from agent.judge import check_lines
+from agent.judge import check_lines, is_flagged
 from agent.verify import claim_dates
 from agent.llm import LLMError, estimate_cost, make_llm
 from agent.retrieval import RETRIEVERS
@@ -93,9 +95,12 @@ def score(q: dict, result, seconds: float, model: str = "") -> dict:
         row["abstained"] = result.finished and not result.claims
     if q.get("expect_metrics"):
         row["metrics_returned"] = bool(result.metrics)
+    row["code_flagged"] = [{"dates": claim_dates(c), "statement": c["statement"],
+                            "reason": c["code_check"]["reason"]} for c in result.claims if "code_check" in c]
     if any("judge" in c for c in result.claims):
         row["flagged"] = [{"dates": claim_dates(c), "statement": c["statement"],
-                           "checks": check_lines(c)} for c in result.flagged]
+                           "checks": check_lines(c)} for c in result.claims
+                          if "judge" in c and is_flagged(c["judge"])]
         row["judge_tokens"] = result.judge_input_tokens + result.judge_output_tokens
     return row
 
@@ -150,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
               f"cached={r['cache_read']} {r['seconds']}s"
               + (f" trap_cited={r['trap_cited']}" if r.get("trap_cited") else "")
               + (f" trap_only_claims={len(r['trap_only_claims'])}" if r.get("trap_only_claims") else "")
+              + (f" code_flagged={len(r['code_flagged'])}" if r.get("code_flagged") else "")
               + (f" flagged={len(r['flagged'])}" if "flagged" in r else ""))
 
     claims = sum(r["claims"] for r in rows)
@@ -169,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     if any("trap_cited" in r for r in rows):
         summary["trap_cited"] = sum(len(r.get("trap_cited", [])) for r in rows)
         summary["trap_only_claims"] = sum(len(r.get("trap_only_claims", [])) for r in rows)
+    summary["code_flagged"] = sum(len(r["code_flagged"]) for r in rows)
     if args.judge:
         summary["judge_flagged"] = sum(len(r.get("flagged", [])) for r in rows)
         summary["judge_tokens"] = sum(r.get("judge_tokens", 0) for r in rows)

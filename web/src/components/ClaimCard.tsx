@@ -37,10 +37,11 @@ export default function ClaimCard({ claim, index, decision, locked, active, onDe
           </button>
         ))}
 
-        {claim.flagged && j && (
+        {claim.flagged && (claim.code_check || j) && (
           <p className="judge-flag" role="status">
-            {j.verdict === "not_supported" && <>{j.reason}</>}
-            {j.history?.verdict === "contradicted" && <> Other entries: {j.history.reason}</>}
+            {claim.code_check && <>Code: {claim.code_check.reason}. </>}
+            {j?.verdict === "not_supported" && <>{j.reason}</>}
+            {j?.history?.verdict === "contradicted" && <> Other entries: {j.history.reason}</>}
           </p>
         )}
         {j?.verdict === "error" && <p className="muted small">{j.reason}</p>}
@@ -58,7 +59,7 @@ export default function ClaimCard({ claim, index, decision, locked, active, onDe
             ✓ {claim.citations.length > 1 ? `${claim.citations.length} quotes` : "Quote"}
           </span>
           {j?.verdict === "supported" && !claim.flagged && <span className="stamp ok">✓ Judge</span>}
-          {claim.flagged && <span className="stamp warn">⚑ Check</span>}
+          {claim.flagged && <span className="stamp warn">{claim.code_check && !j ? "⚑ Check (code)" : "⚑ Check"}</span>}
           {j?.verdict === "error" && <span className="stamp muted">Judge error</span>}
           {!j && <span className="stamp muted">Judge off</span>}
         </div>

@@ -1,6 +1,7 @@
 import unittest
 
 from agent.agent import run_agent
+from agent.judge import check_lines
 from agent.llm import ScriptedLLM
 from agent.safety import attention_entries
 from tests.helpers import reply, synthetic, tiny_diary, tool_use
@@ -43,6 +44,22 @@ class AgentLoopTests(unittest.TestCase):
         bad = run("Ran a marathon")
         self.assertEqual(bad.claims, [])
         self.assertEqual(bad.dropped[0]["reason"], "citation 2: quote not found in the cited entry")
+
+    def test_code_mark_counts_as_a_flag_and_question_dates_are_exempt(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "search_entries", query="swollen"), tool_use("a2", "search_entries", query="walked stick")),
+            reply(tool_use("b", "submit_answer", claims=[
+                {"statement": "Later the patient walked without the stick",            # relation word, one citation
+                 "citations": [{"date": "2026-01-03", "quote": "Walked without the stick"}]},
+                {"statement": "Between 2026-01-01 and 2026-01-03 it was swollen first",  # dates from the question
+                 "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"}]},
+            ])),
+        ])
+        r = run_agent("How did it go between 2026-01-01 and 2026-01-03?", tiny_diary(), llm)
+        self.assertEqual(len(r.claims), 2)
+        self.assertEqual(len(r.dropped), 0)
+        self.assertEqual([c["statement"][:5] for c in r.flagged], ["Later"])
+        self.assertIn("CHECK: code:", check_lines(r.claims[0])[0])
 
     def test_quote_from_entry_never_retrieved_is_dropped(self):
         llm = ScriptedLLM([reply(tool_use("a", "submit_answer", claims=[

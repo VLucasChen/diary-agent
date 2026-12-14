@@ -53,6 +53,14 @@ class EvalHarnessTests(unittest.TestCase):
         self.assertEqual(row["trap_cited"], ["2026-09-24", "2026-10-08"])      # the loose count
         self.assertEqual(row["trap_only_claims"], ["walked without crutches"])  # the strict one
 
+    def test_code_marks_are_counted_apart_from_judge_flags(self):
+        marked = {**cites("2026-09-09"), "code_check": {"kind": "relation", "reason": "says \"later\""}}
+        judged = {**cites("2026-09-17"), "judge": {"verdict": "not_supported", "reason": "r"}}
+        row = score({"id": "x", "gold_dates": ["2026-09-09"]}, Result(claims=[marked, judged], finished=True), 1.0)
+        self.assertEqual([f["statement"] for f in row["code_flagged"]], ["s"])
+        self.assertEqual(len(row["flagged"]), 1)          # the judge flag only
+        self.assertEqual(row["flagged"][0]["dates"], ["2026-09-17"])
+
     def test_rows_keep_every_claim_for_auditing(self):
         kept = {**cites("2026-09-09"), "judge": {"verdict": "supported", "reason": "r"}}
         r = Result(claims=[kept], dropped=[{"statement": "made up", "reason": "quote not found in the cited entry"}],

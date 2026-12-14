@@ -203,11 +203,14 @@ def is_flagged(verdict: dict) -> bool:
 
 
 def check_lines(claim: dict) -> list[str]:
-    """What to print under a claim for the clinician: every judge result that is not a pass."""
+    """What to print under a claim for the clinician: the code mark, if any, and every
+    judge result that is not a pass."""
+    lines = []
+    if "code_check" in claim:
+        lines.append(f"CHECK: code: {claim['code_check']['reason']}")
     v = claim.get("judge")
     if not v:
-        return []
-    lines = []
+        return lines
     if v["verdict"] != SUPPORTED:
         lines.append(f"CHECK: judge says {v['verdict']}: {v['reason']}")
     h = v.get("history")
