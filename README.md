@@ -169,7 +169,7 @@ flowchart LR
 - **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
   "the model ignored it", and costs nothing to run.
 - **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
-  visible in about 1,600 lines of standard-library Python, MCP server included. The optional web layer (`server/`,
+  visible in about 1,700 lines of standard-library Python, MCP server included. The optional web layer (`server/`,
   `web/`) has its own dependencies; the agent package does not.
 
 ## Evaluation
@@ -551,7 +551,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 175 tests, no network (22 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 175 tests, no network (23 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
