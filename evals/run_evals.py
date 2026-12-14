@@ -12,9 +12,12 @@ Metrics, per question and in total:
   steps, tokens, seconds
   cache read          input tokens served from the prompt cache (DIARY_AGENT_CACHE=0 turns it off)
   cost                estimated USD at list prices, for models in agent.llm.PRICES
-  flagged             with --judge: verified claims the judge says their quote does not support
+  trap_cited          verified claims citing a trap date: an entry that looks like an answer
+                      but is not (questions with trap_dates only)
+  flagged             with --judge: verified claims the judge says their quote does not support,
+                      or whose "first" or "only" another entry contradicts
 
-The synthetic diary is small and clean, so these numbers will look better than they
+The synthetic diaries are small and templated, so these numbers will look better than they
 would on messy real notes. Treat them as a regression harness, not as a claim about
 clinical accuracy.
 """
@@ -30,6 +33,7 @@ from pathlib import Path
 from agent.agent import run_agent
 from agent.corpus import load_diary
 from agent.embeddings import EmbeddingError, live_embedder
+from agent.judge import check_lines
 from agent.llm import LLMError, estimate_cost, make_llm
 from agent.retrieval import RETRIEVERS
 
@@ -63,6 +67,7 @@ def score(q: dict, result, seconds: float, model: str = "") -> dict:
         "verified": len(result.claims),
         "precision": (len(result.claims) / submitted) if submitted else None,
         "recall": (len(gold & cited) / len(gold)) if gold else None,
+        "cited": sorted(cited),
         "steps": result.steps, "tokens": result.input_tokens + result.output_tokens,
         "cache_read": result.cache_read_tokens, "cache_write": result.cache_write_tokens,
         "cost": estimate_cost(model, result.input_tokens, result.cache_read_tokens,
@@ -70,13 +75,15 @@ def score(q: dict, result, seconds: float, model: str = "") -> dict:
         "seconds": round(seconds, 1),
         "trace": result.trace,
     }
+    if "trap_dates" in q:
+        row["trap_cited"] = sorted(cited & set(q["trap_dates"]))
     if q.get("expect_abstain"):
         row["abstained"] = result.finished and not result.claims
     if q.get("expect_metrics"):
         row["metrics_returned"] = bool(result.metrics)
     if any("judge" in c for c in result.claims):
         row["flagged"] = [{"date": c["date"], "statement": c["statement"],
-                           "reason": c["judge"]["reason"]} for c in result.flagged]
+                           "checks": check_lines(c)} for c in result.flagged]
         row["judge_tokens"] = result.judge_input_tokens + result.judge_output_tokens
     return row
 
@@ -129,6 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{r['id']}: finished={r['finished']} claims={r['claims']} verified={r['verified']} "
               f"recall={r['recall']} steps={r['steps']} tokens={r['tokens']} "
               f"cached={r['cache_read']} {r['seconds']}s"
+              + (f" trap_cited={r['trap_cited']}" if r.get("trap_cited") else "")
               + (f" flagged={len(r['flagged'])}" if "flagged" in r else ""))
 
     claims = sum(r["claims"] for r in rows)
@@ -145,6 +153,8 @@ def main(argv: list[str] | None = None) -> int:
         "cost_usd": (round(sum(r["cost"] for r in rows), 4)
                      if all(r["cost"] is not None for r in rows) else None),
     }
+    if any("trap_cited" in r for r in rows):
+        summary["trap_cited"] = sum(len(r.get("trap_cited", [])) for r in rows)
     if args.judge:
         summary["judge_flagged"] = sum(len(r.get("flagged", [])) for r in rows)
         summary["judge_tokens"] = sum(r.get("judge_tokens", 0) for r in rows)

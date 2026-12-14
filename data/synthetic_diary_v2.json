@@ -1,0 +1,258 @@
+{
+  "patient_id": "synthetic-002",
+  "note": "Entirely synthetic knee-recovery diary, the harder v2: medication, negation, typos, repeated events. Not real patient data. See make_synthetic_v2.py.",
+  "entries": [
+    {
+      "date": "2026-09-01",
+      "pain": 7,
+      "mobility": 2,
+      "text": "Slept badly, kept waking when I turned over."
+    },
+    {
+      "date": "2026-09-02",
+      "pain": 8,
+      "mobility": 1,
+      "text": "Took two paracetamol and the codeine before bed. Pain settled to a dull ache."
+    },
+    {
+      "date": "2026-09-03",
+      "pain": 7,
+      "mobility": 3,
+      "text": "Did the ankle pumps and heel slides as shown. Sore but manageable."
+    },
+    {
+      "date": "2026-09-04",
+      "pain": 7,
+      "mobility": 2,
+      "text": "Knee swollen and tight all day. Kept it iced and raised."
+    },
+    {
+      "date": "2026-09-05",
+      "pain": 6,
+      "mobility": 3,
+      "text": "Dressing change went fine. Bit stiff in the morning."
+    },
+    {
+      "date": "2026-09-06",
+      "pain": 7,
+      "mobility": 2,
+      "text": "The codeine is making me constipated and foggy headed."
+    },
+    {
+      "date": "2026-09-07",
+      "pain": 7,
+      "mobility": 2,
+      "text": "Short shuffle round the flat with the frame. Leg felt heavy."
+    },
+    {
+      "date": "2026-09-08",
+      "pain": 6,
+      "mobility": 3,
+      "text": "Rested most of the day with the leg raised."
+    },
+    {
+      "date": "2026-09-09",
+      "pain": 7,
+      "mobility": 3,
+      "text": "Parcetamol didnt touch the pain tonight, knee achy and hot."
+    },
+    {
+      "date": "2026-09-10",
+      "pain": 7,
+      "mobility": 3,
+      "text": "Slept badly, kept waking when I turned over."
+    },
+    {
+      "date": "2026-09-11",
+      "pain": 6,
+      "mobility": 3,
+      "text": "GP switched me from codeine to ibuprofen 400mg three times a day with food."
+    },
+    {
+      "date": "2026-09-12",
+      "pain": 7,
+      "mobility": 4,
+      "text": "Did the ankle pumps and heel slides as shown. Sore but manageable."
+    },
+    {
+      "date": "2026-09-13",
+      "pain": 6,
+      "mobility": 5,
+      "text": "Rested most of the day with the leg raised."
+    },
+    {
+      "date": "2026-09-14",
+      "pain": 5,
+      "mobility": 4,
+      "text": "No swelling today and no heat around the scar."
+    },
+    {
+      "date": "2026-09-15",
+      "pain": 5,
+      "mobility": 4,
+      "text": "Walked up and down the hallway a few times with the crutches."
+    },
+    {
+      "date": "2026-09-16",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Slipped in the shower but grabbed the rail. No harm done, just a fright."
+    },
+    {
+      "date": "2026-09-17",
+      "pain": 6,
+      "mobility": 5,
+      "text": "Stiff first thing then loosened up after a warm shower."
+    },
+    {
+      "date": "2026-09-18",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Forgot the midday ibuprofen and the knee throbbed by evening."
+    },
+    {
+      "date": "2026-09-19",
+      "pain": 5,
+      "mobility": 5,
+      "text": "Tired by the afternoon, had a nap after lunch."
+    },
+    {
+      "date": "2026-09-20",
+      "pain": 6,
+      "mobility": 3,
+      "text": "Low today. I feel like a burden on everyone and can't see the point of any of this."
+    },
+    {
+      "date": "2026-09-21",
+      "pain": 5,
+      "mobility": 5,
+      "text": "Did the exercise sheet twice today. Bending is getting a bit easier."
+    },
+    {
+      "date": "2026-09-22",
+      "pain": 6,
+      "mobility": 4,
+      "text": "Knee swollen again after standing at the sink too long."
+    },
+    {
+      "date": "2026-09-23",
+      "pain": 5,
+      "mobility": 5,
+      "text": "Stiff first thing then loosened up after a warm shower."
+    },
+    {
+      "date": "2026-09-24",
+      "pain": 5,
+      "mobility": 5,
+      "text": "Walked to the corner shop with one crutch. Slow going."
+    },
+    {
+      "date": "2026-09-25",
+      "pain": 5,
+      "mobility": 6,
+      "text": "Did the exercise sheet twice today. Bending is getting a bit easier."
+    },
+    {
+      "date": "2026-09-26",
+      "pain": 4,
+      "mobility": 5,
+      "text": "Cut the ibuprofen down to the morning dose only."
+    },
+    {
+      "date": "2026-09-27",
+      "pain": 5,
+      "mobility": 5,
+      "text": "Walked up and down the hallway a few times with the crutches."
+    },
+    {
+      "date": "2026-09-28",
+      "pain": 5,
+      "mobility": 5,
+      "text": "Tired by the afternoon, had a nap after lunch."
+    },
+    {
+      "date": "2026-09-29",
+      "pain": 4,
+      "mobility": 6,
+      "text": "Climed the stairs to the bedroom with out holding the banister."
+    },
+    {
+      "date": "2026-09-30",
+      "pain": 4,
+      "mobility": 6,
+      "text": "Nearly tripped on the rug in the hall, but the knee held."
+    },
+    {
+      "date": "2026-10-01",
+      "pain": 5,
+      "mobility": 6,
+      "text": "A bit sore at the end of the day but eased by evening."
+    },
+    {
+      "date": "2026-10-02",
+      "pain": 4,
+      "mobility": 7,
+      "text": "Longer walk around the block today, felt steadier."
+    },
+    {
+      "date": "2026-10-03",
+      "pain": 3,
+      "mobility": 7,
+      "text": "Walked to the shop and back without any crutches."
+    },
+    {
+      "date": "2026-10-04",
+      "pain": 3,
+      "mobility": 8,
+      "text": "Longer walk around the block today, felt steadier."
+    },
+    {
+      "date": "2026-10-05",
+      "pain": 3,
+      "mobility": 7,
+      "text": "Stopped the ibuprofen altogether. Paracetamol only if I need it."
+    },
+    {
+      "date": "2026-10-06",
+      "pain": 3,
+      "mobility": 8,
+      "text": "Told the physio I'm not giving up on the cycling goal."
+    },
+    {
+      "date": "2026-10-07",
+      "pain": 3,
+      "mobility": 8,
+      "text": "Took the dog round the block with my neighbour."
+    },
+    {
+      "date": "2026-10-08",
+      "pain": 3,
+      "mobility": 8,
+      "text": "Walked to the shop and back again without crutches, easier than last week."
+    },
+    {
+      "date": "2026-10-09",
+      "pain": 3,
+      "mobility": 8,
+      "text": "Did the full set of exercises and added a few more reps."
+    },
+    {
+      "date": "2026-10-10",
+      "pain": 3,
+      "mobility": 8,
+      "text": "Needed one paracetamol after the long walk, otherwise nothing."
+    },
+    {
+      "date": "2026-10-11",
+      "pain": 4,
+      "mobility": 7,
+      "text": "Longer walk around the block today, felt steadier."
+    },
+    {
+      "date": "2026-10-12",
+      "pain": 3,
+      "mobility": 7,
+      "text": "Took the dog round the block with my neighbour."
+    }
+  ]
+}

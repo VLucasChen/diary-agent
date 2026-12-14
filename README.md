@@ -57,8 +57,14 @@ tested and measured.*
   `check_claims` tool that applies the same verifier.
 - **Prompt caching cut cost by 45%** on the questions that ran the same steps with and without it, at the same
   token count; cache reads and an estimated dollar cost are reported per question.
-- **105 offline tests, mutation-checked**, with a scripted stand-in model and mocked HTTP, so the loop, verification,
-  judge, review, MCP server, tracing and both API adapters are tested without a key.
+- **A review page for clinicians** (React + TypeScript over a small FastAPI layer): claims with their quotes, a
+  timeline of the diary showing which days an answer rests on, and sign-off. It calls the same agent and review code
+  as the command line; the agent itself stays standard-library Python.
+- **A second, harder diary** with drug names and doses, typos, negation, repeated events and keyword-list misses,
+  built to break what the first one could not. Embeddings still beat BM25 and the hybrid on it.
+- **142 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+  verification, judge, review, MCP server, web API, tracing and both API adapters are tested without a key; the web
+  page adds 34 component tests and 4 end-to-end tests in a browser.
 
 ## What it looks like
 
@@ -107,9 +113,12 @@ flowchart LR
    entry (ignoring case and whitespace, at least 8 characters). Failures are dropped with a reason.
 4. Safety flags and pain statistics are added from code and shown as returned.
 5. Optionally (`--judge`), a second model call reads each kept claim's entry, quote and statement and marks claims
-   the quote does not support. Marked claims stay in the answer with the judge's reason.
+   the quote does not support. A claim that says "first", "earliest" or "the only time" gets a second call that
+   shows the judge the other entries that matter (earlier ones, or all of them) and asks whether any describes the
+   same event. Marked claims stay in the answer with the judge's reason.
 6. Optionally (`--review report.json`), a clinician approves or rejects each claim and then releases the report.
-   Only approved claims are saved, with the reviewer's name and time. Stopping, or not releasing, saves nothing.
+   Approved claims are released as the answer; rejected ones are kept apart, with the reviewer's reason, as a
+   record. The report carries the reviewer's name and time. Stopping, or not releasing, saves nothing.
 
 | Piece | File | Job |
 |---|---|---|
@@ -118,7 +127,7 @@ flowchart LR
 | Retrieval | [`agent/retrieval.py`](agent/retrieval.py) | BM25 with light stemming, written from scratch; embedding and hybrid (RRF) indexes |
 | Verification | [`agent/verify.py`](agent/verify.py) | Keeps a claim only if its date was retrieved and its quote is verbatim |
 | Judge | [`agent/judge.py`](agent/judge.py) | Second model call: does the quote support the statement? Flags, never deletes |
-| Review | [`agent/review.py`](agent/review.py) | Clinician approves each claim, then releases; only approved claims are saved |
+| Review | [`agent/review.py`](agent/review.py) | Clinician approves or rejects each claim, then releases; only approved claims are released as the answer |
 | MCP server | [`agent/mcp_server.py`](agent/mcp_server.py) | The same tools over MCP (JSON-RPC on stdio), plus `check_claims` |
 | Safety flags | [`agent/safety.py`](agent/safety.py) | Finds worrying entries by keyword, shown verbatim |
 | Model client | [`agent/llm.py`](agent/llm.py) | Claude and Gemini over plain HTTPS behind one interface; prompt caching, cost estimate |
@@ -148,12 +157,13 @@ flowchart LR
   to the end of the conversation let step N read what step N-1 sent at a tenth of the price or less. Token totals
   still count cached input, so they stay comparable with the uncached runs below; `DIARY_AGENT_CACHE=0` turns it off.
 - **MCP serves tools, not guarantees.** Over MCP the client runs its own model and loop, so this server cannot force
-  verification; it offers `check_claims`, scoped to what it has returned in that session, and says in its
-  instructions to use it. Inside `agent.agent`, code enforces the same rule.
+  verification; it offers `check_claims`, scoped to everything it has returned since it started (the whole
+  session, not one question: the server cannot see where a question ends), and says in its instructions to use it. Inside `agent.agent`, code enforces the same rule.
 - **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
   "the model ignored it", and costs nothing to run.
 - **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
-  visible in about 1,400 lines of standard-library Python, MCP server included.
+  visible in about 1,500 lines of standard-library Python, MCP server included. The optional web layer (`server/`,
+  `web/`) has its own dependencies; the agent package does not.
 
 ## Evaluation
 
@@ -167,6 +177,8 @@ flowchart LR
 | Judge on labelled claims (28) | 14/14 wrong claims caught, 0/14 false alarms |
 | Judge inside the agent | First run: 2 false alarms, a design bug, fixed; second run: 1 flag, defensible |
 | Prompt caching | Cost −45% at the same token count (6 questions with equal steps) |
+| Harder diary (v2), retrieval | recall@1 on 10 paraphrased or misspelt queries: BM25 0.00, embeddings 0.90, hybrid 0.40 |
+| Harder diary (v2), agent | 14 questions: citation precision 1.0 with every retriever; gold recall BM25 0.955, others 1.0 |
 
 Details, method and caveats for each follow.
 
@@ -306,6 +318,68 @@ price from the token counts, not a bill.
 --reviewer "Dr Lee"` wrote a report with the one approved claim (the judge: supported), the reviewer's name and time,
 and the attention entry, which is released without a vote because code found it.
 
+### A harder diary (v2, 2026-12-14)
+
+The first diary is clean on purpose, and every number above was measured on it, so it stays as it is.
+[`data/make_synthetic_v2.py`](data/make_synthetic_v2.py) writes a second synthetic patient over the same six weeks
+(42 entries, 32 distinct texts) with what the first lacks: drug names and doses that must match exactly, a switch, a
+missed dose and stopping; negation ("No swelling today"); typos ("Parcetamol", "Climed", "with out"); an event that
+happens twice, for a "first" question; a slip and a near trip but no fall; and two deliberate safety-keyword errors,
+low mood the list misses and a positive "not giving up" it flags. 14 questions, 3 of them with trap dates (entries
+that look like an answer but are not), and 33 retrieval queries. `tests/test_data_v2.py` checks that each planted
+case is really in the file.
+
+**Retrieval only.** `python3 -m evals.retrieval_eval --diary data/synthetic_diary_v2.json --questions
+evals/questions_v2.json --queries evals/retrieval_queries_v2.json`, from the committed embedding cache:
+
+| Retriever | Queries | recall@1 | recall@5 | MRR |
+|---|---|---|---|---|
+| BM25 | overlap (23) | 0.78 | 1.00 | 0.88 |
+| BM25 | no overlap (10) | 0.00 | 0.00 | 0.00 |
+| Embeddings | overlap (23) | 1.00 | 1.00 | 1.00 |
+| Embeddings | no overlap (10) | 0.90 | 1.00 | 0.93 |
+| Hybrid (RRF) | overlap (23) | 1.00 | 1.00 | 1.00 |
+| Hybrid (RRF) | no overlap (10) | 0.40 | 1.00 | 0.61 |
+
+- **The prediction was wrong.** Exact drug names and doses were expected to be where BM25, and so the hybrid, would
+  win. Embeddings put the right entry first for "ibuprofen 400mg" too, and found misspelt queries ("ibuprofin",
+  "swolen knee") and the misspelt entry that BM25 cannot. With 42 entries a rare drug name is distinctive to an
+  embedding as well; separating "200mg" from "400mg" across many documents is a test this diary does not have.
+- **The hybrid finds everything in the top 5 but often not first**, for the same reason as on the first diary: BM25
+  ranks entries that only share a word above the answer.
+
+**Inside the agent.** `python3 -m evals.run_evals --judge --diary data/synthetic_diary_v2.json --questions
+evals/questions_v2.json`, once per retriever, `claude-sonnet-5-5`:
+
+| | BM25 | Embeddings | Hybrid |
+|---|---|---|---|
+| Citation precision | 1.0 | 1.0 | 1.0 |
+| Gold recall (11 questions) | 0.955 | 1.0 | 1.0 |
+| Abstain questions refused (2) | 2 | 2 | 2 |
+| Tokens / estimated cost | 69,987 / $0.104 | 75,723 / $0.114 | 65,815 / $0.107 |
+| Claims flagged by the judge | 3 | 2 | 2 |
+
+- **The agent made up for weak retrieval, at a price.** Retrieval alone, BM25 finds nothing for "side effects" (v03)
+  or a missed dose (v05); in the agent both were answered, because the model kept rewording. For v03 it searched
+  "side effects", found nothing, guessed drug names and reached the 09-06 codeine entry. That question took 8,394
+  tokens with BM25 and 4,503 with embeddings. BM25's one miss was v10: "slip" did not match "Slipped", so it found one
+  of the two near falls.
+- **All 7 flags were the same kind,** a true claim that used a second entry or a computed number while citing one
+  entry. "The first walk to the shop without crutches was 2026-10-03; earlier, on 2026-09-24, the patient still used a
+  crutch" cites only 10-03, so its quote does not support the second half. By the rule the judge applies (the quote
+  must support the whole statement) these flags are right, but to a clinician they are noise. A claim that rests on
+  two entries cannot cite both yet; see the roadmap.
+- **The "first" check ran live here for the first time.** The v09 claims say "first" or "earliest", so each run sent
+  them to the history check; none was flagged, and each claim named the right entry (10-03, not the second walk on
+  10-08). So it has run, but it has not yet been seen catching a wrong "first".
+- **Traps not measured in these runs.** They did not record which dates each claim cited, so whether a trap entry
+  ("No swelling today", the second shop walk, the flagged positive entry) was cited is not known from the files.
+  `run_evals` now records cited dates and counts `trap_cited`; the next run will measure it.
+- **One run each.** The token totals differ by about 10%, which is within what run-to-run variation has shown here.
+- **Keyword safety list.** On every run the page's "Needs attention" list showed the positive 10-06 entry and missed
+  the 09-20 low-mood entry, as designed; asked directly (v11), the model found 09-20. The keyword list flags what it
+  matches and nothing else.
+
 ### Retrieval only, no model
 
 #### BM25 vs embeddings vs hybrid
@@ -360,11 +434,14 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 105 tests, no network
+python3 -m unittest discover -s tests -t .      # 142 tests, no network (22 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
 ```
+
+Every evaluation takes `--diary` and `--questions` (and the retrieval one `--queries`) to run on the harder diary:
+`data/synthetic_diary_v2.json`, `evals/questions_v2.json`, `evals/retrieval_queries_v2.json`.
 
 With a live model, set the key in your own shell and never commit it:
 
@@ -394,6 +471,15 @@ Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_
 Gemini free tier, `--pause 10` spaces out questions, and 429 responses are retried after the delay the server
 suggests.
 
+### As a web page
+
+```bash
+cd web && npm install && npm run dev:demo       # recorded answers, no server and no key
+```
+
+The live version runs the FastAPI layer (`pip install -r server/requirements.txt`, then `uvicorn server.app:app`)
+beside the dev server; see [`web/README.md`](web/README.md) for both, the API and the tests.
+
 ### As an MCP server
 
 ```bash
@@ -415,28 +501,33 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 
 | Layer | Choice |
 |---|---|
-| Language | Python 3.10+, standard library only |
+| Language | Python 3.10+, standard library only (the agent); TypeScript for the web page |
 | Models | Anthropic Messages API and Google Gemini `generateContent` / `batchEmbedContents`, called over raw HTTPS with `urllib` |
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
 | Checking | String verification in code; optional second-model judge; clinician sign-off before anything is saved |
 | Interop | MCP server over stdio (JSON-RPC 2.0), written from the spec with no SDK |
+| Web | React + TypeScript + Vite page over a FastAPI layer that calls the same agent and review functions |
 | Retrieval | BM25 written from scratch (light stemming, date filters); Gemini embeddings with cosine similarity; hybrid by reciprocal rank fusion. No vector database: the vectors are a Python list |
 | Evaluation | Gold-date questions, abstention and computed-metric checks; recall@k and MRR for retrieval; judge catch and false-alarm rates on labelled claims |
 | Observability | Per-step trace (latency, tokens and cache reads, tool arguments and outcomes, step-limit and early-stop markers) saved with each evaluation |
 | Cost | Prompt caching (system prompt plus moving conversation breakpoint); per-question cost estimate at list prices |
-| Quality | `unittest` with a scripted model and mocked HTTP, mutation-checked; GitHub Actions on Python 3.10 and 3.13 |
+| Quality | `unittest` with a scripted model and mocked HTTP, mutation-checked; Vitest and Playwright for the page; GitHub Actions on Python 3.10 and 3.13 and Node 22 |
 
 ## Status and limitations
 
-- **Small, clean, synthetic data.** 42 templated entries (19 distinct texts), 9 agent questions and 33 retrieval
-  queries. Real notes have typos, negation ("no swelling today") and near-duplicate events, so expect lower scores
-  on them.
+- **Small, synthetic data.** Two diaries of 42 templated entries (19 and 32 distinct texts), 9 and 14 agent
+  questions, 33 retrieval queries each. The second adds typos, negation and repeated events, but they were planted
+  by the person who built the system, who also wrote the queries; real notes will fail in ways nobody planned.
 - **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
   statement; a real quote attached to a wrong claim passes it. The judge exists for this, but it is off by default,
   only flags, and is itself a model.
 - **The judge's labelled cases were written by the person who built it,** and the first live run inside the agent
   showed what that misses. 28 cases and one model, run once; a perfect score means no failure was seen on them, not
   that the judge has none.
+- **The "first" and "only" check has run live only on claims that were right.** On the harder diary it checked the
+  v09 claims in three runs and flagged none, correctly; it has not yet been seen catching a wrong "first". Its word
+  list is matched loosely, so some claims get an extra call they do not need. The labelled-case numbers and the
+  first diary's agent numbers are from before it.
 - **The agent still searches with BM25 by default.** With embeddings and with the hybrid it gave the same answers
   (runs 4 and 5, one run each of 9 questions); embeddings used fewer tool calls at the same cost, the hybrid used more
   tokens. BM25 needs no key and no network, and nothing here shows either alternative is worth that dependency yet.
@@ -446,7 +537,8 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   dashboards, alerts or production logs.
 - **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to
   a logged-in user and keep the record somewhere tamper-evident.
-- No persistence beyond the review file, one patient per run, English only, command line and MCP only.
+- No persistence beyond the review file, one patient per run, English only. The web page keeps unreviewed answers
+  in memory and has no login.
 
 ## Roadmap
 
@@ -454,14 +546,16 @@ In order of what they would change:
 
 1. **Judge cases from someone else.** Claims labelled by a person who did not build the judge, including claims
    drawn from real agent output, which is where its one design bug was found.
-2. **Harder data.** Entries with typos, negation ("no swelling today") and similar events on different dates, with
-   questions that depend on them. The current scores are expected to drop; the point is to see where.
+2. **Claims that cite more than one entry.** "Resumed", "first", "before stopping" are about change, the part a
+   clinician most wants, and need two entries. Today a claim carries one quote, so these are either squeezed into
+   one quote and flagged by the judge (all 7 flags on the harder diary) or left out. Each quote would still have to
+   pass the verifier, and the judge would see every cited entry.
 3. **Repeated runs.** Each configuration was run once. Running each several times would turn "looks like noise" into
-   a measured spread.
+   a measured spread, and would measure the trap questions, which the runs so far did not record.
 4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
    (tokens) and the retrieval evaluation (recall).
-5. **A service boundary.** `run_agent` behind an HTTP endpoint with request logging, so traces become production
-   monitoring rather than local files.
+5. **Monitoring for the web API.** `run_agent` is now behind an HTTP endpoint; request logging and saved traces
+   per request would turn local trace files into production monitoring.
 
 ## Contact
 

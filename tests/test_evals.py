@@ -20,6 +20,14 @@ class EvalHarnessTests(unittest.TestCase):
         row = score(q, r, 1.0)
         self.assertEqual((row["precision"], row["recall"]), (0.5, 0.5))
 
+    def test_trap_dates_cited_are_counted(self):
+        q = {"id": "x", "gold_dates": ["2026-09-04"], "trap_dates": ["2026-09-14"]}
+        r = Result(claims=[{"date": "2026-09-04"}, {"date": "2026-09-14"}], finished=True)
+        row = score(q, r, 1.0)
+        self.assertEqual(row["cited"], ["2026-09-04", "2026-09-14"])
+        self.assertEqual(row["trap_cited"], ["2026-09-14"])
+        self.assertNotIn("trap_cited", score({"id": "y", "gold_dates": []}, r, 1.0))
+
     def test_abstention_requires_finishing_with_no_claims(self):
         q = {"id": "x", "gold_dates": [], "expect_abstain": True}
         self.assertTrue(score(q, Result(finished=True), 0)["abstained"])

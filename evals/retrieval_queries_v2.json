@@ -1,0 +1,26 @@
+[
+  {"id": "k01", "query": "codeine to ibuprofen", "gold_dates": ["2026-09-11"]},
+  {"id": "k02", "query": "ibuprofen 400mg", "gold_dates": ["2026-09-11"]},
+  {"id": "k03", "query": "codeine constipated", "gold_dates": ["2026-09-06"]},
+  {"id": "k04", "query": "stopped the ibuprofen", "gold_dates": ["2026-10-05"]},
+  {"id": "k05", "query": "forgot the ibuprofen", "gold_dates": ["2026-09-18"]},
+  {"id": "k06", "query": "knee swollen", "gold_dates": ["2026-09-04", "2026-09-22"]},
+  {"id": "k07", "query": "stairs without the banister", "gold_dates": ["2026-09-29"]},
+  {"id": "k08", "query": "shop without crutches", "gold_dates": ["2026-10-03", "2026-10-08"]},
+  {"id": "k09", "query": "slipped in the shower", "gold_dates": ["2026-09-16"]},
+  {"id": "k10", "query": "burden on everyone", "gold_dates": ["2026-09-20"]},
+
+  {"id": "p01", "query": "changed to a different painkiller", "gold_dates": ["2026-09-11"]},
+  {"id": "p02", "query": "drowsy and bunged up from the tablets", "gold_dates": ["2026-09-06"]},
+  {"id": "p03", "query": "came off the anti-inflammatories", "gold_dates": ["2026-10-05"]},
+  {"id": "p04", "query": "skipped a tablet", "gold_dates": ["2026-09-18"]},
+  {"id": "p05", "query": "puffy joint", "gold_dates": ["2026-09-04", "2026-09-22"]},
+  {"id": "p06", "query": "went up to the bedroom unaided", "gold_dates": ["2026-09-29"]},
+  {"id": "p07", "query": "almost fell over", "gold_dates": ["2026-09-16", "2026-09-30"]},
+  {"id": "p08", "query": "feeling worthless and down", "gold_dates": ["2026-09-20"]},
+
+  {"id": "t01", "query": "paracetamol didn't help", "gold_dates": ["2026-09-09"]},
+  {"id": "t02", "query": "ibuprofin", "gold_dates": ["2026-09-11", "2026-09-18", "2026-09-26", "2026-10-05"]},
+  {"id": "t03", "query": "swolen knee", "gold_dates": ["2026-09-04", "2026-09-22"]},
+  {"id": "t04", "query": "climbed the stairs without holding on", "gold_dates": ["2026-09-29"]}
+]
