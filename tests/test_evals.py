@@ -16,9 +16,10 @@ class EvalHarnessTests(unittest.TestCase):
 
     def test_shipped_conversations_match_the_shipped_diary(self):
         from evals.run_conversations import load_conversations, validate_conversations
-        convs = load_conversations(ROOT / "evals" / "conversations.json")
-        self.assertEqual(validate_conversations(convs, synthetic()), [])
-        self.assertTrue(all(len(c["turns"]) >= 2 for c in convs))
+        for name in ("conversations.json", "conversations_long.json"):
+            convs = load_conversations(ROOT / "evals" / name)
+            self.assertEqual(validate_conversations(convs, synthetic()), [], name)
+            self.assertTrue(all(len(c["turns"]) >= 2 for c in convs))
 
     def test_validate_catches_a_gold_date_that_does_not_exist(self):
         bad = [{"id": "x", "question": "?", "gold_dates": ["1999-01-01"]}]

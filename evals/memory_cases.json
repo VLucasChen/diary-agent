@@ -1,0 +1,20 @@
+[
+  {"id": "m1",
+   "question": "Did the physiotherapy exercises change, and how did the patient respond?",
+   "rejected": {"statement": "The patient later resumed the exercises, doing the full set with added reps.",
+                "dates": ["2026-10-06"],
+                "note": "nothing in the diary says the exercises had stopped; do not infer a resumption"},
+   "approved": {"statement": "On 2026-09-20 the physio added single leg raises; the patient was sore the next morning but kept going.",
+                "dates": ["2026-09-20"]},
+   "watch_dates": ["2026-10-06", "2026-10-07", "2026-10-08"],
+   "tests": "with the note, claims citing the early-October 'full set' entries should become rarer"},
+  {"id": "m2",
+   "question": "How did pain change between 2026-09-01 and 2026-10-12?",
+   "rejected": {"statement": "At the end of the period (2026-10-12) the patient recorded pain 4 (mobility 8) and drove a short distance.",
+                "dates": ["2026-10-12"],
+                "note": "restating the logged scores adds nothing; the computed numbers are shown separately"},
+   "approved": {"statement": "At the start of the period (2026-09-01) the patient was resting with the leg raised.",
+                "dates": ["2026-09-01"]},
+   "watch_dates": ["2026-10-12"],
+   "tests": "a weaker signal: the note objects to a style, not a fact"}
+]

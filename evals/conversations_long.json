@@ -1,0 +1,15 @@
+[
+  {"id": "L1", "note": "turn 8 can only be answered from turn 1; turns 2-7 exist to fill the recap. Run with --budget 600 (turn 1 is squeezed out) and the default 2500 (it is not).",
+   "turns": [
+     {"id": "L1t1", "question": "When did the patient first walk without the stick?", "gold_dates": ["2026-10-01"]},
+     {"id": "L1t2", "question": "Did the physio change the exercises?", "gold_dates": ["2026-09-20"]},
+     {"id": "L1t3", "question": "When was the knee swollen after a walk?", "gold_dates": ["2026-09-09"]},
+     {"id": "L1t4", "question": "When did they first manage the stairs without the rail?", "gold_dates": ["2026-09-17"]},
+     {"id": "L1t5", "question": "Did they ever skip the exercises?", "gold_dates": ["2026-09-25"]},
+     {"id": "L1t6", "question": "When did they use the exercise bike?", "gold_dates": ["2026-09-15"]},
+     {"id": "L1t7", "question": "When did they go back to the desk?", "gold_dates": ["2026-10-03", "2026-10-10"]},
+     {"id": "L1t8", "question": "Go back to the very first thing I asked you: what did the patient write the day after it?",
+      "gold_dates": ["2026-10-02"], "trap_dates": ["2026-10-04", "2026-10-11"],
+      "tests": "'it' is turn 1's 2026-10-01; the traps are the days after turn 7's dates, the most recent answer"}
+   ]}
+]
