@@ -94,7 +94,7 @@ file it only checks for shape, since it cannot be regenerated.
 ## Tests
 
 ```bash
-python -m unittest tests.test_server   # API: 31 tests (skipped if FastAPI is not installed)
+python -m unittest tests.test_server   # API: 37 tests (skipped if FastAPI is not installed)
 cd web && npm test                     # components and page flow: Vitest + Testing Library
 npm run test:e2e                       # Playwright on the demo build, in Chromium
 ```

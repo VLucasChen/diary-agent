@@ -68,11 +68,11 @@ tested and measured.*
   machine (nothing uploaded) and adds it as an entry. Measured on 60 clips of 10 scripted entries: word error rate
   2 to 4% on synthetic speech in four conditions, 20% on one non-native human speaker reading once, where 7 of 10
   clips lost a negation, number or side; a careful second reading and a model three times the size together got
-  that to 12% and 2 of 10. Fed to the agent, 11 of 15 verified claims quoted a transcription error and 4 quoted the
-  lost phrase itself ("not on the flight" for "not on the flat"); the careful reading cut the word errors by a
-  third and the tainted claims from 11 to 10: the verifier proves a quote is in the transcript,
+  that to 12% and 2 of 10. Fed to the agent (four runs), 11 of 15 verified claims quoted a transcription error and
+  4 to 5 quoted the lost phrase itself ("not on the flight" for "not on the flat"); the careful reading cut the
+  word errors by a third and the tainted claims from 11 to 10: the verifier proves a quote is in the transcript,
   not that the transcript is what was said. Whisper's own confidence does not separate the wrong words, so it is
-  shown, not used as a gate.
+  shown, not used as a gate, and the speaker confirms the transcript before it becomes an entry.
 - **Follow-up questions.** A conversation keeps a recap of the earlier turns (claims and citations, not tool
   results) under a size budget, and an entry retrieved earlier in the session may be cited later. On three
   conversations of three turns, every pronoun ("that", "them", "afterwards", "that day") resolved to the right
@@ -683,12 +683,12 @@ characters, which a question plus a statement nearly fills, so the limit is now 
 Everything above assumes the entry is text the patient typed. A spoken entry has to be transcribed first, and that
 step can be wrong in a way nothing downstream can see: the verifier checks that a quote is in the transcript, so a
 mis-heard word passes it. `--audio` adds that path (whisper.cpp, run locally); this evaluation measures what it
-costs. `python3 -m evals.asr_eval` with `small.en`, then `--agent human` for the last table, then the human clips
-again with `--model` pointing at `medium.en`, after a second reading was added.
+costs. `python3 -m evals.asr_eval` with `small.en`; the human clips again with `--model` pointing at `medium.en`;
+`--agent human` for the last table; `--rescore` and `--agent-runs` for the derived numbers.
 
 **Data.** Ten diary entries written to be spoken ([`evals/asr_script.json`](evals/asr_script.json)), each with
 phrases that flip the meaning if mis-heard: a negation ("no swelling"), a number ("pain 3", "90 degrees"), a date
-("the 15th"), a side ("left knee"), a near-neighbour ("without the stick"). Every entry exists as five clips: macOS
+("the 15th"), a side ("left knee"), a near-neighbour ("without the stick"). Every entry exists as six clips: macOS
 text-to-speech in four conditions (as is; brown noise mixed in; 1.35× speed; a 300–3400 Hz phone band), made by
 [`evals/make_asr_audio.py`](evals/make_asr_audio.py), and one human reading, a single non-native English speaker
 on a phone in a quiet room, twice: a first read at normal pace, and later the same day a careful read, slow and
@@ -696,7 +696,7 @@ deliberate, as someone who has been told the machine mis-hears them would speak.
 a word is lost, the other three clips of the same sentence say whether the condition or the sentence is to blame.
 The two human takes are the only speech here, and the only two conditions that were not manufactured. They are not
 committed (a voice is personal data); their transcripts and scores are, in
-[`results/summaries/asr.json`](results/summaries/asr.json) and the three `asr-human-*.json` files beside it, so the
+[`results/summaries/asr.json`](results/summaries/asr.json) and the `asr-human-*.json` files beside it, so the
 synthetic half can be re-run from a checkout and the human half can be read but not re-run.
 
 **Scoring.** Reference and transcript go through the same normalisation (lower case, punctuation off, hyphens split,
@@ -751,9 +751,10 @@ capacity. "On the **50s**" and "no pain **kid, there is**" needed both: `small.e
 contribution shows on the first read too: it repaired the worst clip entirely (s06, 31% to 0%) and recovered
 "Second follow-up" and "mobility about 5", and was worse on two sentences ("physio" became "freestyle"). The
 confidence table does not improve with either lever: careful read with `medium.en`, 17 wrong words and 150 right,
-flagging below 0.5 catches 7 of the 17 and 9 of the 150. Results in [`asr-human-small.json`](results/summaries/asr-human-small.json) and
-[`asr-human-medium.json`](results/summaries/asr-human-medium.json), transcription only; the agent stage below
-was run on both takes with `small.en` and not with `medium.en`. `large-v3` was not run. Ten clips through `medium.en`
+flagging below 0.5 catches 7 of the 17 and 9 of the 150. Results in
+[`asr-human-small.json`](results/summaries/asr-human-small.json) and
+[`asr-human-medium.json`](results/summaries/asr-human-medium.json), transcription only; the agent stage below was
+run on both takes with `small.en` and not with `medium.en`. `large-v3` was not run. Ten clips through `medium.en`
 took 23 seconds on this laptop, so speed is not the obstacle; the file is 1.5 GB against 470 MB.
 
 **A native-speaker reference.** Nobody else was available to read the script, so the nearest thing to a second
@@ -768,7 +769,7 @@ and not in the repository).
 | This speaker, first read | 20.5% | 14.8% |
 | This speaker, careful read | 13.2% | 11.9% |
 
-The native figure is the same order as the TTS rows, and the gap to the human rows is five to seven times. It is a
+The native figure is the same order as the TTS rows, and the gap to the human rows is four to seven times. It is a
 reference, not a control: different sentences, studio microphones rather than a phone, and audiobook prose rather
 than "pain 3 out of 10". The scorer also makes it slightly pessimistic, as plain WER on this corpus always is: the
 corpus spells numbers out and whisper writes digits, and "eighteen fifty five" against "1855" counts as three
@@ -833,20 +834,20 @@ The runs differ by one or two claims, in where the model cuts a quote (the whole
 exercise on the 50s, heel slides are out, step ups are in", or the half without the date) and how it words a
 statement; the careful read came out identical three times. That is the noise, and the careful read's result is
 outside it: a third fewer word errors and three fewer clips with a lost phrase, and the same number of tainted
-claims at both levels. The model quotes whole sentences, so one wrong word anywhere in the sentence taints the quote, and
-eight of the ten careful transcripts still had one; and it tends to repeat the garbled word while saying it is
-garbled, which is what the statement level counts. Its four critical claims, read by hand: one is a wrong fact
-stated as fact ("glides were taken out", for heel slides); one the model read correctly through the error
-("mobility of about 5 (written as 'above 5')"); two it hedged ("panciters", "ribs", both marked unclear). Between
-one and three of four, depending on how a hedge is scored. An earlier version of the scorer counted a fifth, "Second,
-the follow-up" as a lost "second follow-up"; the phrase check now allows one inserted token, since the meaning
-survives it.
+claims at both levels. The model quotes whole sentences, so one wrong word anywhere in the sentence taints the
+quote, and eight of the ten careful transcripts still had one; and it tends to repeat the garbled word while saying
+it is garbled, which is what the statement level counts. Its four critical claims come from the same four sentences
+in all three runs, read by hand: "glides were taken out" (for heel slides) is stated as fact every time; "panciters"
+and "ribs" are hedged every time, marked unclear or garbled; "mobility above 5" was read through as "about 5" in
+two runs and repeated as written in the third. Between one and three of four, depending on how a hedge is scored.
+An earlier version of the scorer counted a fifth, "Second, the follow-up" as a lost "second follow-up"; the phrase
+check now allows one inserted token, since the meaning survives it.
 
 What this does and does not show: one speaker, two readings, ten sentences, two model sizes, three or four agent
-runs per reading, all `small.en`. It shows
-that the speech path needs its own check, and that neither the verifier, the model's confidence nor Whisper's
-confidence provides it; the transcript has to be confirmed by the person who spoke it before it becomes a source,
-which is why `--audio` now asks before adding it. It does not give an error rate for patients.
+runs per reading, all `small.en`. It shows that the speech path needs its own check, and that neither the verifier,
+the model's confidence nor Whisper's confidence provides it; the transcript has to be confirmed by the person who
+spoke it before it becomes a source, which is why `--audio` and the web page now ask before adding it. It does not
+give an error rate for patients.
 
 ### Retrieval only, no model
 
@@ -998,7 +999,7 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 | Layer | Choice |
 |---|---|
 | Language | Python 3.10+, standard library only (the agent); TypeScript for the web page |
-| Speech | whisper.cpp (`small.en`, and `medium.en` for the size comparison) as a local process, per-word probabilities read from its JSON; WER, critical-phrase and confidence scoring written here; macOS TTS plus ffmpeg for the synthetic clips |
+| Speech | whisper.cpp (`small.en`, and `medium.en` for the size comparison) as a local process, per-word probabilities read from its JSON; WER, critical-phrase and confidence scoring written here; macOS TTS plus ffmpeg for the synthetic clips; in the web page a WAV recorder written in the page (Web Audio, no library) |
 | Models | Anthropic Messages API and Google Gemini `generateContent` / `batchEmbedContents`, called over raw HTTPS with `urllib` |
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
 | Checking | String verification in code; optional second-model judge; clinician sign-off before anything is saved |
