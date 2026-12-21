@@ -64,6 +64,13 @@ tested and measured.*
   as the command line; the agent itself stays standard-library Python.
 - **A second, harder diary** with drug names and doses, typos, negation, repeated events and keyword-list misses,
   built to break what the first one could not. Embeddings still beat BM25 and the hybrid on it.
+- **Spoken entries, and what transcription does to them.** `--audio` transcribes a recording with whisper.cpp on the
+  machine (nothing uploaded) and adds it as an entry. Measured on 50 clips of 10 scripted entries: word error rate
+  2 to 4% on synthetic speech in four conditions, 20% on one non-native human speaker, where 7 of 10 clips lost a
+  negation, number or side. Fed to the agent, 11 of 15 verified claims quoted a transcription error and 4 quoted the
+  lost phrase itself ("not on the flight" for "not on the flat"): the verifier proves a quote is in the transcript,
+  not that the transcript is what was said. Whisper's own confidence does not separate the wrong words, so it is
+  shown, not used as a gate.
 - **Follow-up questions.** A conversation keeps a recap of the earlier turns (claims and citations, not tool
   results) under a size budget, and an entry retrieved earlier in the session may be cited later. On three
   conversations of three turns, every pronoun ("that", "them", "afterwards", "that day") resolved to the right
@@ -117,6 +124,9 @@ flowchart LR
     R -.-> F[Signed-off report]
 ```
 
+0. If the entry was spoken (`--audio`), whisper.cpp transcribes it on this machine first and the transcript is
+   shown, with any word it was unsure of, before it becomes the entry for that day. From here on it is text like
+   any other, which is the risk: a mis-heard word is now a quotable source ([measured below](#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)).
 1. The model gets the question and five tools. It searches the diary (BM25 by default, or embeddings or a hybrid with
    `--retriever`; all with date filters), opens single entries
    and asks for pain statistics for one period or a comparison of two; each entry it sees is recorded.
@@ -218,6 +228,8 @@ flowchart LR
 | Prompt caching | Cost −45% at the same token count (6 questions with equal steps) |
 | Harder diary (v2), retrieval | recall@1 on 10 paraphrased or misspelt queries: BM25 0.00, embeddings 0.90, hybrid 0.40 |
 | Harder diary (v2), agent | 14 questions: citation precision 1.0 with every retriever; gold recall BM25 0.955, others 1.0 |
+| Speech input (whisper.cpp small.en) | WER 1.6–3.5% on 40 synthetic clips; 20.5% on 10 human clips, 7 of which lost a critical phrase |
+| Transcription errors reaching the answer | 11 of 15 verified claims quoted an error; 4 quoted a lost negation, number or side |
 
 Details, method and caveats for each follow.
 
@@ -661,6 +673,91 @@ behaviour the design asks for; two cases, so a statement about this model on thi
 run's note also said the rejection's reason "was cut off in the session context": notes were clipped at 220
 characters, which a question plus a statement nearly fills, so the limit is now 320.
 
+### Speech input: what transcription does to a diary entry (2026-12-21)
+
+Everything above assumes the entry is text the patient typed. A spoken entry has to be transcribed first, and that
+step can be wrong in a way nothing downstream can see: the verifier checks that a quote is in the transcript, so a
+mis-heard word passes it. `--audio` adds that path (whisper.cpp, `small.en`, run locally); this evaluation measures
+what it costs. `python3 -m evals.asr_eval`, then `--agent human` for the last table.
+
+**Data.** Ten diary entries written to be spoken ([`evals/asr_script.json`](evals/asr_script.json)), each with
+phrases that flip the meaning if mis-heard: a negation ("no swelling"), a number ("pain 3", "90 degrees"), a date
+("the 15th"), a side ("left knee"), a near-neighbour ("without the stick"). Every entry exists as five clips: macOS
+text-to-speech in four conditions (as is; brown noise mixed in; 1.35× speed; a 300–3400 Hz phone band), made by
+[`evals/make_asr_audio.py`](evals/make_asr_audio.py), and one human reading, a single non-native English speaker
+on a phone in a quiet room. The TTS matrix gives control: when a word is lost, the other three clips of the same
+sentence say whether the condition or the sentence is to blame. The human clips are the only speech here; one
+speaker, one take each, reading the script for the first time. They are not committed (a voice is personal data);
+their transcripts and scores are, in [`results/summaries/asr.json`](results/summaries/asr.json), so the synthetic
+half can be re-run from a checkout and the human half can be read but not re-run.
+
+**Scoring.** Reference and transcript go through the same normalisation (lower case, punctuation off, hyphens split,
+contractions expanded, number words to digits, ordinal words to `1st`/`15th`), because whisper writes "seven" where
+the script says "7" and that is not an error. Then:
+
+- *WER*, word error rate: substitutions + deletions + insertions over reference words, the standard ASR measure.
+- *Lost critical phrases*: which of the entry's meaning-bearing phrases no longer appear verbatim. WER counts
+  "no" → "the" as one error in sixteen; this says the sentence now means the opposite.
+- *Confidence*: whisper's probability for every word (the lowest of its sub-word tokens), against whether the
+  alignment marks that word wrong.
+
+| Condition | Clips | Mean WER | Clips with any error | Clips that lost a critical phrase |
+|---|---|---|---|---|
+| TTS, clean | 10 | 1.6% | 3 | 1 |
+| TTS, noise | 10 | 2.3% | 4 | 1 |
+| TTS, 1.35× speed | 10 | 1.7% | 3 | 1 |
+| TTS, phone band | 10 | 3.5% | 4 | 2 |
+| **Human, non-native** | 10 | **20.5%** | **10** | **7** |
+
+The degradations barely moved the TTS numbers; the speaker did. The one TTS loss that survived all four conditions
+is "Pain **3**" → "Pain **free**" (British "three"), a meaning flip at one error in sixteen words. The human clips
+lost, among others: "No **swelling**" → "No **spelling**", "No **painkillers**" → "no pain **keep theirs**",
+"**left** knee" → "**depth** knee", "on the **15th**" → "on the **50s**", "**Second** follow-up" → "**Si can** follow
+up", "**Felt low**" → "**Filled law**" (the phrase the safety check keys on), "not on the **flat**" → "not on the
+**flight**". Patients include non-native speakers; a model at 2% on studio TTS and 20% on one of them is the
+deployment case, not an outlier.
+
+**Confidence is not a gate.** Whisper's per-word probability, human clips, 31 wrong words and 140 right ones:
+
+| Flag words with p below | Wrong words flagged | Right words flagged |
+|---|---|---|
+| 0.3 | 6 / 31 | 2 / 140 |
+| 0.5 | 16 / 31 | 14 / 140 |
+| 0.7 | 19 / 31 | 26 / 140 |
+| 0.9 | 24 / 31 | 53 / 140 |
+
+No threshold separates them, and the worst errors are confident: "spelling" at 0.985, "pain" (the surviving piece
+of "painkillers") at 0.98, the TTS "free" at 0.84–0.92. The model is sure it heard a word; it is the wrong word.
+So the command line lists words under 0.5 beside the transcript as a hint and removes nothing. The plan had been a
+threshold that keeps low-confidence words out of quotes; these numbers are why it was not built.
+
+**Do the errors reach the answer?** Each human transcript was added to the first diary as the entry for
+2026-10-13 and the agent (Claude Sonnet, BM25) was asked that entry's question. Every kept claim that cites the
+entry is checked against the alignment: *tainted* if its quote covers any transcription error, *critically
+tainted* if it covers the place a critical phrase was lost.
+
+| | |
+|---|---|
+| Claims citing the spoken entry | 15 (all verified: every quote is verbatim in the transcript) |
+| Tainted | 11 |
+| Critically tainted | 4 |
+| Agent cost | 47,483 tokens for 10 questions |
+
+The four critical ones are the point of the exercise. One passed straight through as fact: *"The patient wrote that
+they used the stick on the stairs, not on the flight."* Two the model noticed and said so: it called "No spelling
+today" *"most likely a typo for swelling"* and "the depth knee" *unclear*, which is honest but is a model guessing
+at a transcript the verifier has already blessed. One it read from the garble: *"The entry records pain of 6 and
+mobility of 5. The free text is garbled and appears to mention six and five"*, which happens to be right.
+Elsewhere the model dropped what it could not read ("no pain keep theirs" produced no claim about painkillers; "on
+the 50s" produced no date), so a transcription error more often cost the clinician a fact than fed them a wrong
+one, in these ten. The seven non-critical taints are spelling-level: "exercise" for "exercises", "would" for
+"will", "that evening" for "by the evening".
+
+What this does and does not show: one speaker, ten sentences, one model size, one agent run per clip. It shows
+that the speech path needs its own check, and that neither the verifier, the model's confidence nor Whisper's
+confidence provides it; the transcript has to be confirmed by the person who spoke it before it becomes a source,
+which is what `--audio` prints it for. It does not give an error rate for patients.
+
 ### Retrieval only, no model
 
 #### BM25 vs embeddings vs hybrid
@@ -715,7 +812,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 213 tests, no network (31 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 251 tests, no network (31 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -742,6 +839,22 @@ Ask with a second-model check, then sign the answer off:
 python3 -m agent.cli "Did the physio change the exercises?" --judge \
     --review reports/physio.json --reviewer "Dr Lee"
 ```
+
+A spoken entry, transcribed on this machine and added to the diary for this run, then the question:
+
+```bash
+brew install whisper.cpp                        # or build it; the model is a separate download
+export DIARY_AGENT_WHISPER_MODEL=~/whisper-models/ggml-small.en.bin
+python3 -m agent.cli "Was there any swelling on 2026-10-13?" \
+    --audio entry.wav --audio-date 2026-10-13 --pain 3 --mobility 7
+python3 -m evals.asr_eval --dry-run             # the script and the clips (CI runs this; whisper itself does not run in CI)
+python3 -m evals.asr_eval                       # transcribe the 50 clips and score them
+python3 -m evals.asr_eval --agent human         # then ask the agent about each human transcript (needs a model key)
+```
+
+The transcript is printed first, with any word whisper gave less than 0.5, and the scores are typed, not
+transcribed. The diary file is not changed. whisper-cli reads wav, flac, mp3 and ogg; convert anything else first
+(`ffmpeg -i in.m4a -ac 1 -ar 16000 out.wav`).
 
 `agent.cli` takes `--trace` to print the same for a single question. Both take `--retriever bm25|embed|hybrid`
 (default `bm25`). Anything but `bm25` embeds each search query live, so it needs `GEMINI_API_KEY` even when Claude
@@ -787,6 +900,7 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 | Layer | Choice |
 |---|---|
 | Language | Python 3.10+, standard library only (the agent); TypeScript for the web page |
+| Speech | whisper.cpp (`small.en`) as a local process, per-word probabilities read from its JSON; WER, critical-phrase and confidence scoring written here; macOS TTS plus ffmpeg for the synthetic clips |
 | Models | Anthropic Messages API and Google Gemini `generateContent` / `batchEmbedContents`, called over raw HTTPS with `urllib` |
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
 | Checking | String verification in code; optional second-model judge; clinician sign-off before anything is saved |
@@ -828,6 +942,11 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 - **Follow-ups measured on four conversations**, three short and one of eight turns, three runs each, on the
   clean diary. The eight-turn one was run at three budgets and showed one failure mode, fixed by announcing
   omitted turns; longer histories with several turns gone have not been tried.
+- **Speech was measured on one speaker and one model size.** Ten sentences read once by one non-native speaker,
+  plus TTS; whisper.cpp `small.en` only. Larger Whisper models, other speakers, accents, real patient speech, and
+  the dedicated speech APIs were not tried, so the 20% is "this model on this speaker", not a rate. The speech
+  path is offline and English only; it needs whisper.cpp installed, so CI checks the script and the clips but
+  does not transcribe.
 - **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to
   a logged-in user and keep the record somewhere tamper-evident.
 - Persistence is files under `reports/` (reports, memory, request log, traces); one patient per diary, English
@@ -855,6 +974,11 @@ In order of what they would change:
    from, and that dropped turns are refused honestly. The next question is which turns to keep: a turn the
    clinician cited a claim from is worth more than one that abstained, so the recap could degrade by value rather
    than by age.
+7. **Speech: a bigger model and a second speaker.** The same 10 sentences through `medium.en` or `large-v3` would
+   say how much of the 20% is model size; a second speaker, ideally native, would say how much is the speaker. Then
+   a speaker-confirmation step: the transcript read back before it becomes an entry, since no automatic signal
+   found here separates the wrong words. Real-time (streaming) transcription and text-to-speech are out of scope:
+   both are product features of a voice assistant, not checks on what reaches the clinician.
 
 ## Contact
 

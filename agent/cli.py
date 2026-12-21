@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from .agent import run_agent
-from .corpus import load_diary
+from .corpus import Diary, Entry, load_diary
 from .embeddings import EmbeddingError, live_embedder
 from .judge import check_lines
 from .llm import LLMError, make_llm
@@ -17,8 +17,33 @@ from .session import Session
 from .retrieval import RETRIEVERS
 from .review import review, terminal_ask, terminal_confirm
 from .trace import format_trace
+from .transcribe import TranscribeError, transcribe
+
+LOW_CONFIDENCE = 0.5  # words whisper gave less than this are listed, not hidden
 
 DEFAULT_DIARY = Path(__file__).resolve().parent.parent / "data" / "synthetic_diary.json"
+
+
+def add_spoken_entry(diary: Diary, audio: str, date: str, pain: int, mobility: int) -> Diary:
+    """Transcribe one audio file and return a diary with it as the entry for `date`.
+
+    The transcript is printed first, with any low-confidence words, because from here on the
+    pipeline treats it as what the patient wrote: the verifier will prove quotes come from
+    this text, not that this text is what was said. The diary file on disk is not changed.
+    """
+    if diary.by_date(date) is not None:
+        raise ValueError(f"the diary already has an entry for {date}")
+    t = transcribe(audio)
+    if not t.text:
+        raise ValueError(f"whisper heard no words in {audio}")
+    print(f"TRANSCRIBED ({t.model}) as the entry for {date}, pain {pain}, mobility {mobility}:")
+    print(f"  \"{t.text}\"")
+    low = t.low_confidence(LOW_CONFIDENCE)
+    if low:
+        print(f"  low-confidence words (p < {LOW_CONFIDENCE}): "
+              + ", ".join(f"{w.text} ({w.p:.2f})" for w in low))
+    print("  Check this against what was said; quotes below can only be as right as this text.\n")
+    return Diary(diary.patient_id, diary.entries + (Entry(date, pain, mobility, t.text),))
 
 
 def print_result(r, show_attention: bool = True) -> None:
@@ -69,9 +94,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--memory", default=str(DEFAULT_DIARY.parent.parent / "reports" / "memory.json"),
                     help="earlier reviewers' decisions, recalled as hints and recorded on release")
     ap.add_argument("--no-memory", action="store_true", help="neither recall nor record")
+    ap.add_argument("--audio", metavar="FILE",
+                    help="a spoken entry (wav/flac/mp3/ogg): transcribe it with whisper.cpp and add it to the diary "
+                         "for this run as the entry for --audio-date, then answer the question")
+    ap.add_argument("--audio-date", metavar="YYYY-MM-DD", help="date of the spoken entry")
+    ap.add_argument("--pain", type=int, help="pain score 0-10 logged with the spoken entry")
+    ap.add_argument("--mobility", type=int, help="mobility score 0-10 logged with the spoken entry")
     args = ap.parse_args(argv)
     if args.review and not args.reviewer.strip():
         ap.error("--review needs --reviewer NAME (or DIARY_AGENT_REVIEWER)")
+    if args.audio and (not args.audio_date or args.pain is None or args.mobility is None):
+        ap.error("--audio needs --audio-date, --pain and --mobility (the scores are logged, not transcribed)")
+    if args.audio and not all(0 <= s <= 10 for s in (args.pain, args.mobility)):
+        ap.error("--pain and --mobility are 0 to 10")
 
     try:
         llm = make_llm()
@@ -80,6 +115,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     diary = load_diary(args.diary)
+    if args.audio:
+        try:
+            diary = add_spoken_entry(diary, args.audio, args.audio_date, args.pain, args.mobility)
+        except (TranscribeError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
     memory = None if args.no_memory else MemoryStore(args.memory)
     notes = memory.recall(args.question, diary.patient_id) if memory else []
     session = Session(diary, llm, max_steps=args.max_steps, retriever=args.retriever, embedder=embedder,

@@ -5,3 +5,4 @@ results/*
 .env
 reports/
 .venv/
+evals/audio/human/

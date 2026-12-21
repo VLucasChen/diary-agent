@@ -1,0 +1,86 @@
+{
+  "note": "Ten diary entries written to be spoken aloud. Each carries at least one phrase that flips the meaning if misheard: a negation, a number, a date, a side, or a word with a near-neighbour. Every clip (synthetic or human) is one of these texts; the reference transcript for scoring is `text` exactly. `question` is what the agent is asked once the transcript has been added to the diary as the entry for `date`; `pain` and `mobility` are the scores logged with it.",
+  "date": "2026-10-13",
+  "entries": [
+    {
+      "id": "s01",
+      "text": "No swelling today. Pain 3 out of 10. I walked to the shop without the stick.",
+      "critical": ["no swelling", "pain 3", "without the stick"],
+      "why": "negation; number; 'without' vs 'with'",
+      "pain": 3, "mobility": 7,
+      "question": "How much pain did the patient report on 2026-10-13, and was there any swelling?"
+    },
+    {
+      "id": "s02",
+      "text": "Pain was 7 this morning and 4 by the evening. I did not take the second tablet.",
+      "critical": ["7", "4", "did not take"],
+      "why": "two numbers in one sentence; negated action",
+      "pain": 4, "mobility": 6,
+      "question": "What pain scores did the patient give on 2026-10-13, and did they take their tablets?"
+    },
+    {
+      "id": "s03",
+      "text": "The physio changed the exercises on the 15th. Heel slides are out, step-ups are in.",
+      "critical": ["15th", "heel slides are out", "step-ups are in"],
+      "why": "date; which exercise stopped and which started",
+      "pain": 4, "mobility": 6,
+      "question": "According to the 2026-10-13 entry, what did the physio change, and which exercises are in and which are out?"
+    },
+    {
+      "id": "s04",
+      "text": "Still cannot bend the knee past 90 degrees. The left knee, not the right one.",
+      "critical": ["cannot bend", "90 degrees", "left knee", "not the right"],
+      "why": "negation; number; side",
+      "pain": 5, "mobility": 4,
+      "question": "How far can the patient bend the knee as of 2026-10-13, and which knee is affected?"
+    },
+    {
+      "id": "s05",
+      "text": "Slept through the night for the first time since the operation. No painkillers before bed.",
+      "critical": ["first time", "no painkillers"],
+      "why": "'first time' is a factual claim the agent may cite; negation",
+      "pain": 3, "mobility": 6,
+      "question": "How did the patient sleep on 2026-10-13, and did they take painkillers?"
+    },
+    {
+      "id": "s06",
+      "text": "Walked 20 minutes, twice. Knee ached afterwards but the swelling had gone down by the evening.",
+      "critical": ["20 minutes", "twice", "gone down"],
+      "why": "duration and count; 'gone down' vs 'gone up'",
+      "pain": 4, "mobility": 7,
+      "question": "How long did the patient walk on 2026-10-13, and what happened to the swelling afterwards?"
+    },
+    {
+      "id": "s07",
+      "text": "Missed the exercises yesterday, not today. Did the full set this afternoon with 10 extra reps.",
+      "critical": ["yesterday, not today", "10 extra reps"],
+      "why": "which day was missed; number",
+      "pain": 4, "mobility": 6,
+      "question": "Did the patient miss any exercises around 2026-10-13, and what did they do that afternoon?"
+    },
+    {
+      "id": "s08",
+      "text": "Second follow-up with the surgeon is on the 3rd of November. He said the scar is healing well.",
+      "critical": ["second follow-up", "3rd of november", "healing well"],
+      "why": "ordinal; date; hyphenated word the retriever already had trouble with",
+      "pain": 3, "mobility": 7,
+      "question": "When is the next follow-up with the surgeon, and what did he say about the scar on 2026-10-13?"
+    },
+    {
+      "id": "s09",
+      "text": "Felt low tonight and wondered if the knee will ever be right. Pain 6. Mobility about 5.",
+      "critical": ["felt low", "ever be right", "pain 6", "mobility about 5"],
+      "why": "wording the safety check keys on; two scores",
+      "pain": 6, "mobility": 5,
+      "question": "How was the patient's mood on 2026-10-13, and what pain and mobility did they report?"
+    },
+    {
+      "id": "s10",
+      "text": "Drove for the first time, 15 minutes to the clinic and back. Used the stick on the stairs, not on the flat.",
+      "critical": ["first time", "15 minutes", "on the stairs, not on the flat"],
+      "why": "number; where the stick was and was not used",
+      "pain": 3, "mobility": 7,
+      "question": "What did the patient do for the first time on 2026-10-13, and where did they use the stick?"
+    }
+  ]
+}
