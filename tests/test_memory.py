@@ -55,3 +55,19 @@ class MemoryTests(unittest.TestCase):
 
     def test_missing_file_is_an_empty_store(self):
         self.assertEqual(MemoryStore(self.path).recall("anything", "p1"), [])
+
+
+class GenericWordsTests(unittest.TestCase):
+    def test_sharing_only_patient_does_not_recall_a_review(self):
+        import tempfile
+        from pathlib import Path
+        from agent.memory import MemoryStore
+        with tempfile.TemporaryDirectory() as d:
+            store = MemoryStore(Path(d) / "m.json")
+            store.record({"question": "Did the physiotherapy exercises change?", "reviewed_by": "Dr Lee",
+                          "reviewed_at": "2026-12-10T13:10:35+00:00", "approved_claims": [],
+                          "rejected_claims": [{"statement": "s", "citations": [{"date": "2026-10-06", "quote": "q"}],
+                                               "review_note": "n"}]}, "p")
+            self.assertEqual(store.recall("How much does the patient weigh?", "p"), [])
+            self.assertEqual(len(store.recall("Did the patient skip the exercises?", "p")), 1)
+

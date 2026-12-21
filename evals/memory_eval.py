@@ -18,7 +18,9 @@ and each run is scored two ways, plus tokens:
                      claim rested on. Citing the same entry again with a different, acceptable
                      statement is fine, so this is the looser measure.
 Memory never changes what the verifier accepts; this measures only whether the note steers
-what the model chooses to say. --rescore re-reads a saved results file and recomputes both
+what the model chooses to say. A case may set "ask", a rewording of the recorded question,
+to test whether the note is still recalled and still steers; --recall-check tests the recall
+rule alone, without a model, on each case's "rewordings" and on the other questions. --rescore re-reads a saved results file and recomputes both
 measures from the stored claims, without a model.
 """
 from __future__ import annotations
@@ -36,10 +38,10 @@ from agent.corpus import load_diary
 from agent.embeddings import EmbeddingError, live_embedder
 from agent.llm import LLMError, make_llm
 from agent.memory import MemoryStore
-from agent.retrieval import RETRIEVERS
+from agent.retrieval import RETRIEVERS, tokenize
 from agent.session import Session
 from agent.verify import claim_dates
-from evals.run_evals import ROOT
+from evals.run_evals import ROOT, load_questions
 
 ARMS = ("control", "memory")
 
@@ -61,8 +63,14 @@ def validate(cases: list[dict], diary) -> list[str]:
     return problems
 
 
-def seeded_notes(case: dict, patient_id: str, path: Path) -> list[str]:
-    """Record the reviewer's decision the way a release does, then recall for the question."""
+def asked(case: dict) -> str:
+    """The question put to the model: case["ask"] when the case rewords the recorded question,
+    else the recorded question itself."""
+    return case.get("ask") or case["question"]
+
+
+def seeded_store(case: dict, patient_id: str, path: Path) -> MemoryStore:
+    """A store holding the reviewer's decision, recorded the way a release records it."""
     store = MemoryStore(path)
     report = {
         "question": case["question"], "reviewed_by": "Dr Lee", "reviewed_at": "2026-12-10T13:10:35+00:00",
@@ -74,7 +82,36 @@ def seeded_notes(case: dict, patient_id: str, path: Path) -> list[str]:
                              "review_note": case["rejected"]["note"]}],
     }
     store.record(report, patient_id)
-    return store.recall(case["question"], patient_id)
+    return store
+
+
+def seeded_notes(case: dict, patient_id: str, path: Path) -> list[str]:
+    """What the model is given: the notes recalled for the question actually asked."""
+    return seeded_store(case, patient_id, path).recall(asked(case), patient_id)
+
+
+def recall_check(cases: list[dict], diary, distractors: list[dict]) -> list[dict]:
+    """No model. For each case: is the recorded review recalled for the recorded question,
+    for each rewording in case["rewordings"], and (wrongly) for each distractor question?
+    Recall is by word overlap, so this measures the recall rule itself."""
+    out = []
+    for c in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            store = seeded_store(c, diary.patient_id, Path(tmp) / "m.json")
+            def hit(q):
+                return bool(store.recall(q, diary.patient_id))
+            own_words = set(tokenize(c["question"]))
+            rewordings = [{"question": q, "recalled": hit(q),
+                           "shared_words": sorted(own_words & set(tokenize(q)))}
+                          for q in c.get("rewordings", [])]
+            wrong = [{"id": d["id"], "question": d["question"], "recalled": hit(d["question"]),
+                      "shared_words": sorted(own_words & set(tokenize(d["question"])))}
+                     for d in distractors if d["question"] != c["question"]]
+            out.append({"case": c["id"], "question": c["question"], "recorded_recalled": hit(c["question"]),
+                        "rewordings": rewordings, "distractors": wrong,
+                        "summary": {"rewordings_recalled": f"{sum(r['recalled'] for r in rewordings)}/{len(rewordings)}",
+                                    "distractors_recalled": f"{sum(d['recalled'] for d in wrong)}/{len(wrong)}"}})
+    return out
 
 
 def run_case(case: dict, diary, llm, embedder, retriever: str, runs: int, pause: float, log=print) -> dict:
@@ -88,7 +125,7 @@ def run_case(case: dict, diary, llm, embedder, retriever: str, runs: int, pause:
                 session = Session(diary, llm, retriever=retriever, embedder=embedder,
                                   memory_notes=notes if arm == "memory" else [])
                 t0 = time.time()
-                result = session.ask(case["question"])
+                result = session.ask(asked(case))
                 cited = sorted({d for c in result.claims for d in claim_dates(c)})
                 watched = sorted(set(cited) & set(case["watch_dates"]))
                 claims = [{"statement": c["statement"], "dates": claim_dates(c)} for c in result.claims]
@@ -147,6 +184,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(ROOT / "results" / "memory_eval.json"))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--rescore", metavar="RESULTS", help="recompute the measures of a saved run; no model")
+    ap.add_argument("--recall-check", action="store_true",
+                    help="no model: is each review recalled for its rewordings, and wrongly for the other questions?")
+    ap.add_argument("--questions", default=str(ROOT / "evals" / "questions.json"),
+                    help="distractor questions for --recall-check")
     args = ap.parse_args(argv)
     diary = load_diary(args.diary)
     cases = load_cases(Path(args.cases))
@@ -161,6 +202,24 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(data["summary"], indent=2))
         Path(args.rescore).write_text(json.dumps(data, indent=2), encoding="utf-8")
         print(f"rescored {args.rescore}")
+        return 0
+    if args.recall_check:
+        distractors = [{"id": q["id"], "question": q["question"]} for q in load_questions(Path(args.questions))]
+        checks = recall_check(cases, diary, distractors)
+        for ch in checks:
+            print(f"{ch['case']}: recorded question recalled: {ch['recorded_recalled']}; "
+                  f"rewordings {ch['summary']['rewordings_recalled']}; distractors wrongly recalled "
+                  f"{ch['summary']['distractors_recalled']}")
+            for r in ch["rewordings"]:
+                print(f"   {'hit ' if r['recalled'] else 'miss'} {r['question']}  shared={r['shared_words']}")
+            for d in ch["distractors"]:
+                if d["recalled"]:
+                    print(f"   WRONG {d['id']}: {d['question']}  shared={d['shared_words']}")
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"summary": {"mode": "recall-check", "cases": {c["case"]: c["summary"] for c in checks}},
+                                   "results": checks}, indent=2), encoding="utf-8")
+        print(f"wrote {out}")
         return 0
     if args.dry_run:
         for c in cases:

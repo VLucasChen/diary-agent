@@ -20,6 +20,11 @@ from .retrieval import tokenize
 from .verify import claim_dates
 
 MAX_NOTES = 4
+# Words that say nothing about WHICH question was asked: every question about this patient
+# can contain them, so sharing one is not a match. Found by evals/memory_eval.py
+# --recall-check: with "patient" counted, one review was recalled for 7 of 8 unrelated
+# questions.
+GENERIC = frozenset("patient patients write wrote written diary entry entries note notes record".split())
 # Long enough for a question, a rejected statement and its reason: at 220 the reason of a
 # typical rejection was cut off, and the model said so in a live run.
 MAX_NOTE_CHARS = 320
@@ -48,7 +53,7 @@ class MemoryStore:
     def recall(self, question: str, patient_id: str, limit: int = MAX_NOTES) -> list[str]:
         """Notes from the earlier reviews whose questions share the most words with this one.
         Rejections come first within a review: they are the part worth not repeating."""
-        words = set(tokenize(question))
+        words = set(tokenize(question)) - GENERIC
         scored = []
         for rec in self.records:
             if rec["patient_id"] != patient_id:

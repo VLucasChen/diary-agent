@@ -71,6 +71,34 @@ def summarise(rows: list[dict], ks=KS) -> dict:
     }
 
 
+THRESHOLDS = (None, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80)
+
+
+def threshold_sweep(diary, cache, queries: list[dict], abstain: list[dict], limit: int = 10,
+                    thresholds=THRESHOLDS) -> list[dict]:
+    """Embedding search at each similarity threshold: recall@5 (all queries and the
+    no-overlap ones), how many entries a limit-10 search returns on average for the gold
+    queries, and how many for the questions the diary cannot answer (ideally none: that is
+    the "zero results" signal BM25 has and plain embedding search lacks)."""
+    from agent.retrieval import EmbeddingIndex
+    rows = []
+    for t in thresholds:
+        index = EmbeddingIndex(diary, cache, threshold=t)
+        r = evaluate(index, queries)
+        no = [x for x in r["rows"] if x["kind"] == "no-overlap"]
+        returned = [len(index.search(q["query"], limit=limit)) for q in queries]
+        returned_abstain = [len(index.search(q["question"], limit=limit)) for q in abstain]
+        rows.append({"threshold": t,
+                     "recall_at_5": round(r["recall"][5], 3),
+                     "recall_at_5_no_overlap": round(sum(x["hit"][5] for x in no) / len(no), 3) if no else None,
+                     "mrr": round(r["mrr"], 3),
+                     "mean_returned_gold": round(sum(returned) / len(returned), 1),
+                     "mean_returned_abstain": round(sum(returned_abstain) / len(returned_abstain), 1) if returned_abstain else None,
+                     "abstain_with_zero": sum(1 for n in returned_abstain if n == 0),
+                     "misses_at_5": r["misses_at_5"]})
+    return rows
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--questions", default=str(ROOT / "evals" / "questions.json"))
@@ -78,6 +106,8 @@ def main(argv=None) -> int:
     ap.add_argument("--diary", default=str(ROOT / "data" / "synthetic_diary.json"))
     ap.add_argument("--retriever", choices=RETRIEVERS + ("all",), default="all")
     ap.add_argument("--json", help="also write the results to this file")
+    ap.add_argument("--threshold-sweep", action="store_true",
+                    help="embedding search only: recall and entries returned at each similarity threshold")
     args = ap.parse_args(argv)
 
     diary = load_diary(args.diary)
@@ -97,6 +127,27 @@ def main(argv=None) -> int:
         kinds = ("bm25",)
         print("embeddings cache incomplete: reporting BM25 only "
               "(run `python -m evals.build_embeddings` to compare)\n")
+
+    if args.threshold_sweep:
+        if not cached:
+            print("embeddings cache incomplete: the sweep needs the cached query vectors")
+            return 2
+        abstain = [q for q in load_questions(Path(args.questions)) if q.get("expect_abstain")]
+        abstain = [q for q in abstain if cache.has([q["question"]], QUERY)]
+        rows = threshold_sweep(diary, cache, queries, abstain)
+        print(f"{'threshold':<10}{'R@5':<8}{'R@5 no-overlap':<16}{'MRR':<8}{'returned/10 gold':<18}"
+              f"{'returned/10 unanswerable':<26}{'unanswerable with 0':<20}misses")
+        for r in rows:
+            t = "none" if r["threshold"] is None else f"{r['threshold']:.2f}"
+            print(f"{t:<10}{r['recall_at_5']:<8}{r['recall_at_5_no_overlap']!s:<16}{r['mrr']:<8}"
+                  f"{r['mean_returned_gold']:<18}{r['mean_returned_abstain']!s:<26}"
+                  f"{r['abstain_with_zero']}/{len(abstain):<17}{', '.join(r['misses_at_5'])}")
+        if args.json:
+            Path(args.json).write_text(json.dumps({"diary": Path(args.diary).name, "limit": 10,
+                                                   "unanswerable_questions": [q["id"] for q in abstain],
+                                                   "rows": rows}, indent=1), encoding="utf-8")
+            print(f"\nwrote {args.json}")
+        return 0
 
     groups = {"all": None, "overlap": "overlap", "no-overlap": "no-overlap"}
     counts = {g: sum(1 for q in queries if f is None or q["kind"] == f) for g, f in groups.items()}

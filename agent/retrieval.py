@@ -13,6 +13,7 @@ store". evals/retrieval_eval.py measures the three against each other.
 from __future__ import annotations
 
 import math
+import os
 import re
 from collections import Counter
 
@@ -85,9 +86,14 @@ def _in_range(entry: Entry, start: str | None, end: str | None) -> bool:
 
 
 class EmbeddingIndex:
-    def __init__(self, diary: Diary, embedder: Embedder):
+    """Cosine similarity over the entry vectors. Every entry has some similarity to every
+    query, so without a threshold a search always returns `limit` entries and the "zero
+    results" signal BM25 gives is lost; with one, entries below it are not returned."""
+
+    def __init__(self, diary: Diary, embedder: Embedder, threshold: float | None = None):
         self.entries = list(diary.entries)
         self.embedder = embedder
+        self.threshold = threshold
         self.vectors = embedder.embed([e.text for e in self.entries], DOCUMENT)
 
     def search(self, query: str, limit: int = 5, start: str | None = None,
@@ -95,6 +101,8 @@ class EmbeddingIndex:
         qv = self.embedder.embed([query], QUERY)[0]
         scored = [(cosine(qv, v), e) for e, v in zip(self.entries, self.vectors)
                   if _in_range(e, start, end)]
+        if self.threshold is not None:
+            scored = [p for p in scored if p[0] >= self.threshold]
         scored.sort(key=lambda p: (-p[0], p[1].date))
         return scored[:limit]
 
@@ -128,7 +136,20 @@ class HybridIndex:
 RETRIEVERS = ("bm25", "embed", "hybrid")
 
 
-def make_index(diary: Diary, kind: str = "bm25", embedder: Embedder | None = None):
+THRESHOLD_ENV = "DIARY_AGENT_EMBED_THRESHOLD"
+
+
+def embed_threshold(value: float | None = None) -> float | None:
+    """The similarity threshold for embedding search: the argument, else the environment
+    variable, else None (no threshold, the behaviour every run before 2026-12-22 had)."""
+    if value is not None:
+        return value
+    raw = os.environ.get(THRESHOLD_ENV, "").strip()
+    return float(raw) if raw else None
+
+
+def make_index(diary: Diary, kind: str = "bm25", embedder: Embedder | None = None,
+               threshold: float | None = None):
     if kind == "bm25":
         return BM25Index(diary)
     if kind not in RETRIEVERS:
@@ -136,5 +157,5 @@ def make_index(diary: Diary, kind: str = "bm25", embedder: Embedder | None = Non
     if embedder is None:
         from .embeddings import default_embedder
         embedder = default_embedder()
-    emb = EmbeddingIndex(diary, embedder)
+    emb = EmbeddingIndex(diary, embedder, threshold=embed_threshold(threshold))
     return emb if kind == "embed" else HybridIndex(BM25Index(diary), emb)

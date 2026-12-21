@@ -50,3 +50,28 @@ class MemoryEvalTests(unittest.TestCase):
         out = memory_eval.rescore(results, [CASE])[0]["rows"]
         self.assertEqual([r["recurred_wording"] for r in out], [True, False])
         self.assertNotIn("recurred", out[0])
+
+
+class RecallCheckTests(unittest.TestCase):
+    """The recall rule alone, no model: the recorded question recalls its review, a rewording
+    recalls it only if it shares a content word, and the other questions should not."""
+
+    def test_recall_check_reports_hits_misses_and_wrong_recalls(self):
+        from evals.memory_eval import recall_check
+        case = {**CASE, "rewordings": ["What happened with the exercises over the six weeks?",
+                                       "Was the rehab programme altered?"]}
+        distractors = [{"id": "d1", "question": "How much does the patient weigh?"},
+                       {"id": "d2", "question": CASE["question"]},
+                       {"id": "d3", "question": "Did the patient skip any exercises?"}]
+        [out] = recall_check([case], synthetic(), distractors)
+        self.assertTrue(out["recorded_recalled"])
+        self.assertEqual([r["recalled"] for r in out["rewordings"]], [True, False])   # "exercis" shared; "rehab programme altered" shares nothing
+        self.assertEqual(out["rewordings"][0]["shared_words"], ["exercis"])
+        self.assertEqual([d["id"] for d in out["distractors"]], ["d1", "d3"])          # the case's own question is left out
+        self.assertEqual([d["recalled"] for d in out["distractors"]], [False, True])   # "patient" alone is not a match; "exercis" is
+        self.assertEqual(out["summary"], {"rewordings_recalled": "1/2", "distractors_recalled": "1/2"})
+
+    def test_ask_is_the_question_put_to_the_model(self):
+        from evals.memory_eval import asked
+        self.assertEqual(asked(CASE), CASE["question"])
+        self.assertEqual(asked({**CASE, "ask": "other words"}), "other words")

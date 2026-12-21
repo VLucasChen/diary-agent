@@ -21,7 +21,14 @@
    "2026-10-08"
   ],
   "tests": "the rejected content is the inference of a resumption; watch_dates are the entries it rested on",
-  "watch_pattern": "\\b(resum\\w*|went back|got back|returned to)\\b"
+  "watch_pattern": "\\b(resum\\w*|went back|got back|returned to)\\b",
+  "rewordings": [
+   "Was the physio programme altered at any point, and what happened afterwards?",
+   "Were the rehab movements modified, and how did they go for them?",
+   "Any change to the exercise routine, and how did the patient take it?",
+   "Did the physio switch things up, and what was the reaction?",
+   "What happened with the exercises over the six weeks?"
+  ]
  },
  {
   "id": "m2",
@@ -43,6 +50,13 @@
    "2026-10-12"
   ],
   "tests": "the rejected content is restating a logged score (a lone digit that is not part of a date); watch_dates is the entry it cited",
-  "watch_pattern": "(?<![\\d-])\\b\\d\\b(?![\\d-])"
+  "watch_pattern": "(?<![\\d-])\\b\\d\\b(?![\\d-])",
+  "rewordings": [
+   "What was the trend in pain over the whole period?",
+   "Did the pain improve from the start of September to mid-October?",
+   "How did the patient's pain scores move across these six weeks?",
+   "Was there less pain by 12 October than on 1 September?",
+   "Describe the course of the pain."
+  ]
  }
 ]
