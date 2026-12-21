@@ -16,9 +16,10 @@ sentence say whether the condition or the sentence is to blame. TTS speaks too w
 in for a patient, so these clips are reported as synthetic and never as human speech; the
 human clips (recorded by a person reading the same texts) are the other half of the data.
 
-Human recordings go in evals/audio/human/raw/<id>.<any format ffmpeg reads>; --convert-human
-writes evals/audio/human/<id>.flac at 16 kHz mono, which is what whisper.cpp expects. That
-folder is git-ignored: recordings are a person's voice and stay on the machine that made them.
+Human recordings go in evals/audio/human/raw/<id>.<any format ffmpeg reads>, or <id>_<take>
+(s01_b) for a later reading of the same sentence; --convert-human writes
+evals/audio/human/<stem>.flac at 16 kHz mono, which is what whisper.cpp expects. That folder
+is git-ignored: recordings are a person's voice and stay on the machine that made them.
 
 Needs macOS (`say`, `afconvert`) and ffmpeg on PATH. Output is FLAC: lossless, about half
 the size of WAV, and whisper.cpp reads it directly.

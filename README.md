@@ -65,10 +65,12 @@ tested and measured.*
 - **A second, harder diary** with drug names and doses, typos, negation, repeated events and keyword-list misses,
   built to break what the first one could not. Embeddings still beat BM25 and the hybrid on it.
 - **Spoken entries, and what transcription does to them.** `--audio` transcribes a recording with whisper.cpp on the
-  machine (nothing uploaded) and adds it as an entry. Measured on 50 clips of 10 scripted entries: word error rate
-  2 to 4% on synthetic speech in four conditions, 20% on one non-native human speaker, where 7 of 10 clips lost a
-  negation, number or side. Fed to the agent, 11 of 15 verified claims quoted a transcription error and 4 quoted the
-  lost phrase itself ("not on the flight" for "not on the flat"): the verifier proves a quote is in the transcript,
+  machine (nothing uploaded) and adds it as an entry. Measured on 60 clips of 10 scripted entries: word error rate
+  2 to 4% on synthetic speech in four conditions, 20% on one non-native human speaker reading once, where 7 of 10
+  clips lost a negation, number or side; a careful second reading and a model three times the size together got
+  that to 12% and 2 of 10. Fed to the agent, 11 of 15 verified claims quoted a transcription error and 4 quoted the
+  lost phrase itself ("not on the flight" for "not on the flat"); the careful reading cut the word errors by a
+  third and the tainted claims from 11 to 10: the verifier proves a quote is in the transcript,
   not that the transcript is what was said. Whisper's own confidence does not separate the wrong words, so it is
   shown, not used as a gate.
 - **Follow-up questions.** A conversation keeps a recap of the earlier turns (claims and citations, not tool
@@ -691,7 +693,7 @@ deliberate, as someone who has been told the machine mis-hears them would speak.
 a word is lost, the other three clips of the same sentence say whether the condition or the sentence is to blame.
 The two human takes are the only speech here, and the only two conditions that were not manufactured. They are not
 committed (a voice is personal data); their transcripts and scores are, in
-[`results/summaries/asr.json`](results/summaries/asr.json) and the two `asr-human-*.json` files beside it, so the
+[`results/summaries/asr.json`](results/summaries/asr.json) and the three `asr-human-*.json` files beside it, so the
 synthetic half can be re-run from a checkout and the human half can be read but not re-run.
 
 **Scoring.** Reference and transcript go through the same normalisation (lower case, punctuation off, hyphens split,
@@ -731,21 +733,21 @@ checksums verified). Mean WER, and in brackets the clips out of ten that lost a 
 | First read | 20.5% (7) | 14.8% (6) |
 | Careful read | 13.2% (5) | **11.9% (2)** |
 
-Each lever alone gets about a third of the way; together they leave 12% WER, still six times the TTS figure, but
+Each lever alone gets about a third of the way; together they leave 12% WER, still five times the TTS mean, but
 only two meaning flips: "10 extra **ribs**" and "mobility **above** 5". What the careful read fixed and the bigger
 model could not is the list that mattered: "No **spelling**", "the **depth** knee" and "not on the **flight**"
 are right in the second take with either model, so they were the speaker's and the recording's, not the model's
 capacity. "On the **50s**" and "no pain **kid, there is**" needed both: `small.en` still heard "15s" and
 "panciters" on the careful read, `medium.en` put "15th" and "no painkillers" back. The bigger model's own
 contribution shows on the first read too: it repaired the worst clip entirely (s06, 31% to 0%) and recovered
-"Second follow-up" and "mobility about 5", and was worse on two sentences ("physio" became "freestyle"). The confidence table does not improve
-with either lever: careful read with `medium.en`, 17 wrong words and 150 right, flagging below 0.5 catches 7 of
-the 17 and 9 of the 150. Results in [`asr-human-small.json`](results/summaries/asr-human-small.json) and
-[`asr-human-medium.json`](results/summaries/asr-human-medium.json), transcription only; the agent stage was run
-once, on the first read with `small.en`, and not repeated. `large-v3` was not run. Ten clips through `medium.en`
+"Second follow-up" and "mobility about 5", and was worse on two sentences ("physio" became "freestyle"). The
+confidence table does not improve with either lever: careful read with `medium.en`, 17 wrong words and 150 right,
+flagging below 0.5 catches 7 of the 17 and 9 of the 150. Results in [`asr-human-small.json`](results/summaries/asr-human-small.json) and
+[`asr-human-medium.json`](results/summaries/asr-human-medium.json), transcription only; the agent stage below
+was run on both takes with `small.en` and not with `medium.en`. `large-v3` was not run. Ten clips through `medium.en`
 took 23 seconds on this laptop, so speed is not the obstacle; the file is 1.5 GB against 470 MB.
 
-**Confidence is not a gate.** Whisper's per-word probability, `small.en`, human clips, 31 wrong words and 140 right
+**Confidence is not a gate.** Whisper's per-word probability, `small.en`, first read, 31 wrong words and 140 right
 ones:
 
 | Flag words with p below | Wrong words flagged | Right words flagged |
@@ -760,20 +762,22 @@ of "painkillers") at 0.98, the TTS "free" at 0.84–0.92. The model is sure it h
 So the command line lists words under 0.5 beside the transcript as a hint and removes nothing. The plan had been a
 threshold that keeps low-confidence words out of quotes; these numbers are why it was not built.
 
-**Do the errors reach the answer?** Each human transcript was added to the first diary as the entry for
-2026-10-13 and the agent (Claude Sonnet, BM25) was asked that entry's question. Every kept claim that cites the
+**Do the errors reach the answer?** Each human transcript (`small.en`) was added to the first diary as the entry
+for 2026-10-13 and the agent (Claude Sonnet, BM25) was asked that entry's question. Every kept claim that cites the
 entry is checked against the alignment: *tainted* if its quote covers any transcription error, *critically
-tainted* if it covers the place a critical phrase was lost.
+tainted* if it covers the place a critical phrase was lost. The first read was run twice, the second time together
+with the careful read, so the run-to-run noise is visible. Every claim counted here passed the verifier: each quote
+is verbatim in its transcript.
 
-| | |
-|---|---|
-| Claims citing the spoken entry | 15 (all verified: every quote is verbatim in the transcript) |
-| Tainted | 11 |
-| Critically tainted | 4 |
-| Agent cost | 47,483 tokens for 10 questions |
+| | First read, run 1 | First read, run 2 | Careful read |
+|---|---|---|---|
+| Claims citing the spoken entry | 15 | 15 | 14 |
+| Tainted | 11 | 11 | 10 |
+| Critically tainted | 4 | 5 | 5 |
+| Agent cost, 10 questions | 47,483 tokens | 49,639 | 41,820 |
 
-The four critical ones are the point of the exercise. One passed straight through as fact: *"The patient wrote that
-they used the stick on the stairs, not on the flight."* Two the model noticed and said so: it called "No spelling
+Run 1's four critical ones are the point of the exercise. One passed straight through as fact: *"The patient wrote
+that they used the stick on the stairs, not on the flight."* Two the model noticed and said so: it called "No spelling
 today" *"most likely a typo for swelling"* and "the depth knee" *unclear*, which is honest but is a model guessing
 at a transcript the verifier has already blessed. One it read from the garble: *"The entry records pain of 6 and
 mobility of 5. The free text is garbled and appears to mention six and five"*, which happens to be right.
@@ -782,8 +786,19 @@ the 50s" produced no date), so a transcription error more often cost the clinici
 one, in these ten. The seven non-critical taints are spelling-level: "exercise" for "exercises", "would" for
 "will", "that evening" for "by the evening".
 
-What this does and does not show: one speaker, two readings, ten sentences, two model sizes, one agent run per
-clip. It shows
+Run 2 saw the same ten transcripts and differed in one place: this time the model quoted the whole of "The physical
+changed the exercise on the 50s, heel slides are out, step ups are in" instead of the half without the date, which
+made that claim critical. One claim is the noise on these counts. The careful read is the finding: a third fewer
+word errors and two fewer clips with a lost phrase, and the same number of tainted claims. The model quotes whole
+sentences, so one wrong word anywhere in the sentence taints the claim, and eight of the ten careful transcripts
+still had one. Of its five critical claims, one is a wrong fact stated as fact ("glides were taken out", for heel
+slides); one the model read correctly through the error ("mobility of about 5 (written as 'above 5')"); two it
+hedged ("panciters", "ribs", both marked unclear); and one is the scorer's doing, not the model's: "Second, the
+follow-up" fails the verbatim check for "second follow-up" although the meaning is intact, so a correct claim is
+counted critical. Between one and four of five, depending on how a hedge is scored.
+
+What this does and does not show: one speaker, two readings, ten sentences, two model sizes, two agent runs on
+one reading and one on the other, all `small.en`. It shows
 that the speech path needs its own check, and that neither the verifier, the model's confidence nor Whisper's
 confidence provides it; the transcript has to be confirmed by the person who spoke it before it becomes a source,
 which is what `--audio` prints it for. It does not give an error rate for patients.
@@ -878,7 +893,7 @@ export DIARY_AGENT_WHISPER_MODEL=~/whisper-models/ggml-small.en.bin
 python3 -m agent.cli "Was there any swelling on 2026-10-13?" \
     --audio entry.wav --audio-date 2026-10-13 --pain 3 --mobility 7
 python3 -m evals.asr_eval --dry-run             # the script and the clips (CI runs this; whisper itself does not run in CI)
-python3 -m evals.asr_eval                       # transcribe the 50 clips and score them
+python3 -m evals.asr_eval                       # transcribe the 60 clips and score them
 python3 -m evals.asr_eval --agent human         # then ask the agent about each human transcript (needs a model key)
 python3 -m evals.asr_eval --groups human --model ~/whisper-models/ggml-medium.en.bin \
     --out results/summaries/asr-human-medium.json   # the human takes through another model size, kept apart

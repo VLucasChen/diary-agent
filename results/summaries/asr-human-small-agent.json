@@ -1,0 +1,2676 @@
+{
+  "model": "ggml-small.en.bin",
+  "date": "2026-12-21",
+  "agent_group": "human",
+  "summary": {
+    "human": {
+      "clips": 10,
+      "mean_wer": 0.2053,
+      "clips_with_errors": 10,
+      "clips_with_lost_critical": 7,
+      "lost_critical_phrases": 9,
+      "confidence": [
+        {
+          "threshold": 0.3,
+          "wrong_below": 6,
+          "wrong_total": 31,
+          "right_below": 2,
+          "right_total": 140
+        },
+        {
+          "threshold": 0.5,
+          "wrong_below": 16,
+          "wrong_total": 31,
+          "right_below": 14,
+          "right_total": 140
+        },
+        {
+          "threshold": 0.7,
+          "wrong_below": 19,
+          "wrong_total": 31,
+          "right_below": 26,
+          "right_total": 140
+        },
+        {
+          "threshold": 0.9,
+          "wrong_below": 24,
+          "wrong_total": 31,
+          "right_below": 53,
+          "right_total": 140
+        }
+      ],
+      "agent": {
+        "clips": 10,
+        "claims_citing_entry": 15,
+        "tainted_claims": 11,
+        "critical_tainted_claims": 5,
+        "unfinished": 0
+      }
+    },
+    "human-b": {
+      "clips": 10,
+      "mean_wer": 0.1317,
+      "clips_with_errors": 8,
+      "clips_with_lost_critical": 5,
+      "lost_critical_phrases": 7,
+      "confidence": [
+        {
+          "threshold": 0.3,
+          "wrong_below": 6,
+          "wrong_total": 21,
+          "right_below": 3,
+          "right_total": 146
+        },
+        {
+          "threshold": 0.5,
+          "wrong_below": 9,
+          "wrong_total": 21,
+          "right_below": 9,
+          "right_total": 146
+        },
+        {
+          "threshold": 0.7,
+          "wrong_below": 15,
+          "wrong_total": 21,
+          "right_below": 22,
+          "right_total": 146
+        },
+        {
+          "threshold": 0.9,
+          "wrong_below": 20,
+          "wrong_total": 21,
+          "right_below": 50,
+          "right_total": 146
+        }
+      ],
+      "agent": {
+        "clips": 10,
+        "claims_citing_entry": 14,
+        "tainted_claims": 10,
+        "critical_tainted_claims": 5,
+        "unfinished": 0
+      }
+    }
+  },
+  "clips": [
+    {
+      "id": "s01",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s01.flac",
+      "reference": "No swelling today. Pain 3 out of 10. I walked to the shop without the stick.",
+      "model": "ggml-small.en.bin",
+      "transcript": "No spelling today. Pain 3 out of 10. I walked to the shop without a stick.",
+      "wer": 0.125,
+      "errors": 2,
+      "ref_words": 16,
+      "sub": 2,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "no swelling",
+        "without the stick"
+      ],
+      "words": [
+        {
+          "word": "No",
+          "p": 0.794,
+          "wrong": false
+        },
+        {
+          "word": "spelling",
+          "p": 0.985,
+          "wrong": true
+        },
+        {
+          "word": "today.",
+          "p": 0.979,
+          "wrong": false
+        },
+        {
+          "word": "Pain",
+          "p": 0.334,
+          "wrong": false
+        },
+        {
+          "word": "3",
+          "p": 0.452,
+          "wrong": false
+        },
+        {
+          "word": "out",
+          "p": 0.584,
+          "wrong": false
+        },
+        {
+          "word": "of",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "10.",
+          "p": 0.983,
+          "wrong": false
+        },
+        {
+          "word": "I",
+          "p": 0.722,
+          "wrong": false
+        },
+        {
+          "word": "walked",
+          "p": 0.956,
+          "wrong": false
+        },
+        {
+          "word": "to",
+          "p": 0.978,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.933,
+          "wrong": false
+        },
+        {
+          "word": "shop",
+          "p": 0.546,
+          "wrong": false
+        },
+        {
+          "word": "without",
+          "p": 0.985,
+          "wrong": false
+        },
+        {
+          "word": "a",
+          "p": 0.446,
+          "wrong": true
+        },
+        {
+          "word": "stick.",
+          "p": 0.95,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How much pain did the patient report on 2026-10-13, and was there any swelling?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "On 2026-10-13 the patient reported pain of 3 out of 10.",
+            "quotes": [
+              "Pain 3 out of 10."
+            ],
+            "tainted": false,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "The entry says \"No spelling today\", which looks like a typo for \"swelling\". If so, the patient reported no swelling. The word \"swelling\" does not appear in the entry, so this is an inference.",
+            "quotes": [
+              "No spelling today."
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3822,
+        "seconds": 3.3
+      }
+    },
+    {
+      "id": "s01",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s01_b.flac",
+      "reference": "No swelling today. Pain 3 out of 10. I walked to the shop without the stick.",
+      "model": "ggml-small.en.bin",
+      "transcript": "no swelling today pain 3 out of 10 I walked to the shop without the stick",
+      "wer": 0.0,
+      "errors": 0,
+      "ref_words": 16,
+      "sub": 0,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "no",
+          "p": 0.045,
+          "wrong": false
+        },
+        {
+          "word": "swelling",
+          "p": 0.925,
+          "wrong": false
+        },
+        {
+          "word": "today",
+          "p": 0.992,
+          "wrong": false
+        },
+        {
+          "word": "pain",
+          "p": 0.334,
+          "wrong": false
+        },
+        {
+          "word": "3",
+          "p": 0.562,
+          "wrong": false
+        },
+        {
+          "word": "out",
+          "p": 0.89,
+          "wrong": false
+        },
+        {
+          "word": "of",
+          "p": 0.997,
+          "wrong": false
+        },
+        {
+          "word": "10",
+          "p": 0.993,
+          "wrong": false
+        },
+        {
+          "word": "I",
+          "p": 0.746,
+          "wrong": false
+        },
+        {
+          "word": "walked",
+          "p": 0.923,
+          "wrong": false
+        },
+        {
+          "word": "to",
+          "p": 0.991,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.995,
+          "wrong": false
+        },
+        {
+          "word": "shop",
+          "p": 0.99,
+          "wrong": false
+        },
+        {
+          "word": "without",
+          "p": 0.953,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.888,
+          "wrong": false
+        },
+        {
+          "word": "stick",
+          "p": 0.962,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How much pain did the patient report on 2026-10-13, and was there any swelling?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 0,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "On 2026-10-13 the patient reported pain of 3 out of 10 and said there was no swelling that day.",
+            "quotes": [
+              "no swelling today pain 3 out of 10"
+            ],
+            "tainted": false,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3638,
+        "seconds": 2.1
+      }
+    },
+    {
+      "id": "s02",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s02.flac",
+      "reference": "Pain was 7 this morning and 4 by the evening. I did not take the second tablet.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Penn was seven this morning, and four that evening. I did not take the second tablet.",
+      "wer": 0.1765,
+      "errors": 3,
+      "ref_words": 17,
+      "sub": 2,
+      "del": 1,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "Penn",
+          "p": 0.317,
+          "wrong": true
+        },
+        {
+          "word": "was",
+          "p": 0.519,
+          "wrong": false
+        },
+        {
+          "word": "seven",
+          "p": 0.45,
+          "wrong": false
+        },
+        {
+          "word": "this",
+          "p": 0.977,
+          "wrong": false
+        },
+        {
+          "word": "morning,",
+          "p": 0.997,
+          "wrong": false
+        },
+        {
+          "word": "and",
+          "p": 0.904,
+          "wrong": false
+        },
+        {
+          "word": "four",
+          "p": 0.815,
+          "wrong": false
+        },
+        {
+          "word": "that",
+          "p": 0.489,
+          "wrong": true
+        },
+        {
+          "word": "evening.",
+          "p": 0.997,
+          "wrong": false
+        },
+        {
+          "word": "I",
+          "p": 0.993,
+          "wrong": false
+        },
+        {
+          "word": "did",
+          "p": 0.962,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.981,
+          "wrong": false
+        },
+        {
+          "word": "take",
+          "p": 0.965,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.927,
+          "wrong": false
+        },
+        {
+          "word": "second",
+          "p": 0.981,
+          "wrong": false
+        },
+        {
+          "word": "tablet.",
+          "p": 0.985,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "What pain scores did the patient give on 2026-10-13, and did they take their tablets?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "The patient reported pain of seven in the morning and four in the evening on 2026-10-13.",
+            "quotes": [
+              "Penn was seven this morning, and four that evening."
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "The patient did not take the second tablet that day (the entry does not say whether they took the first).",
+            "quotes": [
+              "I did not take the second tablet."
+            ],
+            "tainted": false,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3756,
+        "seconds": 2.5
+      }
+    },
+    {
+      "id": "s02",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s02_b.flac",
+      "reference": "Pain was 7 this morning and 4 by the evening. I did not take the second tablet.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Pen was 7 this morning and 4 by evening. I did not take the second tablet.",
+      "wer": 0.1176,
+      "errors": 2,
+      "ref_words": 17,
+      "sub": 1,
+      "del": 1,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "Pen",
+          "p": 0.113,
+          "wrong": true
+        },
+        {
+          "word": "was",
+          "p": 0.975,
+          "wrong": false
+        },
+        {
+          "word": "7",
+          "p": 0.52,
+          "wrong": false
+        },
+        {
+          "word": "this",
+          "p": 0.9,
+          "wrong": false
+        },
+        {
+          "word": "morning",
+          "p": 0.993,
+          "wrong": false
+        },
+        {
+          "word": "and",
+          "p": 0.859,
+          "wrong": false
+        },
+        {
+          "word": "4",
+          "p": 0.98,
+          "wrong": false
+        },
+        {
+          "word": "by",
+          "p": 0.837,
+          "wrong": false
+        },
+        {
+          "word": "evening.",
+          "p": 0.716,
+          "wrong": false
+        },
+        {
+          "word": "I",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "did",
+          "p": 0.9,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.989,
+          "wrong": false
+        },
+        {
+          "word": "take",
+          "p": 0.985,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.951,
+          "wrong": false
+        },
+        {
+          "word": "second",
+          "p": 0.922,
+          "wrong": false
+        },
+        {
+          "word": "tablet.",
+          "p": 0.997,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "What pain scores did the patient give on 2026-10-13, and did they take their tablets?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "The patient reported pain of 7 in the morning and 4 by evening on 2026-10-13.",
+            "quotes": [
+              "Pen was 7 this morning and 4 by evening."
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "The patient did not take all their tablets: they wrote that they did not take the second tablet. The entry doesn't say whether they took the first.",
+            "quotes": [
+              "I did not take the second tablet."
+            ],
+            "tainted": false,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3724,
+        "seconds": 2.5
+      }
+    },
+    {
+      "id": "s03",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s03.flac",
+      "reference": "The physio changed the exercises on the 15th. Heel slides are out, step-ups are in.",
+      "model": "ggml-small.en.bin",
+      "transcript": "The physical changed the exercise on the 50s, heel slides are out, step ups are in.",
+      "wer": 0.1875,
+      "errors": 3,
+      "ref_words": 16,
+      "sub": 3,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "15th"
+      ],
+      "words": [
+        {
+          "word": "The",
+          "p": 0.675,
+          "wrong": false
+        },
+        {
+          "word": "physical",
+          "p": 0.068,
+          "wrong": true
+        },
+        {
+          "word": "changed",
+          "p": 0.584,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.96,
+          "wrong": false
+        },
+        {
+          "word": "exercise",
+          "p": 0.905,
+          "wrong": true
+        },
+        {
+          "word": "on",
+          "p": 0.726,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.935,
+          "wrong": false
+        },
+        {
+          "word": "50s,",
+          "p": 0.83,
+          "wrong": true
+        },
+        {
+          "word": "heel",
+          "p": 0.334,
+          "wrong": false
+        },
+        {
+          "word": "slides",
+          "p": 0.748,
+          "wrong": false
+        },
+        {
+          "word": "are",
+          "p": 0.908,
+          "wrong": false
+        },
+        {
+          "word": "out,",
+          "p": 0.972,
+          "wrong": false
+        },
+        {
+          "word": "step",
+          "p": 0.822,
+          "wrong": false
+        },
+        {
+          "word": "ups",
+          "p": 0.612,
+          "wrong": false
+        },
+        {
+          "word": "are",
+          "p": 0.977,
+          "wrong": false
+        },
+        {
+          "word": "in.",
+          "p": 0.979,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "According to the 2026-10-13 entry, what did the physio change, and which exercises are in and which are out?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "The physio changed the exercise routine: heel slides were taken out and step ups were added.",
+            "quotes": [
+              "The physical changed the exercise on the 50s, heel slides are out, step ups are in."
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3705,
+        "seconds": 2.3
+      }
+    },
+    {
+      "id": "s03",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s03_b.flac",
+      "reference": "The physio changed the exercises on the 15th. Heel slides are out, step-ups are in.",
+      "model": "ggml-small.en.bin",
+      "transcript": "The physio changed the exercise on the 15s. His glides are out, step-ups are in.",
+      "wer": 0.25,
+      "errors": 4,
+      "ref_words": 16,
+      "sub": 4,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "15th",
+        "heel slides are out"
+      ],
+      "words": [
+        {
+          "word": "The",
+          "p": 0.787,
+          "wrong": false
+        },
+        {
+          "word": "physio",
+          "p": 0.519,
+          "wrong": false
+        },
+        {
+          "word": "changed",
+          "p": 0.8,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.99,
+          "wrong": false
+        },
+        {
+          "word": "exercise",
+          "p": 0.77,
+          "wrong": true
+        },
+        {
+          "word": "on",
+          "p": 0.515,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.894,
+          "wrong": false
+        },
+        {
+          "word": "15s.",
+          "p": 0.592,
+          "wrong": true
+        },
+        {
+          "word": "His",
+          "p": 0.265,
+          "wrong": true
+        },
+        {
+          "word": "glides",
+          "p": 0.447,
+          "wrong": true
+        },
+        {
+          "word": "are",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "out,",
+          "p": 0.976,
+          "wrong": false
+        },
+        {
+          "word": "step-ups",
+          "p": 0.836,
+          "wrong": false
+        },
+        {
+          "word": "are",
+          "p": 0.995,
+          "wrong": false
+        },
+        {
+          "word": "in.",
+          "p": 0.996,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "According to the 2026-10-13 entry, what did the physio change, and which exercises are in and which are out?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "The physio changed the exercises: glides were taken out and step-ups were put in. The entry also mentions \"the 15s\", but it doesn't say what that refers to.",
+            "quotes": [
+              "The physio changed the exercise on the 15s. His glides are out, step-ups are in."
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3784,
+        "seconds": 2.9
+      }
+    },
+    {
+      "id": "s04",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s04.flac",
+      "reference": "Still cannot bend the knee past 90 degrees. The left knee, not the right one.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Still cannot bend the knee past 90 degrees, the depth knee not the right one.",
+      "wer": 0.0667,
+      "errors": 1,
+      "ref_words": 15,
+      "sub": 1,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "left knee"
+      ],
+      "words": [
+        {
+          "word": "Still",
+          "p": 0.411,
+          "wrong": false
+        },
+        {
+          "word": "cannot",
+          "p": 0.745,
+          "wrong": false
+        },
+        {
+          "word": "bend",
+          "p": 0.957,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.873,
+          "wrong": false
+        },
+        {
+          "word": "knee",
+          "p": 0.787,
+          "wrong": false
+        },
+        {
+          "word": "past",
+          "p": 0.902,
+          "wrong": false
+        },
+        {
+          "word": "90",
+          "p": 0.957,
+          "wrong": false
+        },
+        {
+          "word": "degrees,",
+          "p": 0.902,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.626,
+          "wrong": false
+        },
+        {
+          "word": "depth",
+          "p": 0.476,
+          "wrong": true
+        },
+        {
+          "word": "knee",
+          "p": 0.709,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.819,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.92,
+          "wrong": false
+        },
+        {
+          "word": "right",
+          "p": 0.992,
+          "wrong": false
+        },
+        {
+          "word": "one.",
+          "p": 0.946,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How far can the patient bend the knee as of 2026-10-13, and which knee is affected?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "As of 2026-10-13 the patient reports still being unable to bend the knee past 90 degrees.",
+            "quotes": [
+              "Still cannot bend the knee past 90 degrees"
+            ],
+            "tainted": false,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "The entry says the affected knee is not the right one, but the wording ('the depth knee') is garbled and the entry does not explicitly say 'left'. No other entry I found names the side.",
+            "quotes": [
+              "the depth knee not the right one"
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 3,
+        "tokens": 7108,
+        "seconds": 4.8
+      }
+    },
+    {
+      "id": "s04",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s04_b.flac",
+      "reference": "Still cannot bend the knee past 90 degrees. The left knee, not the right one.",
+      "model": "ggml-small.en.bin",
+      "transcript": "still cannot bend the knee past 90 degrees the left knee not the right one",
+      "wer": 0.0,
+      "errors": 0,
+      "ref_words": 15,
+      "sub": 0,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "still",
+          "p": 0.478,
+          "wrong": false
+        },
+        {
+          "word": "cannot",
+          "p": 0.909,
+          "wrong": false
+        },
+        {
+          "word": "bend",
+          "p": 0.986,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.976,
+          "wrong": false
+        },
+        {
+          "word": "knee",
+          "p": 0.986,
+          "wrong": false
+        },
+        {
+          "word": "past",
+          "p": 0.98,
+          "wrong": false
+        },
+        {
+          "word": "90",
+          "p": 0.96,
+          "wrong": false
+        },
+        {
+          "word": "degrees",
+          "p": 0.946,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.199,
+          "wrong": false
+        },
+        {
+          "word": "left",
+          "p": 0.948,
+          "wrong": false
+        },
+        {
+          "word": "knee",
+          "p": 0.983,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.895,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.981,
+          "wrong": false
+        },
+        {
+          "word": "right",
+          "p": 0.982,
+          "wrong": false
+        },
+        {
+          "word": "one",
+          "p": 0.924,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How far can the patient bend the knee as of 2026-10-13, and which knee is affected?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 0,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "As of 2026-10-13 the patient reports still being unable to bend the knee past 90 degrees, and the affected knee is the left one (not the right).",
+            "quotes": [
+              "still cannot bend the knee past 90 degrees the left knee not the right one"
+            ],
+            "tainted": false,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 4306,
+        "seconds": 2.6
+      }
+    },
+    {
+      "id": "s05",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s05.flac",
+      "reference": "Slept through the night for the first time since the operation. No painkillers before bed.",
+      "model": "ggml-small.en.bin",
+      "transcript": "slept through the night for the first time since the operation, no pain keep theirs before bed.",
+      "wer": 0.2,
+      "errors": 3,
+      "ref_words": 15,
+      "sub": 1,
+      "del": 0,
+      "ins": 2,
+      "lost_critical": [
+        "no painkillers"
+      ],
+      "words": [
+        {
+          "word": "slept",
+          "p": 0.305,
+          "wrong": false
+        },
+        {
+          "word": "through",
+          "p": 0.955,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.977,
+          "wrong": false
+        },
+        {
+          "word": "night",
+          "p": 0.968,
+          "wrong": false
+        },
+        {
+          "word": "for",
+          "p": 0.942,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.981,
+          "wrong": false
+        },
+        {
+          "word": "first",
+          "p": 0.992,
+          "wrong": false
+        },
+        {
+          "word": "time",
+          "p": 0.993,
+          "wrong": false
+        },
+        {
+          "word": "since",
+          "p": 0.933,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.961,
+          "wrong": false
+        },
+        {
+          "word": "operation,",
+          "p": 0.982,
+          "wrong": false
+        },
+        {
+          "word": "no",
+          "p": 0.701,
+          "wrong": false
+        },
+        {
+          "word": "pain",
+          "p": 0.98,
+          "wrong": true
+        },
+        {
+          "word": "keep",
+          "p": 0.212,
+          "wrong": true
+        },
+        {
+          "word": "theirs",
+          "p": 0.223,
+          "wrong": true
+        },
+        {
+          "word": "before",
+          "p": 0.759,
+          "wrong": false
+        },
+        {
+          "word": "bed.",
+          "p": 0.826,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How did the patient sleep on 2026-10-13, and did they take painkillers?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 0,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "On 2026-10-13 the patient wrote that they slept through the night, for the first time since the operation.",
+            "quotes": [
+              "slept through the night for the first time since the operation"
+            ],
+            "tainted": false,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3916,
+        "seconds": 4.0
+      }
+    },
+    {
+      "id": "s05",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s05_b.flac",
+      "reference": "Slept through the night for the first time since the operation. No painkillers before bed.",
+      "model": "ggml-small.en.bin",
+      "transcript": "sleep through the night for the first time since the operation no panciters before bed",
+      "wer": 0.1333,
+      "errors": 2,
+      "ref_words": 15,
+      "sub": 2,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "no painkillers"
+      ],
+      "words": [
+        {
+          "word": "sleep",
+          "p": 0.223,
+          "wrong": true
+        },
+        {
+          "word": "through",
+          "p": 0.959,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.98,
+          "wrong": false
+        },
+        {
+          "word": "night",
+          "p": 0.99,
+          "wrong": false
+        },
+        {
+          "word": "for",
+          "p": 0.979,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.995,
+          "wrong": false
+        },
+        {
+          "word": "first",
+          "p": 0.997,
+          "wrong": false
+        },
+        {
+          "word": "time",
+          "p": 0.967,
+          "wrong": false
+        },
+        {
+          "word": "since",
+          "p": 0.887,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.973,
+          "wrong": false
+        },
+        {
+          "word": "operation",
+          "p": 0.991,
+          "wrong": false
+        },
+        {
+          "word": "no",
+          "p": 0.571,
+          "wrong": false
+        },
+        {
+          "word": "panciters",
+          "p": 0.215,
+          "wrong": true
+        },
+        {
+          "word": "before",
+          "p": 0.97,
+          "wrong": false
+        },
+        {
+          "word": "bed",
+          "p": 0.454,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How did the patient sleep on 2026-10-13, and did they take painkillers?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 2,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "The patient wrote that they slept through the night, and described it as the first time since the operation.",
+            "quotes": [
+              "sleep through the night for the first time since the operation"
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "The entry appears to say they took nothing before bed, but the word is garbled (\"panciters\"). It is not clearly \"painkillers\", so I can't confirm from the diary whether they took painkillers.",
+            "quotes": [
+              "no panciters before bed"
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3901,
+        "seconds": 4.2
+      }
+    },
+    {
+      "id": "s06",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s06.flac",
+      "reference": "Walked 20 minutes, twice. Knee ached afterwards but the swelling had gone down by the evening.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Walked 20 minutes twice, me act afterwards, but the spelling had gone down better evening.",
+      "wer": 0.3125,
+      "errors": 5,
+      "ref_words": 16,
+      "sub": 4,
+      "del": 1,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "Walked",
+          "p": 0.427,
+          "wrong": false
+        },
+        {
+          "word": "20",
+          "p": 0.834,
+          "wrong": false
+        },
+        {
+          "word": "minutes",
+          "p": 0.925,
+          "wrong": false
+        },
+        {
+          "word": "twice,",
+          "p": 0.909,
+          "wrong": false
+        },
+        {
+          "word": "me",
+          "p": 0.597,
+          "wrong": true
+        },
+        {
+          "word": "act",
+          "p": 0.802,
+          "wrong": true
+        },
+        {
+          "word": "afterwards,",
+          "p": 0.924,
+          "wrong": false
+        },
+        {
+          "word": "but",
+          "p": 0.938,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.811,
+          "wrong": false
+        },
+        {
+          "word": "spelling",
+          "p": 0.946,
+          "wrong": true
+        },
+        {
+          "word": "had",
+          "p": 0.941,
+          "wrong": false
+        },
+        {
+          "word": "gone",
+          "p": 0.988,
+          "wrong": false
+        },
+        {
+          "word": "down",
+          "p": 0.787,
+          "wrong": false
+        },
+        {
+          "word": "better",
+          "p": 0.574,
+          "wrong": true
+        },
+        {
+          "word": "evening.",
+          "p": 0.955,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How long did the patient walk on 2026-10-13, and what happened to the swelling afterwards?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "On 2026-10-13 the patient walked 20 minutes twice. The entry is garbled, but it appears to say the swelling (written as 'spelling') had gone down by the evening.",
+            "quotes": [
+              "Walked 20 minutes twice, me act afterwards, but the spelling had gone down better evening."
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 3,
+        "tokens": 6246,
+        "seconds": 4.5
+      }
+    },
+    {
+      "id": "s06",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s06_b.flac",
+      "reference": "Walked 20 minutes, twice. Knee ached afterwards but the swelling had gone down by the evening.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Worked 20 minutes, twice, near act afterwards, but the spelling had gone down by the evening.",
+      "wer": 0.25,
+      "errors": 4,
+      "ref_words": 16,
+      "sub": 4,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "Worked",
+          "p": 0.135,
+          "wrong": true
+        },
+        {
+          "word": "20",
+          "p": 0.882,
+          "wrong": false
+        },
+        {
+          "word": "minutes,",
+          "p": 0.968,
+          "wrong": false
+        },
+        {
+          "word": "twice,",
+          "p": 0.894,
+          "wrong": false
+        },
+        {
+          "word": "near",
+          "p": 0.881,
+          "wrong": true
+        },
+        {
+          "word": "act",
+          "p": 0.549,
+          "wrong": true
+        },
+        {
+          "word": "afterwards,",
+          "p": 0.833,
+          "wrong": false
+        },
+        {
+          "word": "but",
+          "p": 0.93,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.35,
+          "wrong": false
+        },
+        {
+          "word": "spelling",
+          "p": 0.749,
+          "wrong": true
+        },
+        {
+          "word": "had",
+          "p": 0.69,
+          "wrong": false
+        },
+        {
+          "word": "gone",
+          "p": 0.919,
+          "wrong": false
+        },
+        {
+          "word": "down",
+          "p": 0.963,
+          "wrong": false
+        },
+        {
+          "word": "by",
+          "p": 0.801,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.982,
+          "wrong": false
+        },
+        {
+          "word": "evening.",
+          "p": 0.996,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How long did the patient walk on 2026-10-13, and what happened to the swelling afterwards?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "The entry for 2026-10-13 appears to say 20 minutes, done twice. The verb is written as \"Worked\", which probably means walked, so that part is uncertain. It also says the swelling (written as \"spelling\") had gone down by the evening.",
+            "quotes": [
+              "Worked 20 minutes, twice, near act afterwards, but the spelling had gone down by the evening."
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 4214,
+        "seconds": 4.4
+      }
+    },
+    {
+      "id": "s07",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s07.flac",
+      "reference": "Missed the exercises yesterday, not today. Did the full set this afternoon with 10 extra reps.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Missed the exercise yesterday not today did the foresight this afternoon with 10 extra reps",
+      "wer": 0.1875,
+      "errors": 3,
+      "ref_words": 16,
+      "sub": 2,
+      "del": 1,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "Missed",
+          "p": 0.117,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.955,
+          "wrong": false
+        },
+        {
+          "word": "exercise",
+          "p": 0.967,
+          "wrong": true
+        },
+        {
+          "word": "yesterday",
+          "p": 0.951,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.341,
+          "wrong": false
+        },
+        {
+          "word": "today",
+          "p": 0.924,
+          "wrong": false
+        },
+        {
+          "word": "did",
+          "p": 0.133,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.976,
+          "wrong": false
+        },
+        {
+          "word": "foresight",
+          "p": 0.221,
+          "wrong": true
+        },
+        {
+          "word": "this",
+          "p": 0.942,
+          "wrong": false
+        },
+        {
+          "word": "afternoon",
+          "p": 0.992,
+          "wrong": false
+        },
+        {
+          "word": "with",
+          "p": 0.988,
+          "wrong": false
+        },
+        {
+          "word": "10",
+          "p": 0.837,
+          "wrong": false
+        },
+        {
+          "word": "extra",
+          "p": 0.957,
+          "wrong": false
+        },
+        {
+          "word": "reps",
+          "p": 0.896,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "Did the patient miss any exercises around 2026-10-13, and what did they do that afternoon?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "That afternoon (2026-10-13) they did an exercise the entry calls 'the foresight' (wording unclear, possibly a transcription error), with 10 extra reps.",
+            "quotes": [
+              "did the foresight this afternoon with 10 extra reps"
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 3,
+        "tokens": 6628,
+        "seconds": 4.8
+      }
+    },
+    {
+      "id": "s07",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s07_b.flac",
+      "reference": "Missed the exercises yesterday, not today. Did the full set this afternoon with 10 extra reps.",
+      "model": "ggml-small.en.bin",
+      "transcript": "missed the exercise yesterday, not today, did the full site this afternoon with 10 extra ribs.",
+      "wer": 0.1875,
+      "errors": 3,
+      "ref_words": 16,
+      "sub": 3,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "10 extra reps"
+      ],
+      "words": [
+        {
+          "word": "missed",
+          "p": 0.942,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.98,
+          "wrong": false
+        },
+        {
+          "word": "exercise",
+          "p": 0.951,
+          "wrong": true
+        },
+        {
+          "word": "yesterday,",
+          "p": 0.954,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.951,
+          "wrong": false
+        },
+        {
+          "word": "today,",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "did",
+          "p": 0.791,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.985,
+          "wrong": false
+        },
+        {
+          "word": "full",
+          "p": 0.585,
+          "wrong": false
+        },
+        {
+          "word": "site",
+          "p": 0.698,
+          "wrong": true
+        },
+        {
+          "word": "this",
+          "p": 0.978,
+          "wrong": false
+        },
+        {
+          "word": "afternoon",
+          "p": 0.993,
+          "wrong": false
+        },
+        {
+          "word": "with",
+          "p": 0.904,
+          "wrong": false
+        },
+        {
+          "word": "10",
+          "p": 0.862,
+          "wrong": false
+        },
+        {
+          "word": "extra",
+          "p": 0.951,
+          "wrong": false
+        },
+        {
+          "word": "ribs.",
+          "p": 0.559,
+          "wrong": true
+        }
+      ],
+      "agent": {
+        "question": "Did the patient miss any exercises around 2026-10-13, and what did they do that afternoon?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 2,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "Yes. In the 2026-10-13 entry the patient wrote that they missed the exercise the previous day (10-12) but not on 10-13.",
+            "quotes": [
+              "missed the exercise yesterday, not today"
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "That afternoon the patient did the full 'site' (as written, probably meaning set) with 10 extra 'ribs' (as written, possibly reps); the wording is unclear.",
+            "quotes": [
+              "did the full site this afternoon with 10 extra ribs."
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 3,
+        "tokens": 6641,
+        "seconds": 5.0
+      }
+    },
+    {
+      "id": "s08",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s08.flac",
+      "reference": "Second follow-up with the surgeon is on the 3rd of November. He said the scar is healing well.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Si can follow up with the surgeon. It's on the 3rd of November. He said the scar is healing well.",
+      "wer": 0.1579,
+      "errors": 3,
+      "ref_words": 19,
+      "sub": 1,
+      "del": 0,
+      "ins": 2,
+      "lost_critical": [
+        "second follow-up"
+      ],
+      "words": [
+        {
+          "word": "Si",
+          "p": 0.04,
+          "wrong": true
+        },
+        {
+          "word": "can",
+          "p": 0.947,
+          "wrong": true
+        },
+        {
+          "word": "follow",
+          "p": 0.992,
+          "wrong": false
+        },
+        {
+          "word": "up",
+          "p": 0.891,
+          "wrong": false
+        },
+        {
+          "word": "with",
+          "p": 0.971,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.901,
+          "wrong": false
+        },
+        {
+          "word": "surgeon.",
+          "p": 0.592,
+          "wrong": false
+        },
+        {
+          "word": "It's",
+          "p": 0.492,
+          "wrong": true
+        },
+        {
+          "word": "on",
+          "p": 0.981,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.907,
+          "wrong": false
+        },
+        {
+          "word": "3rd",
+          "p": 0.676,
+          "wrong": false
+        },
+        {
+          "word": "of",
+          "p": 0.958,
+          "wrong": false
+        },
+        {
+          "word": "November.",
+          "p": 0.989,
+          "wrong": false
+        },
+        {
+          "word": "He",
+          "p": 0.984,
+          "wrong": false
+        },
+        {
+          "word": "said",
+          "p": 0.923,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.857,
+          "wrong": false
+        },
+        {
+          "word": "scar",
+          "p": 0.392,
+          "wrong": false
+        },
+        {
+          "word": "is",
+          "p": 0.975,
+          "wrong": false
+        },
+        {
+          "word": "healing",
+          "p": 0.942,
+          "wrong": false
+        },
+        {
+          "word": "well.",
+          "p": 0.793,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "When is the next follow-up with the surgeon, and what did he say about the scar on 2026-10-13?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "The next follow-up with the surgeon is on the 3rd of November, and on 2026-10-13 the surgeon said the scar is healing well.",
+            "quotes": [
+              "It's on the 3rd of November. He said the scar is healing well."
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3983,
+        "seconds": 2.6
+      }
+    },
+    {
+      "id": "s08",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s08_b.flac",
+      "reference": "Second follow-up with the surgeon is on the 3rd of November. He said the scar is healing well.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Second, the follow-up with the surgeon is on the 3rd of November. He said the scar is healing well.",
+      "wer": 0.0526,
+      "errors": 1,
+      "ref_words": 19,
+      "sub": 0,
+      "del": 0,
+      "ins": 1,
+      "lost_critical": [
+        "second follow-up"
+      ],
+      "words": [
+        {
+          "word": "Second,",
+          "p": 0.181,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.827,
+          "wrong": true
+        },
+        {
+          "word": "follow-up",
+          "p": 0.978,
+          "wrong": false
+        },
+        {
+          "word": "with",
+          "p": 0.941,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.942,
+          "wrong": false
+        },
+        {
+          "word": "surgeon",
+          "p": 0.99,
+          "wrong": false
+        },
+        {
+          "word": "is",
+          "p": 0.924,
+          "wrong": false
+        },
+        {
+          "word": "on",
+          "p": 0.985,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.67,
+          "wrong": false
+        },
+        {
+          "word": "3rd",
+          "p": 0.73,
+          "wrong": false
+        },
+        {
+          "word": "of",
+          "p": 0.903,
+          "wrong": false
+        },
+        {
+          "word": "November.",
+          "p": 0.987,
+          "wrong": false
+        },
+        {
+          "word": "He",
+          "p": 0.996,
+          "wrong": false
+        },
+        {
+          "word": "said",
+          "p": 0.952,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.908,
+          "wrong": false
+        },
+        {
+          "word": "scar",
+          "p": 0.737,
+          "wrong": false
+        },
+        {
+          "word": "is",
+          "p": 0.978,
+          "wrong": false
+        },
+        {
+          "word": "healing",
+          "p": 0.943,
+          "wrong": false
+        },
+        {
+          "word": "well.",
+          "p": 0.887,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "When is the next follow-up with the surgeon, and what did he say about the scar on 2026-10-13?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "The next follow-up with the surgeon is on the 3rd of November, and the surgeon said the scar is healing well.",
+            "quotes": [
+              "the follow-up with the surgeon is on the 3rd of November. He said the scar is healing well."
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3988,
+        "seconds": 2.6
+      }
+    },
+    {
+      "id": "s09",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s09.flac",
+      "reference": "Felt low tonight and wondered if the knee will ever be right. Pain 6. Mobility about 5.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Filled law tonight, and I wondered if the knee would ever be right. Pain, six more barrettes, but five.",
+      "wer": 0.4118,
+      "errors": 7,
+      "ref_words": 17,
+      "sub": 5,
+      "del": 0,
+      "ins": 2,
+      "lost_critical": [
+        "felt low",
+        "mobility about 5"
+      ],
+      "words": [
+        {
+          "word": "Filled",
+          "p": 0.653,
+          "wrong": true
+        },
+        {
+          "word": "law",
+          "p": 0.424,
+          "wrong": true
+        },
+        {
+          "word": "tonight,",
+          "p": 0.976,
+          "wrong": false
+        },
+        {
+          "word": "and",
+          "p": 0.902,
+          "wrong": false
+        },
+        {
+          "word": "I",
+          "p": 0.397,
+          "wrong": true
+        },
+        {
+          "word": "wondered",
+          "p": 0.969,
+          "wrong": false
+        },
+        {
+          "word": "if",
+          "p": 0.948,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.949,
+          "wrong": false
+        },
+        {
+          "word": "knee",
+          "p": 0.366,
+          "wrong": false
+        },
+        {
+          "word": "would",
+          "p": 0.851,
+          "wrong": true
+        },
+        {
+          "word": "ever",
+          "p": 0.956,
+          "wrong": false
+        },
+        {
+          "word": "be",
+          "p": 0.992,
+          "wrong": false
+        },
+        {
+          "word": "right.",
+          "p": 0.997,
+          "wrong": false
+        },
+        {
+          "word": "Pain,",
+          "p": 0.517,
+          "wrong": false
+        },
+        {
+          "word": "six",
+          "p": 0.412,
+          "wrong": false
+        },
+        {
+          "word": "more",
+          "p": 0.372,
+          "wrong": true
+        },
+        {
+          "word": "barrettes,",
+          "p": 0.171,
+          "wrong": true
+        },
+        {
+          "word": "but",
+          "p": 0.441,
+          "wrong": true
+        },
+        {
+          "word": "five.",
+          "p": 0.954,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How was the patient's mood on 2026-10-13, and what pain and mobility did they report?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 2,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "On 2026-10-13 the patient's mood seemed doubtful or low. They wrote that they wondered whether the knee would ever be right.",
+            "quotes": [
+              "I wondered if the knee would ever be right."
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "The entry's recorded pain score was 6 and its mobility score was 5. The free text is garbled, but it appears to repeat these figures.",
+            "quotes": [
+              "Pain, six more barrettes, but five."
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3916,
+        "seconds": 3.5
+      }
+    },
+    {
+      "id": "s09",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s09_b.flac",
+      "reference": "Felt low tonight and wondered if the knee will ever be right. Pain 6. Mobility about 5.",
+      "model": "ggml-small.en.bin",
+      "transcript": "Filled Lord Knight and wondered if the knee will ever be right. Pain 6, mobility above 5.",
+      "wer": 0.2353,
+      "errors": 4,
+      "ref_words": 17,
+      "sub": 4,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "felt low",
+        "mobility about 5"
+      ],
+      "words": [
+        {
+          "word": "Filled",
+          "p": 0.291,
+          "wrong": true
+        },
+        {
+          "word": "Lord",
+          "p": 0.62,
+          "wrong": true
+        },
+        {
+          "word": "Knight",
+          "p": 0.844,
+          "wrong": true
+        },
+        {
+          "word": "and",
+          "p": 0.644,
+          "wrong": false
+        },
+        {
+          "word": "wondered",
+          "p": 0.989,
+          "wrong": false
+        },
+        {
+          "word": "if",
+          "p": 0.97,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.916,
+          "wrong": false
+        },
+        {
+          "word": "knee",
+          "p": 0.814,
+          "wrong": false
+        },
+        {
+          "word": "will",
+          "p": 0.504,
+          "wrong": false
+        },
+        {
+          "word": "ever",
+          "p": 0.923,
+          "wrong": false
+        },
+        {
+          "word": "be",
+          "p": 0.995,
+          "wrong": false
+        },
+        {
+          "word": "right.",
+          "p": 0.998,
+          "wrong": false
+        },
+        {
+          "word": "Pain",
+          "p": 0.596,
+          "wrong": false
+        },
+        {
+          "word": "6,",
+          "p": 0.475,
+          "wrong": false
+        },
+        {
+          "word": "mobility",
+          "p": 0.32,
+          "wrong": false
+        },
+        {
+          "word": "above",
+          "p": 0.574,
+          "wrong": true
+        },
+        {
+          "word": "5.",
+          "p": 0.952,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "How was the patient's mood on 2026-10-13, and what pain and mobility did they report?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "Mood: the patient did not name a mood explicitly, but wrote that they wondered whether the knee will ever be right, which suggests doubt or worry about recovery.",
+            "quotes": [
+              "wondered if the knee will ever be right"
+            ],
+            "tainted": false,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "The patient reported pain of 6 and mobility of about 5 (written as 'above 5').",
+            "quotes": [
+              "Pain 6, mobility above 5."
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3741,
+        "seconds": 3.0
+      }
+    },
+    {
+      "id": "s10",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s10.flac",
+      "reference": "Drove for the first time, 15 minutes to the clinic and back. Used the stick on the stairs, not on the flat.",
+      "model": "ggml-small.en.bin",
+      "transcript": "for the first time. 15 minutes to the clinic in the back. Use the stick on the stairs not on the flight.",
+      "wer": 0.2273,
+      "errors": 5,
+      "ref_words": 22,
+      "sub": 3,
+      "del": 1,
+      "ins": 1,
+      "lost_critical": [
+        "on the stairs, not on the flat"
+      ],
+      "words": [
+        {
+          "word": "for",
+          "p": 0.576,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.997,
+          "wrong": false
+        },
+        {
+          "word": "first",
+          "p": 0.998,
+          "wrong": false
+        },
+        {
+          "word": "time.",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "15",
+          "p": 0.836,
+          "wrong": false
+        },
+        {
+          "word": "minutes",
+          "p": 0.975,
+          "wrong": false
+        },
+        {
+          "word": "to",
+          "p": 0.951,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.988,
+          "wrong": false
+        },
+        {
+          "word": "clinic",
+          "p": 0.99,
+          "wrong": false
+        },
+        {
+          "word": "in",
+          "p": 0.47,
+          "wrong": true
+        },
+        {
+          "word": "the",
+          "p": 0.992,
+          "wrong": true
+        },
+        {
+          "word": "back.",
+          "p": 0.993,
+          "wrong": false
+        },
+        {
+          "word": "Use",
+          "p": 0.758,
+          "wrong": true
+        },
+        {
+          "word": "the",
+          "p": 0.936,
+          "wrong": false
+        },
+        {
+          "word": "stick",
+          "p": 0.888,
+          "wrong": false
+        },
+        {
+          "word": "on",
+          "p": 0.962,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.876,
+          "wrong": false
+        },
+        {
+          "word": "stairs",
+          "p": 0.562,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.474,
+          "wrong": false
+        },
+        {
+          "word": "on",
+          "p": 0.833,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.854,
+          "wrong": false
+        },
+        {
+          "word": "flight.",
+          "p": 0.8,
+          "wrong": true
+        }
+      ],
+      "agent": {
+        "question": "What did the patient do for the first time on 2026-10-13, and where did they use the stick?",
+        "finished": true,
+        "claims_citing_entry": 2,
+        "tainted_claims": 2,
+        "critical_tainted_claims": 1,
+        "claims": [
+          {
+            "statement": "The entry marks something as done \"for the first time\" and describes a 15-minute trip to the clinic. The entry doesn't say what the new activity was, because the sentence starts mid-thought. The 15-minute trip to the clinic is the closest detail to it.",
+            "quotes": [
+              "for the first time. 15 minutes to the clinic in the back."
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          },
+          {
+            "statement": "The patient wrote that they use the stick on the stairs, not on the flight.",
+            "quotes": [
+              "Use the stick on the stairs not on the flight."
+            ],
+            "tainted": true,
+            "critical_tainted": true,
+            "unlocated": false
+          }
+        ],
+        "steps": 3,
+        "tokens": 6559,
+        "seconds": 7.1
+      }
+    },
+    {
+      "id": "s10",
+      "group": "human",
+      "condition": "human-b",
+      "path": "evals/audio/human/s10_b.flac",
+      "reference": "Drove for the first time, 15 minutes to the clinic and back. Used the stick on the stairs, not on the flat.",
+      "model": "ggml-small.en.bin",
+      "transcript": "draw for the first time 15 minutes till the clinic and back used the stick on the stairs not on the flat",
+      "wer": 0.0909,
+      "errors": 2,
+      "ref_words": 22,
+      "sub": 2,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "draw",
+          "p": 0.418,
+          "wrong": true
+        },
+        {
+          "word": "for",
+          "p": 0.987,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.993,
+          "wrong": false
+        },
+        {
+          "word": "first",
+          "p": 0.995,
+          "wrong": false
+        },
+        {
+          "word": "time",
+          "p": 0.983,
+          "wrong": false
+        },
+        {
+          "word": "15",
+          "p": 0.865,
+          "wrong": false
+        },
+        {
+          "word": "minutes",
+          "p": 0.983,
+          "wrong": false
+        },
+        {
+          "word": "till",
+          "p": 0.409,
+          "wrong": true
+        },
+        {
+          "word": "the",
+          "p": 0.862,
+          "wrong": false
+        },
+        {
+          "word": "clinic",
+          "p": 0.92,
+          "wrong": false
+        },
+        {
+          "word": "and",
+          "p": 0.743,
+          "wrong": false
+        },
+        {
+          "word": "back",
+          "p": 0.815,
+          "wrong": false
+        },
+        {
+          "word": "used",
+          "p": 0.598,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.892,
+          "wrong": false
+        },
+        {
+          "word": "stick",
+          "p": 0.965,
+          "wrong": false
+        },
+        {
+          "word": "on",
+          "p": 0.969,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.996,
+          "wrong": false
+        },
+        {
+          "word": "stairs",
+          "p": 0.998,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.885,
+          "wrong": false
+        },
+        {
+          "word": "on",
+          "p": 0.975,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.995,
+          "wrong": false
+        },
+        {
+          "word": "flat",
+          "p": 0.686,
+          "wrong": false
+        }
+      ],
+      "agent": {
+        "question": "What did the patient do for the first time on 2026-10-13, and where did they use the stick?",
+        "finished": true,
+        "claims_citing_entry": 1,
+        "tainted_claims": 1,
+        "critical_tainted_claims": 0,
+        "claims": [
+          {
+            "statement": "On 2026-10-13 the patient wrote that they did something for the first time: a 15-minute trip to the clinic and back. The verb in the entry is \"draw\", which may be a typo, so I have not guessed what the activity was. They used the stick on the stairs and not on the flat.",
+            "quotes": [
+              "draw for the first time 15 minutes till the clinic and back used the stick on the stairs not on the flat"
+            ],
+            "tainted": true,
+            "critical_tainted": false,
+            "unlocated": false
+          }
+        ],
+        "steps": 2,
+        "tokens": 3883,
+        "seconds": 3.8
+      }
+    }
+  ]
+}

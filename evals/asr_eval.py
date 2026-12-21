@@ -11,7 +11,8 @@ Clips are evals/audio/synthetic/<id>_<condition>.flac (macOS TTS, four condition
 evals/make_asr_audio.py) and evals/audio/human/<id>.flac, or <id>_<take>.flac for a later reading
 of the same sentence, reported as its own condition "human-<take>" (a person reading the same text; not
 committed, since they are someone's voice, so only the synthetic clips can be re-run from a
-checkout. The human transcripts and scores are in results/summaries/asr.json).
+checkout. The human transcripts and scores are in results/summaries/asr.json and the
+asr-human-*.json files beside it).
 The reference for each clip is its entry's `text` in evals/asr_script.json.
 
 Per clip:
