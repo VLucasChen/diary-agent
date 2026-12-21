@@ -399,11 +399,11 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   could fix from entries it had already read, and it did, five of five. A claim that names a date it never
   retrieved, a model that resubmits unchanged, and the turn under embeddings or the hybrid have been exercised
   only by the tests.
-- **The "first" and "only" check has run live only on claims that were right.** On the harder diary it checked the
-  v09 claims in three runs and flagged none, correctly, and in 36 later runs it flagged none of 72 such claims,
-  all of which were right; it has not yet been seen catching a wrong "first". Its word
-  list is matched loosely, so some claims get an extra call they do not need. The labelled-case numbers and the
-  first diary's runs 1 to 5 are from before it.
+- **The "first" and "only" check has run live only on claims that were right.** Across the 40 judge-on runs
+  since 2026-12-14 it looked at 108 claims that say "first", "earliest" or "only" and flagged one, the positional
+  "first to last" false alarm that its trigger now skips; all 108 were right, so it has not yet been seen catching a
+  wrong "first". Its word list is matched loosely, so some claims get an extra call they do not need. The
+  labelled-case numbers and the first diary's runs 1 to 5 are from before it.
 - **The agent still searches with BM25 by default.** Over three runs each of 9 questions, embeddings used a quarter
   fewer tool calls and 8% fewer tokens, the hybrid 4% more tokens, every answer correct in eight of nine runs. BM25
   needs no key and no network, and a saving that small does not show either alternative is worth that dependency yet.

@@ -352,7 +352,8 @@ It took three attempts and found three things:
 | q1 | Unfinished: after five tool calls the model wrote the `submit_answer` call as text (`submit_answer{claims:[...`) instead of a function call. The loop records that as "stopped without submitting", not as an answer, which is the right outcome and the reason recall is 0.8. |
 | q4 | The judge flagged "The patient first walked without the stick on October 1" for the word "first", against its instruction to leave comparisons to the history check, which passed the claim. Claude's judge followed that instruction in every run so far; the instruction is not enough for this model. |
 
-One run, one model, the smallest Gemini: enough to say the adapter works, not to compare the models.
+One run, one model, the smallest Gemini: enough to say the adapter works, not to compare the models. Two more
+agent runs and two judge runs followed on 2026-12-22 ([below](#a-second-model-gemini-as-judge-and-as-agent-three-runs-2026-12-22)).
 
 ### Conversations: follow-up questions (2026-12-15)
 
