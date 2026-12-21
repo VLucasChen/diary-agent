@@ -1,0 +1,139 @@
+{
+ "label": "threshold-sweep-v1",
+ "note": "Embedding similarity threshold sweep from the cache, first diary (2026-12-22)",
+ "source": "threshold_sweep_v1.json",
+ "sha256": "7e90356cd58d871681535314894128eb8fbd98c367cb7edd0f709206f71a9b80",
+ "summary": {
+  "diary": "synthetic_diary.json",
+  "limit": 10,
+  "unanswerable_questions": [
+   "q6",
+   "q8",
+   "q9"
+  ],
+  "rows": [
+   {
+    "threshold": null,
+    "recall_at_5": 1.0,
+    "recall_at_5_no_overlap": 1.0,
+    "mrr": 0.977,
+    "mean_returned_gold": 10.0,
+    "mean_returned_abstain": 10.0,
+    "abstain_with_zero": 0,
+    "misses_at_5": []
+   },
+   {
+    "threshold": 0.55,
+    "recall_at_5": 1.0,
+    "recall_at_5_no_overlap": 1.0,
+    "mrr": 0.977,
+    "mean_returned_gold": 10.0,
+    "mean_returned_abstain": 10.0,
+    "abstain_with_zero": 0,
+    "misses_at_5": []
+   },
+   {
+    "threshold": 0.6,
+    "recall_at_5": 1.0,
+    "recall_at_5_no_overlap": 1.0,
+    "mrr": 0.977,
+    "mean_returned_gold": 9.7,
+    "mean_returned_abstain": 8.0,
+    "abstain_with_zero": 0,
+    "misses_at_5": []
+   },
+   {
+    "threshold": 0.65,
+    "recall_at_5": 1.0,
+    "recall_at_5_no_overlap": 1.0,
+    "mrr": 0.977,
+    "mean_returned_gold": 6.2,
+    "mean_returned_abstain": 3.3,
+    "abstain_with_zero": 2,
+    "misses_at_5": []
+   },
+   {
+    "threshold": 0.7,
+    "recall_at_5": 0.818,
+    "recall_at_5_no_overlap": 0.692,
+    "mrr": 0.818,
+    "mean_returned_gold": 2.5,
+    "mean_returned_abstain": 0.0,
+    "abstain_with_zero": 3,
+    "misses_at_5": [
+     "q5",
+     "r02",
+     "p09",
+     "p10",
+     "p11",
+     "p14"
+    ]
+   },
+   {
+    "threshold": 0.75,
+    "recall_at_5": 0.545,
+    "recall_at_5_no_overlap": 0.385,
+    "mrr": 0.545,
+    "mean_returned_gold": 1.2,
+    "mean_returned_abstain": 0.0,
+    "abstain_with_zero": 3,
+    "misses_at_5": [
+     "q1",
+     "q5",
+     "r02",
+     "r05",
+     "r06",
+     "p01",
+     "p02",
+     "p05",
+     "p06",
+     "p07",
+     "p09",
+     "p10",
+     "p11",
+     "p14",
+     "p15"
+    ]
+   },
+   {
+    "threshold": 0.8,
+    "recall_at_5": 0.152,
+    "recall_at_5_no_overlap": 0.077,
+    "mrr": 0.152,
+    "mean_returned_gold": 0.4,
+    "mean_returned_abstain": 0.0,
+    "abstain_with_zero": 3,
+    "misses_at_5": [
+     "q1",
+     "q2",
+     "q3",
+     "q4",
+     "q5",
+     "r01",
+     "r02",
+     "r05",
+     "r06",
+     "r07",
+     "r09",
+     "r10",
+     "p01",
+     "p02",
+     "p03",
+     "p04",
+     "p05",
+     "p06",
+     "p07",
+     "p09",
+     "p10",
+     "p11",
+     "p13",
+     "p14",
+     "p15",
+     "p16",
+     "p17",
+     "p18"
+    ]
+   }
+  ]
+ }
+}

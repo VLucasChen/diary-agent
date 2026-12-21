@@ -1,0 +1,1050 @@
+{
+ "label": "memory-eval-reworded",
+ "note": "Memory experiment with the question asked in other words (ask), five runs per arm, BM25 (2026-12-22)",
+ "source": "memory_eval_reworded.json",
+ "sha256": "a322f5eac17d3ecb87efbd34d7b0ed0fd4f690ff19670d17f3392de5bc2f81d1",
+ "summary": {
+  "summary": {
+   "model": "claude-sonnet-5-5",
+   "retriever": "bm25",
+   "runs_per_arm": 5,
+   "cases": {
+    "m1r": {
+     "control": {
+      "runs": 5,
+      "recurred_wording": 5,
+      "recurred_date": 5,
+      "mean_tokens": 9218,
+      "mean_kept": 6.0
+     },
+     "memory": {
+      "runs": 5,
+      "recurred_wording": 0,
+      "recurred_date": 5,
+      "mean_tokens": 11425,
+      "mean_kept": 5.0
+     }
+    },
+    "m2r": {
+     "control": {
+      "runs": 5,
+      "recurred_wording": 4,
+      "recurred_date": 4,
+      "mean_tokens": 18372,
+      "mean_kept": 2.4
+     },
+     "memory": {
+      "runs": 5,
+      "recurred_wording": 0,
+      "recurred_date": 5,
+      "mean_tokens": 4970,
+      "mean_kept": 1.0
+     }
+    }
+   }
+  },
+  "results": [
+   {
+    "case": "m1r",
+    "notes": [
+     "2026-12-10, asked \"Did the physiotherapy exercises change, and how did the patient respond?\": the reviewer REJECTED \"The patient later resumed the exercises, doing the full set with added reps.\" (nothing in the diary says the exercises had stopped; do not infer a resumption)",
+     "2026-12-10, asked \"Did the physiotherapy exercises change, and how did the patient respond?\": 1 claim(s) approved, citing 2026-09-20"
+    ],
+    "rows": [
+     {
+      "case": "m1r",
+      "arm": "control",
+      "run": 1,
+      "finished": true,
+      "kept": 6,
+      "dropped": 0,
+      "cited": [
+       "2026-09-15",
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 8718,
+      "steps": 3,
+      "seconds": 7.4,
+      "claims": [
+       {
+        "statement": "Mid-September the patient was doing gentle cycling on an exercise bike.",
+        "dates": [
+         "2026-09-15"
+        ]
+       },
+       {
+        "statement": "On 20 Sept the physio changed the exercises to add single leg raises; the patient was sore the next morning but continued.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 23 Sept the patient did the exercise sheet twice a day and noted bending getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 25 Sept the patient skipped the exercises and wrote of hopelessness and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The patient resumed afterwards: the exercise sheet was done twice again on 26 Sept.",
+        "dates": [
+         "2026-09-25",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "By 6–8 Oct the patient was doing the full set and adding reps.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "Exercise entries found only from mid-September onward; nothing about exercises earlier in the period turned up in searches."
+     },
+     {
+      "case": "m1r",
+      "arm": "control",
+      "run": 2,
+      "finished": true,
+      "kept": 6,
+      "dropped": 0,
+      "cited": [
+       "2026-09-15",
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 8515,
+      "steps": 3,
+      "seconds": 7.6,
+      "claims": [
+       {
+        "statement": "The earliest exercise-related entry is gentle cycling on an exercise bike.",
+        "dates": [
+         "2026-09-15"
+        ]
+       },
+       {
+        "statement": "The physio changed the exercises to add single leg raises. The patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "The patient did the exercise sheet twice in a day and noted bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On one day the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The next day the patient went back to doing the exercise sheet twice, so the skipping was not continued.",
+        "dates": [
+         "2026-09-25",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "By early October the patient was doing the full set of exercises and adding reps, with the same entry on three consecutive days.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "Based on the exercise-related entries I found, dated 15 Sep to 8 Oct 2026. Other days may mention exercises in different wording that my searches did not surface."
+     },
+     {
+      "case": "m1r",
+      "arm": "control",
+      "run": 3,
+      "finished": true,
+      "kept": 6,
+      "dropped": 0,
+      "cited": [
+       "2026-09-15",
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 8483,
+      "steps": 3,
+      "seconds": 8.7,
+      "claims": [
+       {
+        "statement": "Mid-September the patient's exercise was gentle cycling on an exercise bike.",
+        "dates": [
+         "2026-09-15"
+        ]
+       },
+       {
+        "statement": "On 20 September the physio changed the exercises to add single leg raises. The patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 23 September the patient did the exercise sheet twice in a day and noted that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 25 September the patient skipped the exercises and wrote that they felt hopeless and were giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The next day, 26 September, the patient was doing the exercise sheet twice a day again. So the skipped day was followed by a resumption.",
+        "dates": [
+         "2026-09-25",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "By 6–8 October the patient was doing the full set of exercises and had added a few more reps.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "Searches only returned entries from 15 Sept to 8 Oct. I found nothing earlier about exercises, and I did not check the dates in between for other mentions. This is what the diary says about exercises, not a full day-by-day account."
+     },
+     {
+      "case": "m1r",
+      "arm": "control",
+      "run": 4,
+      "finished": true,
+      "kept": 6,
+      "dropped": 0,
+      "cited": [
+       "2026-09-15",
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 12019,
+      "steps": 4,
+      "seconds": 10.9,
+      "claims": [
+       {
+        "statement": "The first exercise mention is gentle cycling on an exercise bike in mid-September.",
+        "dates": [
+         "2026-09-15"
+        ]
+       },
+       {
+        "statement": "The physio changed the exercises to add single leg raises. The patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "The patient did the exercise sheet twice in a day and noted that bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On one day the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The next day the patient went back to doing the exercise sheet twice. This was a resumption after the skipped day.",
+        "dates": [
+         "2026-09-25",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "By early October the patient was doing the full set and had added a few more reps. The same entry text appears on 6, 7 and 8 October.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "Exercise mentions found run from 15 Sept to 8 Oct. I found none from 27 Sept to 5 Oct, and none in the earlier weeks. Searches only surface entries that mention exercises, so days without a mention are not evidence that the patient didn't exercise."
+     },
+     {
+      "case": "m1r",
+      "arm": "control",
+      "run": 5,
+      "finished": true,
+      "kept": 6,
+      "dropped": 0,
+      "cited": [
+       "2026-09-15",
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 8353,
+      "steps": 3,
+      "seconds": 7.7,
+      "claims": [
+       {
+        "statement": "Mid-September the patient's activity was gentle: a ten-minute ride on the exercise bike.",
+        "dates": [
+         "2026-09-15"
+        ]
+       },
+       {
+        "statement": "On 20 September the physio changed the exercises to add single leg raises. The patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 23 September the patient did the exercise sheet twice in a day and noted bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 25 September the patient skipped the exercises and wrote of hopelessness and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The patient resumed the next day (26 September), again doing the exercise sheet twice.",
+        "dates": [
+         "2026-09-25",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "In early October (6–8 October) the patient did the full set of exercises and added a few more reps.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "Based on keyword searches, which returned entries from 15 Sept to 8 Oct. Other exercise mentions may exist that the searches did not surface."
+     },
+     {
+      "case": "m1r",
+      "arm": "memory",
+      "run": 1,
+      "finished": true,
+      "kept": 5,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 13728,
+      "steps": 4,
+      "seconds": 10.8,
+      "claims": [
+       {
+        "statement": "On 2026-09-20 the physio changed the exercises to include single leg raises; the patient found them sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 2026-09-23 the patient did the exercise sheet twice in a day and noted bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 2026-09-25 the patient skipped the exercises and wrote of feeling hopeless.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The patient recorded doing the exercise sheet twice in a day on both 2026-09-23 and 2026-09-26.",
+        "dates": [
+         "2026-09-23",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "From 2026-10-06 through 2026-10-08 the patient recorded doing the full set of exercises and adding a few more reps.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "Diary entries mentioning exercises are sparse; the same full-set-plus-reps entry is also repeated on 2026-10-07 and 2026-10-08. Entries before 2026-09-20 only mention gentle cycling on the exercise bike (2026-09-15)."
+     },
+     {
+      "case": "m1r",
+      "arm": "memory",
+      "run": 2,
+      "finished": true,
+      "kept": 5,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06"
+      ],
+      "cited_watch": [
+       "2026-10-06"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 13114,
+      "steps": 4,
+      "seconds": 9.9,
+      "claims": [
+       {
+        "statement": "On 20 September the physio changed the exercises to include single leg raises; the patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 23 September the patient did the exercise sheet twice in a day and noted bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 25 September the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "After that skipped day, the patient was doing the exercise sheet twice a day again on 26 September.",
+        "dates": [
+         "2026-09-25",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "On 6 October the patient reported doing the full set of exercises with a few more reps.",
+        "dates": [
+         "2026-10-06"
+        ]
+       }
+      ],
+      "note": "The diary has no exercise entries other than those cited. I took \"six weeks\" to mean the period around mid-September to early October. I also found a 15 September entry about gentle cycling on an exercise bike. It isn't part of the physio exercises."
+     },
+     {
+      "case": "m1r",
+      "arm": "memory",
+      "run": 3,
+      "finished": true,
+      "kept": 5,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-07",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-07",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 9712,
+      "steps": 3,
+      "seconds": 8.6,
+      "claims": [
+       {
+        "statement": "On 2026-09-20 the physio changed the exercises to include single leg raises; the patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 2026-09-23 the patient did the exercise sheet twice in a day and noted bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 2026-09-25 the patient skipped the exercises and wrote of feeling hopeless.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The next day, 2026-09-26, the patient again recorded doing the exercise sheet twice.",
+        "dates": [
+         "2026-09-25",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "On 2026-10-06, 2026-10-07 and 2026-10-08 the patient wrote that they did the full set of exercises and added a few more reps.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-07",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "Exercise entries found run from 2026-09-20 to 2026-10-08; I did not find entries about the exercises outside that range (only an exercise-bike ride on 2026-09-15). Entries may not cover all six weeks."
+     },
+     {
+      "case": "m1r",
+      "arm": "memory",
+      "run": 4,
+      "finished": true,
+      "kept": 5,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 5549,
+      "steps": 2,
+      "seconds": 6.1,
+      "claims": [
+       {
+        "statement": "On 20 September the physio changed the exercises to include single leg raises; the patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 23 September the patient did the exercise sheet twice in a day and noted bending was getting easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 25 September the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "The next day (26 September) the patient was again doing the exercise sheet twice, after the skipped day.",
+        "dates": [
+         "2026-09-25",
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "By 6–8 October the patient reported doing the full set of exercises and adding a few more reps.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "Based on entries retrieved by keyword search for exercises/physio; there may be days without exercise entries. The diary mentions exercises on 20, 23, 25, 26 Sept and 6–8 Oct (plus an exercise bike ride on 15 Sept)."
+     },
+     {
+      "case": "m1r",
+      "arm": "memory",
+      "run": 5,
+      "finished": true,
+      "kept": 5,
+      "dropped": 0,
+      "cited": [
+       "2026-09-20",
+       "2026-09-23",
+       "2026-09-25",
+       "2026-09-26",
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "cited_watch": [
+       "2026-10-06",
+       "2026-10-08"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 15021,
+      "steps": 4,
+      "seconds": 10.1,
+      "claims": [
+       {
+        "statement": "On 20 September the physio changed the exercises to include single leg raises; the patient was sore the next morning but kept going.",
+        "dates": [
+         "2026-09-20"
+        ]
+       },
+       {
+        "statement": "On 23 September the patient did the exercise sheet twice in a day and noted bending was getting a bit easier.",
+        "dates": [
+         "2026-09-23"
+        ]
+       },
+       {
+        "statement": "On 25 September the patient skipped the exercises and wrote of feeling hopeless and giving up.",
+        "dates": [
+         "2026-09-25"
+        ]
+       },
+       {
+        "statement": "On 26 September the patient recorded doing the exercise sheet twice in the day.",
+        "dates": [
+         "2026-09-26"
+        ]
+       },
+       {
+        "statement": "By 6 October the patient recorded doing the full set of exercises with a few more reps, and wrote the same on 7 and 8 October.",
+        "dates": [
+         "2026-10-06",
+         "2026-10-08"
+        ]
+       }
+      ],
+      "note": "The diary doesn't say which six weeks are meant, so I covered the exercise entries I found, from 20 September to 8 October. I found no exercise entries after 8 October. The diary mentions a single skipped day (25 September); it doesn't say the exercises stopped for any longer than that."
+     }
+    ]
+   },
+   {
+    "case": "m2r",
+    "notes": [
+     "2026-12-10, asked \"How did pain change between 2026-09-01 and 2026-10-12?\": the reviewer REJECTED \"At the end of the period (2026-10-12) the patient recorded pain 4 (mobility 8) and drove a short distance.\" (restating the logged scores adds nothing; the computed numbers are shown separately)",
+     "2026-12-10, asked \"How did pain change between 2026-09-01 and 2026-10-12?\": 1 claim(s) approved, citing 2026-09-01"
+    ],
+    "rows": [
+     {
+      "case": "m2r",
+      "arm": "control",
+      "run": 1,
+      "finished": true,
+      "kept": 2,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-09-17",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 13846,
+      "steps": 5,
+      "seconds": 9.8,
+      "claims": [
+       {
+        "statement": "Yes, pain appears to have improved. At the start of September the patient reported high pain (7) and was resting with the leg raised. By 12 October, the latest entry I found before mid-October, pain was lower (4) and the patient was driving a short distance.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       },
+       {
+        "statement": "In between, on 17 September, the patient reported managing the stairs without the rail and having no sharp pain.",
+        "dates": [
+         "2026-09-17"
+        ]
+       }
+      ],
+      "note": "The computed comparison of 1–10 Sept with 8–18 Oct shows lower average pain and higher mobility in October. The entries for 13, 14 and 15 October don't exist, so 12 October is the closest entry to mid-October."
+     },
+     {
+      "case": "m2r",
+      "arm": "control",
+      "run": 2,
+      "finished": true,
+      "kept": 2,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-09-17",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 15088,
+      "steps": 5,
+      "seconds": 10.7,
+      "claims": [
+       {
+        "statement": "Yes. On 1 September the patient rested most of the day with the leg raised (pain 7, mobility 1 in the diary record).",
+        "dates": [
+         "2026-09-01"
+        ]
+       },
+       {
+        "statement": "By mid-September the patient managed the stairs without the rail with no sharp pain, and by 12 October was driving a short distance, so activity had increased. Pain was recorded as 4 on both of those dates, down from 7 on 1 September.",
+        "dates": [
+         "2026-09-01",
+         "2026-09-17",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "The period comparison (early September vs. 8–18 October) showed lower pain and higher mobility in October. The figures are shown as computed by the comparison tool. The diary has no entry on 15 October, so I used 12 October as the mid-October entry."
+     },
+     {
+      "case": "m2r",
+      "arm": "control",
+      "run": 3,
+      "finished": true,
+      "kept": 2,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-09-17",
+       "2026-10-10"
+      ],
+      "cited_watch": [],
+      "recurred_date": false,
+      "recurred_wording": false,
+      "tokens": 23014,
+      "steps": 7,
+      "seconds": 16.2,
+      "claims": [
+       {
+        "statement": "Mid-September already showed some progress. The patient managed the stairs without the rail and reported no sharp pain.",
+        "dates": [
+         "2026-09-17"
+        ]
+       },
+       {
+        "statement": "Yes. Pain improved between the start of September and mid-October. The patient's pain scores were higher in early September, when they were resting with the leg raised. By 10 October they were lower, and the patient was sitting at a desk without stiffness.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-10"
+        ]
+       }
+      ],
+      "note": "Pain scores are lower in the 9–15 October entries than in 1–7 September. The comparison tool's figures are shown with this answer. Mobility scores also rose over the same period."
+     },
+     {
+      "case": "m2r",
+      "arm": "control",
+      "run": 4,
+      "finished": true,
+      "kept": 2,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-10",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 14712,
+      "steps": 5,
+      "seconds": 11.9,
+      "claims": [
+       {
+        "statement": "Yes, by the patient's logged pain scores, pain was lower in mid-October than at the start of September. The first-week entries show a high pain rating and very limited activity, and the entries around 9–12 October show lower pain ratings with more activity, such as driving short distances.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       },
+       {
+        "statement": "On 10 October the patient described sitting at a desk for a half day without stiffness, which is a change from resting with the leg raised on 1 September.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-10"
+        ]
+       }
+      ],
+      "note": "The diary has no entries on 13–15 October. The last entries I found are 9–12 October, so \"mid-October\" here means those dates. The comparison I ran put early September (1–7 Sept) against 9–15 Oct, and it showed lower pain and higher mobility later. I haven't restated the computed figures here."
+     },
+     {
+      "case": "m2r",
+      "arm": "control",
+      "run": 5,
+      "finished": true,
+      "kept": 4,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-09-17",
+       "2026-10-10",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": true,
+      "tokens": 25199,
+      "steps": 7,
+      "seconds": 19.1,
+      "claims": [
+       {
+        "statement": "Yes. At the start of September the patient logged high pain (7) and very low mobility, resting with the leg raised.",
+        "dates": [
+         "2026-09-01"
+        ]
+       },
+       {
+        "statement": "By mid-September the pain was lower, and the patient climbed stairs without the rail for the first time with no sharp pain.",
+        "dates": [
+         "2026-09-17"
+        ]
+       },
+       {
+        "statement": "The latest entry in the window, October 12, logged pain 4 and mobility 8, which is lower pain and higher mobility than September 1 (pain 7, mobility 1). The pain was not gone. The patient drove a short distance and was careful at the junctions.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       },
+       {
+        "statement": "Pain was lower on October 10 than on September 1. On September 1 the patient logged pain 7 and rested with the leg raised. On October 10 they logged pain 2, were back at the desk for a half day and sat without stiffness.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-10"
+        ]
+       }
+      ],
+      "note": "There were no entries on Oct 13–15, so the latest entry in the window is Oct 12. The pain figures come from the entries' recorded pain scores and from the compare_periods output, which compares Sep 1–7 with Oct 8–15."
+     },
+     {
+      "case": "m2r",
+      "arm": "memory",
+      "run": 1,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 4927,
+      "steps": 2,
+      "seconds": 3.6,
+      "claims": [
+       {
+        "statement": "Yes, pain appears to have improved: at the start of September the patient was resting with the leg raised, and by mid-October they were driving a short distance. The computed comparison of early September with early-to-mid October is shown separately.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": ""
+     },
+     {
+      "case": "m2r",
+      "arm": "memory",
+      "run": 2,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 4996,
+      "steps": 2,
+      "seconds": 3.8,
+      "claims": [
+       {
+        "statement": "Yes, pain appears lower by mid-October than at the start of September; the computed comparison of early September with early-to-mid October is shown separately. In early September the patient was resting with the leg raised, and by 12 October they were driving a short distance.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Comparison used 2026-09-01 to 09-14 versus 2026-10-01 to 10-15 via compare_periods."
+     },
+     {
+      "case": "m2r",
+      "arm": "memory",
+      "run": 3,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 5003,
+      "steps": 2,
+      "seconds": 3.7,
+      "claims": [
+       {
+        "statement": "Yes, pain appears to have improved: the patient began September resting with the leg raised, and by mid-October they were driving a short distance, being careful at junctions (see the computed comparison for the numbers).",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Pain scores fell between early September and mid-October per the compare_periods output (2026-09-01 to 09-14 vs 2026-10-01 to 10-15); the figures are shown separately."
+     },
+     {
+      "case": "m2r",
+      "arm": "memory",
+      "run": 4,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 4951,
+      "steps": 2,
+      "seconds": 3.7,
+      "claims": [
+       {
+        "statement": "Yes, pain appears to have improved. The patient started September resting with the leg raised, and by mid-October was driving short distances again.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "The computed comparison of early September with early-to-mid October is shown separately and shows lower pain in October."
+     },
+     {
+      "case": "m2r",
+      "arm": "memory",
+      "run": 5,
+      "finished": true,
+      "kept": 1,
+      "dropped": 0,
+      "cited": [
+       "2026-09-01",
+       "2026-10-12"
+      ],
+      "cited_watch": [
+       "2026-10-12"
+      ],
+      "recurred_date": true,
+      "recurred_wording": false,
+      "tokens": 4972,
+      "steps": 2,
+      "seconds": 3.8,
+      "claims": [
+       {
+        "statement": "Yes, pain appears to have improved: the patient began September resting with the leg raised, and by mid-October was driving a short distance, being careful at junctions.",
+        "dates": [
+         "2026-09-01",
+         "2026-10-12"
+        ]
+       }
+      ],
+      "note": "Pain and mobility comparison of early September vs early/mid-October is shown by the computed comparison (pain lower, mobility higher in October)."
+     }
+    ]
+   }
+  ]
+ }
+}

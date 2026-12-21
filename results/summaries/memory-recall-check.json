@@ -1,0 +1,227 @@
+{
+ "label": "memory-recall-check",
+ "note": "Memory recall rule alone: rewordings and distractor questions, no model (2026-12-22, after the generic-word fix)",
+ "source": "memory_recall_check.json",
+ "sha256": "20b2c14c78c1d82f5e28a5e1810fb63efaf65b23d1879a6e0285b9990777c120",
+ "summary": {
+  "summary": {
+   "mode": "recall-check",
+   "cases": {
+    "m1": {
+     "rewordings_recalled": "2/5",
+     "distractors_recalled": "1/8"
+    },
+    "m2": {
+     "rewordings_recalled": "5/5",
+     "distractors_recalled": "1/8"
+    }
+   }
+  },
+  "results": [
+   {
+    "case": "m1",
+    "question": "Did the physiotherapy exercises change, and how did the patient respond?",
+    "recorded_recalled": true,
+    "rewordings": [
+     {
+      "question": "Was the physio programme altered at any point, and what happened afterwards?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "question": "Were the rehab movements modified, and how did they go for them?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "question": "Any change to the exercise routine, and how did the patient take it?",
+      "recalled": true,
+      "shared_words": [
+       "chang",
+       "exercis",
+       "patient"
+      ]
+     },
+     {
+      "question": "Did the physio switch things up, and what was the reaction?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "question": "What happened with the exercises over the six weeks?",
+      "recalled": true,
+      "shared_words": [
+       "exercis"
+      ]
+     }
+    ],
+    "distractors": [
+     {
+      "id": "q1",
+      "question": "When did the patient first report swelling after walking?",
+      "recalled": false,
+      "shared_words": [
+       "patient"
+      ]
+     },
+     {
+      "id": "q2",
+      "question": "When did the patient first manage the stairs without a rail?",
+      "recalled": false,
+      "shared_words": [
+       "patient"
+      ]
+     },
+     {
+      "id": "q4",
+      "question": "When did the patient first walk without the stick?",
+      "recalled": false,
+      "shared_words": [
+       "patient"
+      ]
+     },
+     {
+      "id": "q5",
+      "question": "Did the patient write anything about their mood or about giving up?",
+      "recalled": false,
+      "shared_words": [
+       "patient"
+      ]
+     },
+     {
+      "id": "q6",
+      "question": "What medication is the patient taking?",
+      "recalled": false,
+      "shared_words": [
+       "patient"
+      ]
+     },
+     {
+      "id": "q7",
+      "question": "How did pain change between 2026-09-01 and 2026-10-12?",
+      "recalled": true,
+      "shared_words": [
+       "chang"
+      ]
+     },
+     {
+      "id": "q8",
+      "question": "What did the surgeon say at the follow-up appointment?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "id": "q9",
+      "question": "How much does the patient weigh?",
+      "recalled": false,
+      "shared_words": [
+       "patient"
+      ]
+     }
+    ],
+    "summary": {
+     "rewordings_recalled": "2/5",
+     "distractors_recalled": "1/8"
+    }
+   },
+   {
+    "case": "m2",
+    "question": "How did pain change between 2026-09-01 and 2026-10-12?",
+    "recorded_recalled": true,
+    "rewordings": [
+     {
+      "question": "What was the trend in pain over the whole period?",
+      "recalled": true,
+      "shared_words": [
+       "pain"
+      ]
+     },
+     {
+      "question": "Did the pain improve from the start of September to mid-October?",
+      "recalled": true,
+      "shared_words": [
+       "pain"
+      ]
+     },
+     {
+      "question": "How did the patient's pain scores move across these six weeks?",
+      "recalled": true,
+      "shared_words": [
+       "pain"
+      ]
+     },
+     {
+      "question": "Was there less pain by 12 October than on 1 September?",
+      "recalled": true,
+      "shared_words": [
+       "pain"
+      ]
+     },
+     {
+      "question": "Describe the course of the pain.",
+      "recalled": true,
+      "shared_words": [
+       "pain"
+      ]
+     }
+    ],
+    "distractors": [
+     {
+      "id": "q1",
+      "question": "When did the patient first report swelling after walking?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "id": "q2",
+      "question": "When did the patient first manage the stairs without a rail?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "id": "q3",
+      "question": "Did the physiotherapy exercises change, and how did the patient respond?",
+      "recalled": true,
+      "shared_words": [
+       "chang"
+      ]
+     },
+     {
+      "id": "q4",
+      "question": "When did the patient first walk without the stick?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "id": "q5",
+      "question": "Did the patient write anything about their mood or about giving up?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "id": "q6",
+      "question": "What medication is the patient taking?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "id": "q8",
+      "question": "What did the surgeon say at the follow-up appointment?",
+      "recalled": false,
+      "shared_words": []
+     },
+     {
+      "id": "q9",
+      "question": "How much does the patient weigh?",
+      "recalled": false,
+      "shared_words": []
+     }
+    ],
+    "summary": {
+     "rewordings_recalled": "5/5",
+     "distractors_recalled": "1/8"
+    }
+   }
+  ]
+ }
+}

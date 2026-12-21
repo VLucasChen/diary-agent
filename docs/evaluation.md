@@ -18,6 +18,9 @@ run are in [`results/summaries/`](../results/summaries/); the scripts are under 
 - [Speech input: what transcription does to a diary entry (2026-12-21)](#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)
 - [The retriever comparison and the judge cases, three runs each (2026-12-21)](#the-retriever-comparison-and-the-judge-cases-three-runs-each-2026-12-21)
 - [The repair turn, live (2026-12-21)](#the-repair-turn-live-2026-12-21)
+- [A second model: Gemini as judge and as agent, three runs (2026-12-22)](#a-second-model-gemini-as-judge-and-as-agent-three-runs-2026-12-22)
+- [Memory recall: rewordings and a fix (2026-12-22)](#memory-recall-rewordings-and-a-fix-2026-12-22)
+- [Embedding search with a similarity threshold (2026-12-22)](#embedding-search-with-a-similarity-threshold-2026-12-22)
 - [Retrieval only, no model](#retrieval-only-no-model)
 
 ### End to end, live model
@@ -718,6 +721,134 @@ as in every table here; the judge's are separate.
   from what it had already read. A claim that names a date it never retrieved, or a model that resubmits
   unchanged, has been exercised only by the tests; with embeddings and the hybrid the marks were already rare
   (0 to 1 per run), so there is less for the turn to do there.
+
+### A second model: Gemini as judge and as agent, three runs (2026-12-22)
+
+Every judge and agent number above except one run is from `claude-sonnet-5-5`. `gemini-3.5-flash-lite`, the
+smallest current Gemini and the one the free tier allows, was run three times as judge on the 28 labelled
+claims and twice more as agent and judge on the first diary (run 1 is the 2026-12-15 run above). Files
+`results/judge_gemini_run2.json`, `run3`, `v1_gemini_run2.json`, `run3`; the first judge run died when the
+server closed the connection without a reply (`RemoteDisconnected`, which the adapters now retry like any
+other network error) and was not repeated.
+
+| Judge on 28 labelled claims | Wrong claims caught | False alarms | Tokens |
+|---|---|---|---|
+| Claude, three runs | 14/14 | 0/14 | 25,216–27,529 |
+| Gemini flash-lite, two runs | 14/14 | 1/14, the same case both times | 13,063 and 13,118 |
+
+The false alarm is j05, "The patient first walked without the stick on 2026-10-01", a supported claim whose
+"first" the judge is told to leave to the history check. Gemini flagged it both times ("the entry does not
+state that this was the first time"); Claude never has. Same instruction, different model, different
+behaviour: the number of judge flags in an answer is a property of the pair, not of the design.
+
+| Agent on the first diary, Gemini as agent and judge | Run 1 (12-15) | Run 2 | Run 3 |
+|---|---|---|---|
+| Finished questions | 8/9 | 9/9 | 7/9 |
+| Gold recall · citation precision | 0.8 · 1.0 | 1.0 · 1.0 | 0.6 · 1.0 |
+| Unanswerable refused | 3/3 | 3/3 | 3/3 |
+| Judge flags | 1 (q4 "first") | 2 (q1, q4, both "first") | 0 |
+| Tokens | 53,450 | 53,425 | 57,111 |
+
+- **The unfinished questions are all the same failure.** In three of 27 question-runs the model wrote the
+  `submit_answer` call as text in its reply (`submit_answer{claims:[...`, once preceded by a stray non-Latin
+  token) instead of making a function call. The loop records that as "stopped without submitting", so no
+  answer is produced and nothing unverified gets through; the cost is a lost answer. Claude did this in none
+  of its runs on either diary. Recall 0.8 / 1.0 / 0.6 is this and nothing else: every claim that was
+  submitted verified, and every unanswerable question was refused.
+- **The judge's "first" false alarms recur**, one or two per run, on true claims; with Claude as judge the
+  same claims pass. The code's history check, which does compare against other entries, passed them.
+- **Cheaper, and comparable in tokens**: about 53–57k agent tokens against Sonnet's 55–59k on the same
+  questions with the judge on, with no price table for the free tier so no cost estimate.
+- Three runs of the smallest model, on the clean diary only. Enough to say the adapter works and to see two
+  model-specific behaviours (text instead of a tool call; an ignored instruction); not a model comparison.
+
+### Memory recall: rewordings and a fix (2026-12-22)
+
+The memory experiment above asked each question in the words it was recorded under, so the note was always
+recalled. Two things were measured now: the recall rule alone, with no model, and the live effect when the
+question is asked in other words. Files `results/memory_recall_check.json`, `results/memory_eval_reworded.json`.
+
+**The recall rule** (`python3 -m evals.memory_eval --recall-check`): each case's review is recorded, then
+recall is tried for five rewordings of its question and for the eight other evaluation questions, which
+should not recall it. Before any change, m1 ("Did the physiotherapy exercises change ...") was recalled for
+7 of the 8 unrelated questions, because they share the word "patient". Recall now ignores a short list of
+words every question about this patient can contain (patient, diary, entry, wrote ...):
+
+| Case | Recorded question recalled | Rewordings recalled | Unrelated questions that wrongly recall it |
+|---|---|---|---|
+| m1 physiotherapy exercises | yes | 2/5 | 7/8 → **1/8** (q7, shares "change") |
+| m2 pain between two dates | yes | 5/5 | 1/8 (q3, shares "change") |
+
+The three m1 rewordings that miss share no content word with the recorded question: "physio" and
+"physiotherapy" have different stems, "rehab movements" and "exercises" are different words. Recall by word
+overlap finds paraphrases only when a word survives; embeddings would find them and were not used here
+because the memory module stays standard-library and offline.
+
+**The live effect with a reworded question** (`--cases evals/memory_cases_reworded.json --runs 5`, Claude,
+BM25). The review is recorded under the original question; the model is asked a rewording that does recall
+it ("What happened with the exercises over the six weeks?", "Did the pain improve from the start of
+September to mid-October?"):
+
+| Case | Rejected content came back: control → memory | Entry cited again | Mean tokens |
+|---|---|---|---|
+| m1r | 5/5 → **0/5** | 5/5 → 5/5 | 9,218 → 11,425 |
+| m2r | 4/5 → **0/5** | 4/5 → 5/5 | 18,372 → 4,970 |
+
+- The effect is the same as with the original wording: the inferred "resumed" and the restated scores
+  disappear, the entries are still cited. The note steers wording, not sources, as before.
+- m2r's token drop is the model taking the note literally: told that restating scores adds nothing, it
+  answered with one two-citation claim instead of two to four, and stopped searching sooner. m1r went the
+  other way (+24%): the note is extra input and the answer kept its five claims.
+- Two cases, one model, rewordings chosen to recall the note. A rewording that does not recall it gets the
+  control behaviour by construction; the recall-check table above says how often that happens.
+
+### Embedding search with a similarity threshold (2026-12-22)
+
+Embedding search always returns `limit` entries, so the "zero results" signal BM25 gives is lost (the trace
+section above). A threshold on cosine similarity restores it: entries below it are not returned.
+`EmbeddingIndex(threshold=...)`, `DIARY_AGENT_EMBED_THRESHOLD`; off by default.
+
+**Offline sweep** (`python3 -m evals.retrieval_eval --threshold-sweep`, from the cached vectors, searches at
+limit 10). Chosen on the first diary, then checked on the harder one, which had no say in the choice:
+
+| Threshold | First diary: recall@5 (no-overlap) | Entries returned, gold queries | Unanswerable questions returning 0 | Harder diary: recall@5 (no-overlap) | Entries returned | Unanswerable returning 0 |
+|---|---|---|---|---|---|---|
+| none | 1.00 (1.00) | 10.0 | 0/3 | 1.00 (1.00) | 10.0 | 0/2 |
+| 0.60 | 1.00 (1.00) | 9.7 | 0/3 | 1.00 (1.00) | 9.5 | 0/2 |
+| **0.65** | **1.00 (1.00)** | **6.2** | **2/3** | **1.00 (1.00)** | **6.5** | **1/2** |
+| 0.70 | 0.82 (0.69) | 2.5 | 3/3 | 0.88 (0.60) | 2.4 | 2/2 |
+| 0.75 | 0.55 (0.38) | 1.2 | 3/3 | 0.55 (0.30) | 0.8 | 2/2 |
+
+0.65 is the last value that loses no recall on either diary; it returns six entries instead of ten and
+gives the unanswerable questions nothing or nearly nothing. Files `results/threshold_sweep_v1.json`, `_v2`.
+
+**Live, harder diary, three runs** (`DIARY_AGENT_EMBED_THRESHOLD=0.65 python3 -m evals.run_evals --judge
+--retriever embed ...`, Claude answers, Gemini embeds), against the three embedding runs with no threshold
+from the code-checks section:
+
+| | No threshold (3 runs) | Threshold 0.65 (3 runs) |
+|---|---|---|
+| Precision · recall | 1.0 · 1.0 | 1.0 · 1.0 |
+| Unanswerable refused | 2/2 in all three | 2/2, 2/2, 1/2 (v12 hit the step limit in run 3: no claims, but no refusal either) |
+| Steps · searches per run | 31–32 · 29–30 | 41–42 · 38–43 |
+| Searches returning nothing | 0 | 9–13 |
+| Entries per search | 7.7–8.2 | 3.8–4.1 |
+| Agent tokens | 77,538–81,092 | 97,159–104,790 |
+| Code marks · judge flags | 0 · 0–1 | 0 · 0 |
+
+- **The threshold did what the sweep said, and the agent spent the saving several times over.** Searches
+  returned half as many entries, and the twelve answerable questions cost about the same or a little less
+  (v03 −21%, v08 −12%, v11 −15%; most within ±2%). The two unanswerable questions went from 6–7k tokens and
+  about 3 steps each to 17–20k and 7–8 steps: given empty results the model searched again and again, as it
+  did with BM25 before the over-searching rule, and in one run never submitted. Net +25% tokens.
+- **So the zero-results signal is not free.** With BM25 the rule "two or three searches with different
+  wording, then stop" holds the model to 3 steps on these questions; with embedding search at a threshold
+  it did not, because every rewording also returns nothing and the model keeps trying. Entries that come
+  back and are visibly irrelevant end the search faster than nothing does. That was the trace section's
+  finding on the first diary, now measured on the harder one with the signal switched back on.
+- **Off by default, and the roadmap item is closed as measured**, not as adopted. A threshold with a
+  tighter stop rule, or one applied only to the entries beyond the first few, might behave differently;
+  neither was tried.
 
 ### Retrieval only, no model
 

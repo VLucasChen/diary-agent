@@ -86,6 +86,18 @@ for _i in (1, 2, 3):
     MANIFEST[f"v2-repair-bm25-run{_i}"] = (
         f"v2_repair_run{_i}.json", f"Harder diary, judge on, BM25, with the repair turn for code-checked claims: run {_i} (2026-12-21)")
 for _i in (2, 3):
+    MANIFEST[f"v1-judge-cases-28-gemini-run{_i}"] = (
+        f"judge_gemini_run{_i}.json", f"Judge on 28 labelled claims with gemini-3.5-flash-lite as judge, run {_i} (2026-12-22; run 1 died on a network timeout)")
+    MANIFEST[f"v1-gemini-chat-run{_i}"] = (
+        f"v1_gemini_run{_i}.json", f"First diary with the Gemini chat adapter as agent and judge, run {_i} (2026-12-22)")
+for _i in (1, 2, 3):
+    MANIFEST[f"v2-embed-threshold-0.65-run{_i}"] = (
+        f"v2_embed_t065_run{_i}.json", f"Harder diary, embedding search with similarity threshold 0.65, judge on: run {_i} (2026-12-22)")
+MANIFEST["memory-eval-reworded"] = ("memory_eval_reworded.json", "Memory experiment with the question asked in other words (ask), five runs per arm, BM25 (2026-12-22)")
+MANIFEST["memory-recall-check"] = ("memory_recall_check.json", "Memory recall rule alone: rewordings and distractor questions, no model (2026-12-22, after the generic-word fix)")
+MANIFEST["threshold-sweep-v1"] = ("threshold_sweep_v1.json", "Embedding similarity threshold sweep from the cache, first diary (2026-12-22)")
+MANIFEST["threshold-sweep-v2"] = ("threshold_sweep_v2.json", "Embedding similarity threshold sweep from the cache, harder diary (2026-12-22)")
+for _i in (2, 3):
     MANIFEST[f"v1-judge-cases-28-run{_i}"] = (
         f"judge_run{_i}.json", f"Judge on 28 labelled claims, repeat run {_i} (2026-12-21)")
 
@@ -106,7 +118,7 @@ def compact_row(row: dict) -> dict:
 def summarise(path: Path, label: str, note: str) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if "rows" in data:   # an agent or judge-case run
+    if "rows" in data and "summary" in data:   # an agent or judge-case run
         return {"label": label, "note": note, "source": path.name, "sha256": digest,
                 "summary": data["summary"], "rows": [compact_row(r) for r in data["rows"]]}
     return {"label": label, "note": note, "source": path.name, "sha256": digest, "summary": data}

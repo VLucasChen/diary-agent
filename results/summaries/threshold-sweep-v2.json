@@ -1,0 +1,134 @@
+{
+ "label": "threshold-sweep-v2",
+ "note": "Embedding similarity threshold sweep from the cache, harder diary (2026-12-22)",
+ "source": "threshold_sweep_v2.json",
+ "sha256": "c2150b352b3b741c76e3d10cc4fddfcf75a780b56058dff02542d976da8e65b9",
+ "summary": {
+  "diary": "synthetic_diary_v2.json",
+  "limit": 10,
+  "unanswerable_questions": [
+   "v12",
+   "v13"
+  ],
+  "rows": [
+   {
+    "threshold": null,
+    "recall_at_5": 1.0,
+    "recall_at_5_no_overlap": 1.0,
+    "mrr": 0.98,
+    "mean_returned_gold": 10.0,
+    "mean_returned_abstain": 10.0,
+    "abstain_with_zero": 0,
+    "misses_at_5": []
+   },
+   {
+    "threshold": 0.55,
+    "recall_at_5": 1.0,
+    "recall_at_5_no_overlap": 1.0,
+    "mrr": 0.98,
+    "mean_returned_gold": 10.0,
+    "mean_returned_abstain": 10.0,
+    "abstain_with_zero": 0,
+    "misses_at_5": []
+   },
+   {
+    "threshold": 0.6,
+    "recall_at_5": 1.0,
+    "recall_at_5_no_overlap": 1.0,
+    "mrr": 0.98,
+    "mean_returned_gold": 9.5,
+    "mean_returned_abstain": 7.5,
+    "abstain_with_zero": 0,
+    "misses_at_5": []
+   },
+   {
+    "threshold": 0.65,
+    "recall_at_5": 1.0,
+    "recall_at_5_no_overlap": 1.0,
+    "mrr": 0.98,
+    "mean_returned_gold": 6.5,
+    "mean_returned_abstain": 0.5,
+    "abstain_with_zero": 1,
+    "misses_at_5": []
+   },
+   {
+    "threshold": 0.7,
+    "recall_at_5": 0.879,
+    "recall_at_5_no_overlap": 0.6,
+    "mrr": 0.879,
+    "mean_returned_gold": 2.4,
+    "mean_returned_abstain": 0.0,
+    "abstain_with_zero": 2,
+    "misses_at_5": [
+     "v03",
+     "v05",
+     "p04",
+     "p05"
+    ]
+   },
+   {
+    "threshold": 0.75,
+    "recall_at_5": 0.545,
+    "recall_at_5_no_overlap": 0.3,
+    "mrr": 0.545,
+    "mean_returned_gold": 0.8,
+    "mean_returned_abstain": 0.0,
+    "abstain_with_zero": 2,
+    "misses_at_5": [
+     "v03",
+     "v05",
+     "v07",
+     "v08",
+     "v10",
+     "k02",
+     "k07",
+     "k10",
+     "p02",
+     "p04",
+     "p05",
+     "p07",
+     "p08",
+     "t02",
+     "t03"
+    ]
+   },
+   {
+    "threshold": 0.8,
+    "recall_at_5": 0.212,
+    "recall_at_5_no_overlap": 0.0,
+    "mrr": 0.212,
+    "mean_returned_gold": 0.2,
+    "mean_returned_abstain": 0.0,
+    "abstain_with_zero": 2,
+    "misses_at_5": [
+     "v02",
+     "v03",
+     "v04",
+     "v05",
+     "v06",
+     "v07",
+     "v08",
+     "v10",
+     "v11",
+     "k02",
+     "k05",
+     "k06",
+     "k07",
+     "k08",
+     "k09",
+     "k10",
+     "p01",
+     "p02",
+     "p03",
+     "p04",
+     "p05",
+     "p07",
+     "p08",
+     "t01",
+     "t02",
+     "t03"
+    ]
+   }
+  ]
+ }
+}

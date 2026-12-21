@@ -81,5 +81,16 @@ Each file holds the run's summary block, a compact row per question and the SHA-
 | `v2-repair-bm25-run1` | Harder diary, judge on, BM25, with the repair turn for code-checked claims: run 1 (2026-12-21) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 100,811 | 0.1196 |
 | `v2-repair-bm25-run2` | Harder diary, judge on, BM25, with the repair turn for code-checked claims: run 2 (2026-12-21) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 90,680 | 0.0921 |
 | `v2-repair-bm25-run3` | Harder diary, judge on, BM25, with the repair turn for code-checked claims: run 3 (2026-12-21) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 88,809 | 0.0878 |
+| `v1-judge-cases-28-gemini-run2` | Judge on 28 labelled claims with gemini-3.5-flash-lite as judge, run 2 (2026-12-22; run 1 died on a network timeout) | gemini-3.5-flash-lite |  | 28 |  |  |  |  |  |
+| `v1-gemini-chat-run2` | First diary with the Gemini chat adapter as agent and judge, run 2 (2026-12-22) | gemini-3.5-flash-lite | bm25 | 9 | 1.0 | 1.0 | 2 | 53,425 |  |
+| `v1-judge-cases-28-gemini-run3` | Judge on 28 labelled claims with gemini-3.5-flash-lite as judge, run 3 (2026-12-22; run 1 died on a network timeout) | gemini-3.5-flash-lite |  | 28 |  |  |  |  |  |
+| `v1-gemini-chat-run3` | First diary with the Gemini chat adapter as agent and judge, run 3 (2026-12-22) | gemini-3.5-flash-lite | bm25 | 9 | 1.0 | 0.6 | 0 | 57,111 |  |
+| `v2-embed-threshold-0.65-run1` | Harder diary, embedding search with similarity threshold 0.65, judge on: run 1 (2026-12-22) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 97,159 | 0.1112 |
+| `v2-embed-threshold-0.65-run2` | Harder diary, embedding search with similarity threshold 0.65, judge on: run 2 (2026-12-22) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 104,790 | 0.106 |
+| `v2-embed-threshold-0.65-run3` | Harder diary, embedding search with similarity threshold 0.65, judge on: run 3 (2026-12-22) | claude-sonnet-5-5 | embed | 14 | 1.0 | 1.0 | 0 | 101,722 | 0.0943 |
+| `memory-eval-reworded` | Memory experiment with the question asked in other words (ask), five runs per arm, BM25 (2026-12-22) |  |  |  |  |  |  |  |  |
+| `memory-recall-check` | Memory recall rule alone: rewordings and distractor questions, no model (2026-12-22, after the generic-word fix) |  |  |  |  |  |  |  |  |
+| `threshold-sweep-v1` | Embedding similarity threshold sweep from the cache, first diary (2026-12-22) |  |  |  |  |  |  |  |  |
+| `threshold-sweep-v2` | Embedding similarity threshold sweep from the cache, harder diary (2026-12-22) |  |  |  |  |  |  |  |  |
 | `v1-judge-cases-28-run2` | Judge on 28 labelled claims, repeat run 2 (2026-12-21) | claude-sonnet-5-5 |  | 28 |  |  |  |  |  |
 | `v1-judge-cases-28-run3` | Judge on 28 labelled claims, repeat run 3 (2026-12-21) | claude-sonnet-5-5 |  | 28 |  |  |  |  |  |

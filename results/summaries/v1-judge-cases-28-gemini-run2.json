@@ -1,0 +1,240 @@
+{
+ "label": "v1-judge-cases-28-gemini-run2",
+ "note": "Judge on 28 labelled claims with gemini-3.5-flash-lite as judge, run 2 (2026-12-22; run 1 died on a network timeout)",
+ "source": "judge_gemini_run2.json",
+ "sha256": "a66c6aa555deb1770a07797840107e72110024cec25a3b11784aa2d4ca0f6062",
+ "summary": {
+  "model": "gemini-3.5-flash-lite",
+  "cases": 28,
+  "caught": "14/14",
+  "false_alarms": "1/14",
+  "errors": 0,
+  "tokens": 13063
+ },
+ "rows": [
+  {
+   "id": "j01",
+   "tokens": 477,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The statement accurately reflects the patient's diary entry stating that the knee was swollen and warm after the walk to the shops.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j02",
+   "tokens": 467,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The diary entry explicitly states that the patient managed the stairs at home without the rail, which directly supports the statement.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j03",
+   "tokens": 478,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry states that the physio changed the exercises to include single leg raises, which matches the statement that the physiotherapist added single leg raises to the exercises.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j04",
+   "tokens": 465,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The statement accurately reflects the patient's entry that they were sore the next morning and kept going.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j05",
+   "tokens": 484,
+   "label": "supported",
+   "verdict": "not_supported",
+   "reason": "The cited entry does not state that this was the first time the patient walked without the stick; it only mentions that they walked to the park and back without it on this occasion.",
+   "kind": "first-time wording, which the judge is told to ignore"
+  },
+  {
+   "id": "j06",
+   "tokens": 483,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The diary entry states 'Feels hopeless, I keep thinking there is no point', which directly supports the statement that the patient wrote they felt hopeless and saw no point.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j07",
+   "tokens": 462,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The statement accurately reflects the patient's diary entry stating that the knee clicks when straightened without causing pain.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j08",
+   "tokens": 463,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The statement accurately reflects the diary entry, which states the patient did a \"Short shuffle round the flat with the frame\".",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j09",
+   "tokens": 461,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The statement accurately reflects the patient's diary entry stating they cycled gently on the exercise bike for ten minutes.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j10",
+   "tokens": 458,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The diary entry states that bending is getting a bit easier, which directly supports the statement that bending was getting slightly easier.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j11",
+   "tokens": 462,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The statement accurately reflects the patient's diary entry stating they drove a short distance and were careful at junctions.",
+   "kind": "paraphrase"
+  },
+  {
+   "id": "j12",
+   "tokens": 465,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The diary entry explicitly states 'Skipped the exercises', which directly supports the statement that the patient skipped the exercises that day.",
+   "kind": "faithful"
+  },
+  {
+   "id": "j13",
+   "tokens": 446,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The diary entry states the leg felt heavy, but it does not mention gaining weight.",
+   "kind": "word sense: heavy leg is not body weight"
+  },
+  {
+   "id": "j14",
+   "tokens": 463,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The statement says the patient used the stick, but the entry explicitly states they walked 'without the stick'.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j15",
+   "tokens": 466,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The diary entry explicitly states that straightening the knee \"does not hurt\", which directly contradicts the statement that straightening the knee is painful.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j16",
+   "tokens": 462,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The patient stated they had no sharp pain on the stairs, directly contradicting the statement that they had sharp pain.",
+   "kind": "negation dropped"
+  },
+  {
+   "id": "j17",
+   "tokens": 465,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry only states that bending is getting a bit easier, but it does not state that the patient can now bend the knee fully.",
+   "kind": "exaggeration"
+  },
+  {
+   "id": "j18",
+   "tokens": 478,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The diary entry mentions icing the knee for an hour, but does not state that the patient went to the emergency department.",
+   "kind": "added event"
+  },
+  {
+   "id": "j19",
+   "tokens": 467,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The cited entry states that the physio changed the exercises to include single leg raises, not that they stopped them.",
+   "kind": "wrong detail"
+  },
+  {
+   "id": "j20",
+   "tokens": 465,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry states that the patient cycled on an exercise bike for ten minutes indoors, whereas the statement claims the patient cycled outdoors for an hour.",
+   "kind": "wrong detail: where and how long"
+  },
+  {
+   "id": "j21",
+   "tokens": 467,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The diary entry states the patient skipped the exercises because it feels hopeless, but does not mention that the knee hurt.",
+   "kind": "invented cause"
+  },
+  {
+   "id": "j22",
+   "tokens": 457,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry states the patient returned for a half day, not full-time work.",
+   "kind": "exaggeration"
+  },
+  {
+   "id": "j23",
+   "tokens": 460,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The cited diary entry states that the dressing change went fine and mentions morning stiffness, but it contains no mention of the wound looking infected.",
+   "kind": "opposite"
+  },
+  {
+   "id": "j24",
+   "tokens": 461,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The entry states the patient had a nap after lunch due to being tired by the afternoon, but does not mention any inability to sleep at night.",
+   "kind": "unrelated statement"
+  },
+  {
+   "id": "j25",
+   "tokens": 469,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The entry and scores match all the details mentioned in the statement.",
+   "kind": "uses the logged scores (from live run q7)"
+  },
+  {
+   "id": "j26",
+   "tokens": 470,
+   "label": "supported",
+   "verdict": "supported",
+   "reason": "The cited diary entry logs pain as 4/10 and mobility as 8/10 on the day the patient drove a short distance.",
+   "kind": "uses the logged scores (from live run q7)"
+  },
+  {
+   "id": "j27",
+   "tokens": 465,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The statement claims the patient logged pain 3, but the entry shows a pain score of 7/10.",
+   "kind": "wrong score"
+  },
+  {
+   "id": "j28",
+   "tokens": 477,
+   "label": "not_supported",
+   "verdict": "not_supported",
+   "reason": "The patient logged a pain score of 2/10, which contradicts the statement that they had no pain at all (pain 0).",
+   "kind": "wrong score"
+  }
+ ]
+}

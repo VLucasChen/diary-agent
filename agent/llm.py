@@ -14,6 +14,7 @@ checks the loop, not the model.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -23,6 +24,12 @@ import urllib.request
 from typing import Protocol
 
 API_URL = "https://api.anthropic.com/v1/messages"
+# What a dropped or refused connection looks like from urllib: URLError (DNS, refused),
+# socket timeouts, ConnectionError (reset by peer) and http.client's RemoteDisconnected /
+# BadStatusLine when the server closes without a status line. A live judge run died on the
+# last of these (2026-12-22) because only the first two were caught.
+NETWORK_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException)
+
 API_VERSION = "2023-06-01"
 DEFAULT_MODEL = "claude-sonnet-5-5"
 
@@ -107,7 +114,7 @@ class AnthropicLLM:
                     time.sleep(2 ** attempt)
                     continue
                 raise LLMError(f"HTTP {exc.code}: {exc.read()[:200]!r}") from exc
-            except (urllib.error.URLError, TimeoutError) as exc:
+            except NETWORK_ERRORS as exc:
                 if attempt < self.retries:
                     time.sleep(2 ** attempt)
                     continue
@@ -219,7 +226,7 @@ class GeminiLLM:
                     time.sleep(_retry_delay(detail, attempt))
                     continue
                 raise LLMError(f"HTTP {exc.code}: {detail[:200]!r}") from exc
-            except (urllib.error.URLError, TimeoutError) as exc:
+            except NETWORK_ERRORS as exc:
                 if attempt < self.retries:
                     time.sleep(2 ** attempt)
                     continue

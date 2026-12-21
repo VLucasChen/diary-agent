@@ -215,3 +215,46 @@ class SameNameCallsTest(unittest.TestCase):
         parts = body["contents"][1]["parts"]
         self.assertEqual(list(parts[0]), ["functionResponse"])
         self.assertEqual(parts[1], {"text": "Code checked your claims."})
+
+
+class DroppedConnectionTest(unittest.TestCase):
+    """A server that closes the connection without a status line raises http.client's
+    RemoteDisconnected, not URLError. Both adapters must treat it as a network error:
+    retry, then LLMError, never a bare traceback (a live judge run died on it)."""
+
+    class _Resp:
+        def __init__(self, body): self.body = body
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return self.body
+
+    def run_with(self, make, ok_body):
+        import http.client
+        calls = {"n": 0}
+
+        def fake_urlopen(req, timeout):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise http.client.RemoteDisconnected("Remote end closed connection without response")
+            return self._Resp(ok_body)
+
+        with mock.patch("urllib.request.urlopen", fake_urlopen), mock.patch("time.sleep"):
+            reply = make().complete("SYS", [{"role": "user", "content": "q"}], [])
+        return reply, calls["n"]
+
+    def test_gemini_retries_a_dropped_connection(self):
+        body = json.dumps({"candidates": [{"content": {"parts": [{"text": "hi"}]}}], "usageMetadata": {}}).encode()
+        reply, n = self.run_with(lambda: llm.GeminiLLM(api_key="k"), body)
+        self.assertEqual((n, reply["stop_reason"]), (2, "end_turn"))
+
+    def test_anthropic_retries_a_dropped_connection(self):
+        body = json.dumps({"content": [{"type": "text", "text": "hi"}], "stop_reason": "end_turn", "usage": {}}).encode()
+        reply, n = self.run_with(lambda: llm.AnthropicLLM(api_key="k"), body)
+        self.assertEqual((n, reply["stop_reason"]), (2, "end_turn"))
+
+    def test_gives_up_with_an_llm_error_not_a_traceback(self):
+        import http.client
+        with mock.patch("urllib.request.urlopen", side_effect=http.client.RemoteDisconnected("gone")), mock.patch("time.sleep"):
+            with self.assertRaises(LLMError) as ctx:
+                llm.GeminiLLM(api_key="k", retries=1).complete("SYS", [{"role": "user", "content": "q"}], [])
+        self.assertIn("network error", str(ctx.exception))

@@ -83,7 +83,7 @@ tested and measured.*
 - **Monitoring, not just traces.** The web API logs every request (sizes and outcomes, not the question), saves
   its trace, and serves drop rate, abstention rate, flags, errors, latency and cost over a window, with alerts when
   a rate crosses a threshold; the page shows them.
-- **280 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+- **289 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, speech path, tracing and both API adapters are tested without a
   key; the web page adds 53 component tests and 6 end-to-end tests in a browser.
 
@@ -242,6 +242,9 @@ flowchart LR
 | Speech input (whisper.cpp) | WER 1.6–3.5% on 40 synthetic clips; one non-native speaker, 10 sentences: 20.5% first read with `small.en`, 11.9% careful read with `medium.en`; 7 and 2 of the 10 lost a meaning-bearing phrase. Native-speaker reference, 100 LibriSpeech utterances on the same machine: 3.0% and 2.5% |
 | Transcription errors reaching the answer | 11 of 15 verified claims quoted an error; 4 quoted a lost negation, number or side |
 | Repair turn for code-checked claims | Harder diary, 3 runs: 5 claims sent back, 5 fixed in one step each by citing the second entry, about 3,500 tokens apiece; 0 code marks and 0 judge flags left |
+| A second model (Gemini flash-lite) | Judge: 14/14 caught, 1/14 false alarm (a "first" claim, both runs); agent: 3 runs, every submitted claim verified, 3 of 27 question-runs lost to a tool call written as text |
+| Memory recall, reworded questions | Note recalled for 2/5 and 5/5 rewordings; wrong recalls for unrelated questions 7/8 → 1/8 after ignoring generic words; effect unchanged when the question is reworded (5/5 → 0/5, 4/5 → 0/5) |
+| Embedding similarity threshold (0.65) | Recall unchanged, half the entries per search, but the agent re-searched on empty results: unanswerable questions 3 → 7 steps, tokens +25%; left off |
 
 Method, runs and caveats for each row, one section per run, are in
 [`docs/evaluation.md`](docs/evaluation.md):
@@ -260,6 +263,9 @@ Method, runs and caveats for each row, one section per run, are in
 - [Speech input: what transcription does to a diary entry (2026-12-21)](docs/evaluation.md#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)
 - [The retriever comparison and the judge cases, three runs each (2026-12-21)](docs/evaluation.md#the-retriever-comparison-and-the-judge-cases-three-runs-each-2026-12-21)
 - [The repair turn, live (2026-12-21)](docs/evaluation.md#the-repair-turn-live-2026-12-21)
+- [A second model: Gemini as judge and as agent, three runs (2026-12-22)](docs/evaluation.md#a-second-model-gemini-as-judge-and-as-agent-three-runs-2026-12-22)
+- [Memory recall: rewordings and a fix (2026-12-22)](docs/evaluation.md#memory-recall-rewordings-and-a-fix-2026-12-22)
+- [Embedding search with a similarity threshold (2026-12-22)](docs/evaluation.md#embedding-search-with-a-similarity-threshold-2026-12-22)
 - [Retrieval only, no model](docs/evaluation.md#retrieval-only-no-model)
 
 
@@ -268,7 +274,7 @@ Method, runs and caveats for each row, one section per run, are in
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 280 tests, no network (37 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 289 tests, no network (37 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -324,6 +330,8 @@ unsure words marked, correct it, confirm, and the entry exists for that conversa
 answers. After changing the diary or the queries, refresh the cache with `python3 -m evals.build_embeddings`.
 
 Prompt caching is on for Claude; `DIARY_AGENT_CACHE=0` turns it off, to compare cost with and without it.
+`DIARY_AGENT_EMBED_THRESHOLD=0.65` makes embedding search return only entries at least that similar (off by
+default; measured in the evaluation, where it cost more than it saved).
 Claude is used unless only `GEMINI_API_KEY` is set; force one with `DIARY_AGENT_PROVIDER=anthropic|gemini`. Models:
 `DIARY_AGENT_MODEL` (default `claude-sonnet-5-5`) and `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). For the
 Gemini free tier, `--pause 10` spaces out questions, and 429 responses are retried after the delay the server
@@ -399,16 +407,18 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 - **The agent still searches with BM25 by default.** Over three runs each of 9 questions, embeddings used a quarter
   fewer tool calls and 8% fewer tokens, the hybrid 4% more tokens, every answer correct in eight of nine runs. BM25
   needs no key and no network, and a saving that small does not show either alternative is worth that dependency yet.
-- **The Gemini chat adapter has been run live once** (2026-12-15, `gemini-3.5-flash-lite`, in
-  [`docs/evaluation.md`](docs/evaluation.md#the-gemini-chat-adapter-live-for-the-first-time-2026-12-15)); every
-  other agent number here is from Claude. That one run found an adapter bug, a model that wrote a tool call as
-  text, and a judge that ignored an instruction, so treat the adapter as working, not as measured.
+- **One model behind nearly every number.** `gemini-3.5-flash-lite` has three agent runs and two judge runs
+  ([`docs/evaluation.md`](docs/evaluation.md#a-second-model-gemini-as-judge-and-as-agent-three-runs-2026-12-22)):
+  every claim it submitted verified, but it wrote the tool call as text in 3 of 27 question-runs and flagged a
+  true "first" claim as judge in both runs, which Claude never did. Those are differences between two models on
+  one diary, not a comparison; the design's numbers are Sonnet's.
 - **Monitoring of a service nobody runs yet.** The request log, metrics and alerts work on the local server and
   are tested, but there is no deployment and so no traffic; the thresholds come from the evaluation runs.
-- **Memory measured on four cases.** Five runs per arm showed the rejected inference and the rejected style
-  disappearing (4/5 and 5/5 → 0/5), and two wrong rejections that contradict the diary left the true claim in
-  place (5/5 → 5/5); one model, and the same question wording as the recorded review, so recall by word overlap
-  always found the note. A reworded question has not been tried.
+- **Memory measured on four cases, and its recall is word overlap.** Five runs per arm showed the rejected
+  inference and the rejected style disappearing (4/5 and 5/5 → 0/5), two wrong rejections left the true claim in
+  place (5/5 → 5/5), and the effect held when the question was reworded (5/5 → 0/5, 4/5 → 0/5). But recall finds
+  a rewording only if a content word survives: 2 of 5 for one case, and until generic words were excluded one
+  review was recalled for 7 of 8 unrelated questions. One model, two cases.
 - **Follow-ups measured on five conversations**, three short, one of eight turns and one of fourteen, three runs
   each, on the clean diary. The eight-turn one was run at three budgets and showed one failure mode, fixed by
   announcing omitted turns; the fourteen-turn one, with three turns dropped at the smaller budget, was refused
@@ -419,6 +429,10 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   down to 12% are "these models on this speaker", not a rate. The speech
   path is offline and English only; it needs whisper.cpp installed, so CI checks the script and the clips but
   does not transcribe.
+- **Embedding search returns something for every query,** and the one thing tried against that made it worse:
+  a similarity threshold that loses no recall on either diary made the agent re-search on empty results, 25%
+  more tokens and one question at the step limit, so it stays off. The zero-results signal needs a stop rule
+  to go with it; that pairing has not been tried.
 - **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to
   a logged-in user and keep the record somewhere tamper-evident.
 - Persistence is files under `reports/` (reports, memory, request log, traces); one patient per diary, English
@@ -439,11 +453,14 @@ In order of what they would change:
 3. **Repeat what was run once.** The multi-citation runs on both diaries, the retriever comparison and the judge's
    labelled cases have been run three times each; the caching comparison, the over-searching rule (before and
    after) and the single-citation runs on the harder diary were done once. Every run gets a committed summary.
-4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
-   (tokens) and the retrieval evaluation (recall).
-5. **Memory that survives rewording.** Notes are recalled by word overlap with the recorded question, so the
-   experiments asked the question in the same words and always found the note. Ask the same cases in other words
-   and measure how often the note is recalled; if it rarely is, recall needs embeddings or a looser match.
+4. **A stop rule for empty embedding searches.** The 0.65 threshold restored the zero-results signal and cost 25%
+   more tokens because the model kept searching; BM25's over-searching rule held it to three steps. Try the
+   threshold with the rule made explicit for empty results, or applied only beyond the first few hits, and
+   measure the unanswerable questions' steps.
+5. **Memory recall beyond word overlap.** Three of five rewordings of one question miss the note because no word
+   survives ("physio" / "physiotherapy", "rehab movements" / "exercises"). Embedding the recorded questions
+   would catch them; measure recall of the rewordings and wrong recalls of the unrelated questions, as the
+   recall check does now.
 6. **Budgets by what a turn is worth.** Fourteen turns showed the one-line form of a turn is enough to answer
    from, and that dropped turns are refused honestly. The next question is which turns to keep: a turn the
    clinician cited a claim from is worth more than one that abstained, so the recap could degrade by value rather
