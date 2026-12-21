@@ -83,9 +83,9 @@ tested and measured.*
 - **Monitoring, not just traces.** The web API logs every request (sizes and outcomes, not the question), saves
   its trace, and serves drop rate, abstention rate, flags, errors, latency and cost over a window, with alerts when
   a rate crosses a threshold; the page shows them.
-- **213 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
-  verification, judge, review, MCP server, web API, tracing and both API adapters are tested without a key; the web
-  page adds 43 component tests and 4 end-to-end tests in a browser.
+- **269 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+  verification, judge, review, MCP server, web API, speech path, tracing and both API adapters are tested without a
+  key; the web page adds 53 component tests and 6 end-to-end tests in a browser.
 
 ## What it looks like
 
@@ -377,8 +377,8 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   statement; a real quote attached to a wrong claim passes it. The judge exists for this, but it is off by default,
   only flags, and is itself a model.
 - **The judge's labelled cases were written by the person who built it,** and the first live run inside the agent
-  showed what that misses. 28 cases and one model, run once; a perfect score means no failure was seen on them, not
-  that the judge has none.
+  showed what that misses. 28 cases and one model, three runs; a perfect score means no failure was seen on them,
+  not that the judge has none.
 - **The "first" and "only" check has run live only on claims that were right.** On the harder diary it checked the
   v09 claims in three runs and flagged none, correctly, and in 36 later runs it flagged none of 72 such claims,
   all of which were right; it has not yet been seen catching a wrong "first". Its word
@@ -422,9 +422,9 @@ In order of what they would change:
    stored claims, 4 of them also judge flags). The next step is one extra model turn for exactly those claims:
    cite the entry the statement relies on, or reword it to what the cited entry says. Measured on flags removed
    against tokens added.
-3. **Repeat what was run once.** The multi-citation runs on both diaries were done three times each; the earlier
-   runs (the first diary's runs 1 to 5, the judge and caching comparisons, the single-citation runs on the harder
-   diary) were done once. Every run from now on gets a committed summary; the older ones that still have files do.
+3. **Repeat what was run once.** The multi-citation runs on both diaries, the retriever comparison and the judge's
+   labelled cases have been run three times each; the caching comparison, the over-searching rule (before and
+   after) and the single-citation runs on the harder diary were done once. Every run gets a committed summary.
 4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
    (tokens) and the retrieval evaluation (recall).
 5. **A wrong memory.** The memory experiment recorded correct rejections. Record a wrong one (a rejection of a
