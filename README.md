@@ -420,9 +420,10 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   a rewording only if a content word survives: 2 of 5 for one case, and until generic words were excluded one
   review was recalled for 7 of 8 unrelated questions. One model, two cases.
 - **Follow-ups measured on five conversations**, three short, one of eight turns and one of fourteen, three runs
-  each, on the clean diary. The eight-turn one was run at three budgets and showed one failure mode, fixed by
-  announcing omitted turns; the fourteen-turn one, with three turns dropped at the smaller budget, was refused
-  honestly. Conversations on the harder diary, and real clinicians' follow-ups, have not been tried.
+  each, on the clean diary. The eight-turn one was run at three budgets: right in 3/3 runs at 2,500 and 600
+  characters, and at 350, where the first turn was dropped, confidently wrong in 3/3; one line in the recap
+  announcing the omitted turns made that an honest refusal in 3/3. The fourteen-turn one, with three turns
+  dropped at the smaller budget, was refused honestly. Conversations on the harder diary, and real clinicians' follow-ups, have not been tried.
 - **Speech was measured on one speaker.** Ten sentences read twice by one non-native speaker, plus TTS and a
   LibriSpeech sample as the native reference; whisper.cpp `small.en` and `medium.en`. `large-v3`, a second speaker
   on the same script, real patient speech, and the dedicated speech APIs were not tried, so the figures from 20%
