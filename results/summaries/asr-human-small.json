@@ -44,8 +44,8 @@
       "clips": 10,
       "mean_wer": 0.1317,
       "clips_with_errors": 8,
-      "clips_with_lost_critical": 5,
-      "lost_critical_phrases": 7,
+      "clips_with_lost_critical": 4,
+      "lost_critical_phrases": 6,
       "confidence": [
         {
           "threshold": 0.3,
@@ -1576,9 +1576,7 @@
       "sub": 0,
       "del": 0,
       "ins": 1,
-      "lost_critical": [
-        "second follow-up"
-      ],
+      "lost_critical": [],
       "words": [
         {
           "word": "Second,",

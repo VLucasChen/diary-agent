@@ -32,9 +32,12 @@ With --agent, each transcript becomes the diary entry for the script's date, the
 asked the entry's question, and every kept claim that cites that entry is checked against
 the alignment: a claim is TAINTED if its quote covers a transcription error, and CRITICALLY
 tainted if the error it covers is where a critical phrase was lost ("exercise" for
-"exercises" taints; "spelling" for "swelling" is critical). That is the number this
-evaluation exists for: the verifier proves the quote is in the transcript, so a
-transcription error passes it and reaches the clinician as a verified claim.
+"exercises" taints; "spelling" for "swelling" is critical). A second, finer level asks
+whether the claim's own statement CARRIES a word the transcription introduced (a wrong
+word that is nowhere in the reference): a quote can be tainted while the statement says
+"the wording is garbled". That is the number this evaluation exists for: the verifier
+proves the quote is in the transcript, so a transcription error passes it and reaches the
+clinician as a verified claim.
 
 --rescore FILE recomputes every derived number in a results file from the stored
 transcripts and claims, so the scoring can change without paying for the run again.
@@ -188,8 +191,33 @@ def find_span(hay: list[str], needle: list[str]) -> tuple[int, int] | None:
     return None
 
 
+def find_span_loose(hay: list[str], needle: list[str], max_inserted: int = 1) -> tuple[int, int] | None:
+    """find_span, but tolerating up to max_inserted extra tokens between the needle's words
+    (not before the first or after the last). "second the follow up" still holds
+    "second follow up"; "no pain keep theirs" does not hold "no painkillers"."""
+    exact = find_span(hay, needle)
+    if exact or not needle:
+        return exact
+    for s in range(len(hay)):
+        if hay[s] != needle[0]:
+            continue
+        j, budget = s + 1, max_inserted
+        for word in needle[1:]:
+            while j < len(hay) and hay[j] != word and budget > 0:
+                j, budget = j + 1, budget - 1
+            if j >= len(hay) or hay[j] != word:
+                break
+            j += 1
+        else:
+            return s, j
+    return None
+
+
 def lost_critical(critical: list[str], hyp_tokens: list[str]) -> list[str]:
-    return [c for c in critical if find_span(hyp_tokens, normalise(c)) is None]
+    """Critical phrases that are not in the transcript, allowing one inserted token inside the
+    phrase (a comma's "the", an "er"): the meaning survives that, and the exact rule counted
+    "Second, the follow-up" as a lost "second follow-up"."""
+    return [c for c in critical if find_span_loose(hyp_tokens, normalise(c)) is None]
 
 
 def quote_tainted(quote: str, hyp_tokens: list[str], ops) -> bool | None:
@@ -327,10 +355,42 @@ def score_clip(entry: dict, transcript: Transcript) -> dict:
 
 # ---- the agent on a transcribed entry -----------------------------------------------
 
+# Function words cannot carry a mis-heard fact into a statement, so a wrong "that" or "but" is
+# not counted as introduced. Negations ("no", "not", "never") are facts and stay in.
+FUNCTION_WORDS = set("""a an the this that these those and but or so if in on at to of for from by with as
+    is was were be been being am are has have had do did does will would shall should can could may might
+    must it its they them their he she his her him i me my we us our you your there here then than""".split())
+
+
+def introduced_words(ref: list[str], hyp: list[str], ops, regions: list[tuple[int, int]] | None = None) -> set[str]:
+    """Transcript words that are errors and occur nowhere in the reference: what the
+    transcription put into the patient's mouth ("flight", "spelling", "depth"). A wrong "the"
+    is not one when the reference has a "the" elsewhere, and function words are left out, so
+    this undercounts rather than flags common words. With regions, only errors inside those
+    transcript spans."""
+    wrong = wrong_hyp_indices(ops)
+    if regions is not None:
+        wrong = {j for j in wrong if any(lo <= j < hi for lo, hi in regions)}
+    return {hyp[j] for j in wrong} - set(ref) - FUNCTION_WORDS
+
+
 def judge_claims(claims: list, date: str, scored: dict, lost: list[str]) -> tuple[int, int, int, list[dict]]:
     """(claims citing the entry, tainted, critically tainted, details) for the agent's kept
-    claims against one transcript's alignment."""
+    claims against one transcript's alignment.
+
+    Two levels. The quote level (tainted / critical_tainted) asks whether the quoted span
+    contains an error: a sentence-long quote with one wrong word is tainted, which says the
+    claim rests on bad text, not that the claim repeats it. The statement level
+    (statement_carries_error / statement_carries_lost_critical) asks whether the claim's own
+    words contain a word the transcription introduced: "used the stick on the stairs, not on
+    the flight" carries "flight"; a claim that says "the wording is garbled" and quotes the
+    garble does not. Carrying a word is still not asserting it ("'No spelling' is most likely
+    a typo for swelling" carries "spelling"), so the statement level is the upper bound on
+    what reached the reader, and the hedged cases need reading."""
     ref, hyp, ops = scored["_ref"], scored["_hyp"], scored["_ops"]
+    regions = [r for r in (critical_hyp_region(c, ref, ops) for c in lost) if r]
+    introduced = introduced_words(ref, hyp, ops)
+    introduced_critical = introduced_words(ref, hyp, ops, regions)
     cited = tainted = critical = 0
     details = []
     for c in claims:
@@ -343,9 +403,18 @@ def judge_claims(claims: list, date: str, scored: dict, lost: list[str]) -> tupl
         is_critical = any(quote_covers_lost_critical(q, lost, ref, hyp, ops) for q in quotes)
         tainted += is_tainted
         critical += is_critical
+        said = set(normalise(c["statement"]))
         details.append({"statement": c["statement"], "quotes": quotes, "tainted": is_tainted,
-                        "critical_tainted": is_critical, "unlocated": any(v is None for v in verdicts)})
+                        "critical_tainted": is_critical,
+                        "statement_carries_error": sorted(said & introduced),
+                        "statement_carries_lost_critical": sorted(said & introduced_critical),
+                        "unlocated": any(v is None for v in verdicts)})
     return cited, tainted, critical, details
+
+
+def carried_counts(details: list[dict]) -> dict:
+    return {"claims_carrying_error": sum(1 for d in details if d["statement_carries_error"]),
+            "claims_carrying_lost_critical": sum(1 for d in details if d["statement_carries_lost_critical"])}
 
 
 def agent_on_transcript(entry: dict, date: str, scored: dict, llm, max_steps: int = 8) -> dict:
@@ -356,8 +425,8 @@ def agent_on_transcript(entry: dict, date: str, scored: dict, llm, max_steps: in
     r = run_agent(entry["question"], diary, llm, max_steps=max_steps)
     cited, tainted, critical, details = judge_claims(r.claims, date, scored, scored["lost_critical"])
     return {"question": entry["question"], "finished": r.finished, "claims_citing_entry": cited,
-            "tainted_claims": tainted, "critical_tainted_claims": critical, "claims": details,
-            "steps": r.steps, "tokens": r.input_tokens + r.output_tokens, "seconds": round(time.time() - t0, 1)}
+            "tainted_claims": tainted, "critical_tainted_claims": critical, **carried_counts(details),
+            "claims": details, "steps": r.steps, "tokens": r.input_tokens + r.output_tokens, "seconds": round(time.time() - t0, 1)}
 
 
 def rescore(path: Path, script: dict) -> dict:
@@ -375,7 +444,7 @@ def rescore(path: Path, script: dict) -> dict:
                       for c in row["agent"]["claims"]]
             cited, tainted, critical, details = judge_claims(claims, script["date"], scored, scored["lost_critical"])
             row["agent"].update({"claims_citing_entry": cited, "tainted_claims": tainted,
-                                 "critical_tainted_claims": critical, "claims": details})
+                                 "critical_tainted_claims": critical, **carried_counts(details), "claims": details})
     data["summary"] = summarise(data["clips"])
     return data
 
@@ -402,6 +471,8 @@ def summarise(rows: list[dict]) -> dict:
                           "claims_citing_entry": sum(a["claims_citing_entry"] for a in agent_rows),
                           "tainted_claims": sum(a["tainted_claims"] for a in agent_rows),
                           "critical_tainted_claims": sum(a.get("critical_tainted_claims", 0) for a in agent_rows),
+                          "claims_carrying_error": sum(a.get("claims_carrying_error", 0) for a in agent_rows),
+                          "claims_carrying_lost_critical": sum(a.get("claims_carrying_lost_critical", 0) for a in agent_rows),
                           "unfinished": sum(1 for a in agent_rows if not a["finished"])}}
                if agent_rows else {}),
         }
@@ -491,7 +562,9 @@ def print_summary(summary: dict) -> None:
         if "agent" in s:
             a = s["agent"]
             line += (f"  | agent: {a['tainted_claims']}/{a['claims_citing_entry']} claims tainted, "
-                     f"{a['critical_tainted_claims']} on a lost critical phrase")
+                     f"{a['critical_tainted_claims']} on a lost critical phrase; "
+                     f"{a.get('claims_carrying_error', '?')} statements carry an introduced word, "
+                     f"{a.get('claims_carrying_lost_critical', '?')} a critical one")
         print(line)
 
 

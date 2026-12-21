@@ -162,7 +162,7 @@ class CliAudioTest(unittest.TestCase):
 
     def test_transcript_becomes_the_entry_and_is_shown_first(self):
         code, diaries, t, printed = self.run_cli(
-            ["q", "--audio", "x.wav", "--audio-date", "2026-01-04", "--pain", "6", "--mobility", "3", "--no-memory"])
+            ["q", "--audio", "x.wav", "--audio-date", "2026-01-04", "--pain", "6", "--mobility", "3", "--no-memory", "--accept-transcript"])
         self.assertEqual(code, 0)
         t.assert_called_once_with("x.wav")
         entry = diaries[0].by_date("2026-01-04")
@@ -170,6 +170,21 @@ class CliAudioTest(unittest.TestCase):
         self.assertIn("TRANSCRIBED", printed)
         self.assertIn("Knee (0.40)", printed)          # the low-confidence word is listed
         self.assertIn("swollen again after the stairs", printed)  # the claim cites the spoken entry
+
+    def test_transcript_is_confirmed_by_default_and_a_no_adds_nothing(self):
+        argv = ["q", "--audio", "x.wav", "--audio-date", "2026-01-04", "--pain", "6", "--mobility", "3", "--no-memory"]
+        with mock.patch("builtins.input", return_value="n"):
+            code, diaries, t, printed = self.run_cli(argv)
+        self.assertEqual(code, 3)
+        self.assertEqual(diaries, [], "the question was not asked")
+        self.assertIn("not confirmed", printed)
+        with mock.patch("builtins.input", return_value="y"):
+            code, diaries, t, printed = self.run_cli(argv)
+        self.assertEqual(code, 0)
+        self.assertIsNotNone(diaries[0].by_date("2026-01-04"))
+        with mock.patch("builtins.input", side_effect=EOFError):
+            code, diaries, _, _ = self.run_cli(argv)
+        self.assertEqual((code, diaries), (3, []), "no terminal means no confirmation")
 
     def test_audio_needs_date_and_both_scores(self):
         for argv in (["q", "--audio", "x.wav"],
@@ -180,10 +195,10 @@ class CliAudioTest(unittest.TestCase):
 
     def test_existing_date_and_empty_transcript_are_errors(self):
         code, diaries, _, _ = self.run_cli(
-            ["q", "--audio", "x.wav", "--audio-date", "2026-01-01", "--pain", "6", "--mobility", "3", "--no-memory"])
+            ["q", "--audio", "x.wav", "--audio-date", "2026-01-01", "--pain", "6", "--mobility", "3", "--no-memory", "--accept-transcript"])
         self.assertEqual((code, diaries), (2, []))
         code, diaries, _, _ = self.run_cli(
-            ["q", "--audio", "x.wav", "--audio-date", "2026-01-04", "--pain", "6", "--mobility", "3", "--no-memory"],
+            ["q", "--audio", "x.wav", "--audio-date", "2026-01-04", "--pain", "6", "--mobility", "3", "--no-memory", "--accept-transcript"],
             transcript=Transcript("", (), "small.en"))
         self.assertEqual((code, diaries), (2, []))
 
@@ -192,7 +207,7 @@ class CliAudioTest(unittest.TestCase):
                 mock.patch.object(cli, "transcribe", side_effect=TranscribeError("whisper-cli not on PATH")), \
                 mock.patch.object(cli, "load_diary", return_value=tiny_diary()), \
                 mock.patch("sys.stdout"), mock.patch("sys.stderr") as err:
-            code = cli.main(["q", "--audio", "x.wav", "--audio-date", "2026-01-04", "--pain", "6", "--mobility", "3",
+            code = cli.main(["q", "--audio", "x.wav", "--audio-date", "2026-01-04", "--pain", "6", "--mobility", "3", "--accept-transcript",
                              "--no-memory"])
         self.assertEqual(code, 2)
         self.assertIn("whisper-cli not on PATH", "".join(str(c.args[0]) for c in err.write.call_args_list if c.args))

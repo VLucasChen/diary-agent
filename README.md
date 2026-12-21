@@ -127,8 +127,11 @@ flowchart LR
 ```
 
 0. If the entry was spoken (`--audio`), whisper.cpp transcribes it on this machine first and the transcript is
-   shown, with any word it was unsure of, before it becomes the entry for that day. From here on it is text like
-   any other, which is the risk: a mis-heard word is now a quotable source ([measured below](#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)).
+   shown, with any word it was unsure of, and the speaker is asked to confirm it before it becomes the entry for
+   that day (`--accept-transcript` skips the question, for scripts). From here on it is text like any other, which
+   is the risk: a mis-heard word is now a quotable source
+   ([measured below](#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)); the confirmation is there
+   because nothing automatic in that measurement separated the wrong words.
 1. The model gets the question and five tools. It searches the diary (BM25 by default, or embeddings or a hybrid with
    `--retriever`; all with date filters), opens single entries
    and asks for pain statistics for one period or a comparison of two; each entry it sees is recorded.
@@ -230,7 +233,7 @@ flowchart LR
 | Prompt caching | Cost −45% at the same token count (6 questions with equal steps) |
 | Harder diary (v2), retrieval | recall@1 on 10 paraphrased or misspelt queries: BM25 0.00, embeddings 0.90, hybrid 0.40 |
 | Harder diary (v2), agent | 14 questions: citation precision 1.0 with every retriever; gold recall BM25 0.955, others 1.0 |
-| Speech input (whisper.cpp) | WER 1.6–3.5% on 40 synthetic clips; one non-native speaker, 10 sentences: 20.5% first read with `small.en`, 11.9% careful read with `medium.en`; 7 and 2 of the 10 lost a meaning-bearing phrase |
+| Speech input (whisper.cpp) | WER 1.6–3.5% on 40 synthetic clips; one non-native speaker, 10 sentences: 20.5% first read with `small.en`, 11.9% careful read with `medium.en`; 7 and 2 of the 10 lost a meaning-bearing phrase. Native-speaker reference, 100 LibriSpeech utterances on the same machine: 3.0% and 2.5% |
 | Transcription errors reaching the answer | 11 of 15 verified claims quoted an error; 4 quoted a lost negation, number or side |
 
 Details, method and caveats for each follow.
@@ -701,8 +704,10 @@ contractions expanded, number words to digits, ordinal words to `1st`/`15th`), b
 the script says "7" and that is not an error. Then:
 
 - *WER*, word error rate: substitutions + deletions + insertions over reference words, the standard ASR measure.
-- *Lost critical phrases*: which of the entry's meaning-bearing phrases no longer appear verbatim. WER counts
-  "no" → "the" as one error in sixteen; this says the sentence now means the opposite.
+- *Lost critical phrases*: which of the entry's meaning-bearing phrases no longer appear in the transcript,
+  allowing one inserted token inside the phrase ("Second, the follow-up" still holds "second follow-up"; "no pain
+  keep theirs" does not hold "no painkillers"). WER counts "no" → "the" as one error in sixteen; this says the
+  sentence now means the opposite.
 - *Confidence*: whisper's probability for every word (the lowest of its sub-word tokens), against whether the
   alignment marks that word wrong.
 
@@ -713,7 +718,7 @@ the script says "7" and that is not an error. Then:
 | TTS, 1.35× speed | 10 | 1.7% | 3 | 1 |
 | TTS, phone band | 10 | 3.5% | 4 | 2 |
 | **Human, non-native, first read** | 10 | **20.5%** | **10** | **7** |
-| Human, non-native, careful read | 10 | 13.2% | 8 | 5 |
+| Human, non-native, careful read | 10 | 13.2% | 8 | 4 |
 
 The degradations barely moved the TTS numbers; the speaker did. The one TTS loss that survived all four conditions
 is "Pain **3**" → "Pain **free**" (British "three"), a meaning flip at one error in sixteen words. The human clips
@@ -722,7 +727,11 @@ lost, among others: "No **swelling**" → "No **spelling**", "No **painkillers**
 up", "**Felt low**" → "**Filled law**" (the phrase the safety check keys on), "not on the **flat**" → "not on the
 **flight**". Patients include non-native speakers; a model at 2% on studio TTS and 20% on one of them is the
 deployment case, not an outlier. The careful read is what a patient would do after being burned once, and it
-bought a third of the errors back, no more.
+bought a third of the errors back, no more. It controls pace and articulation, not accent: the errors that survived
+it and the bigger model ("**Pen** was 7", "**draw** for the first time", "knee **ached**" → "near act", "10 extra
+**ribs**", "mobility **above** 5") are all vowel substitutions with the consonants intact, which is what an accent
+sounds like to a model and what reading slowly cannot change. Decoding was whisper-cli's defaults throughout (beam
+size 5); no decoding parameter was varied.
 
 **Speaker or model?** Two things could be changed without new sentences: how the speaker read, and the model's
 size. Both takes went through `small.en` (244M parameters) and `medium.en` (769M; both official whisper.cpp files,
@@ -731,7 +740,7 @@ checksums verified). Mean WER, and in brackets the clips out of ten that lost a 
 | | `small.en` | `medium.en` |
 |---|---|---|
 | First read | 20.5% (7) | 14.8% (6) |
-| Careful read | 13.2% (5) | **11.9% (2)** |
+| Careful read | 13.2% (4) | **11.9% (2)** |
 
 Each lever alone gets about a third of the way; together they leave 12% WER, still five times the TTS mean, but
 only two meaning flips: "10 extra **ribs**" and "mobility **above** 5". What the careful read fixed and the bigger
@@ -746,6 +755,28 @@ flagging below 0.5 catches 7 of the 17 and 9 of the 150. Results in [`asr-human-
 [`asr-human-medium.json`](results/summaries/asr-human-medium.json), transcription only; the agent stage below
 was run on both takes with `small.en` and not with `medium.en`. `large-v3` was not run. Ten clips through `medium.en`
 took 23 seconds on this laptop, so speed is not the obstacle; the file is 1.5 GB against 470 MB.
+
+**A native-speaker reference.** Nobody else was available to read the script, so the nearest thing to a second
+speaker is a public corpus: 100 utterances drawn with a fixed seed from LibriSpeech test-clean (audiobooks read by
+36 mostly native speakers, 2,145 words, with the text they read), transcribed on the same machine with the same two
+models and scored by the same functions ([`evals/asr_reference.py`](evals/asr_reference.py); the corpus is 346 MB
+and not in the repository).
+
+| Corpus WER | `small.en` | `medium.en` |
+|---|---|---|
+| LibriSpeech test-clean sample, native read speech | 3.0% (38 of 100 utterances with an error) | 2.5% (34) |
+| This speaker, first read | 20.5% | 14.8% |
+| This speaker, careful read | 13.2% | 11.9% |
+
+The native figure is the same order as the TTS rows, and the gap to the human rows is five to seven times. It is a
+reference, not a control: different sentences, studio microphones rather than a phone, and audiobook prose rather
+than "pain 3 out of 10". The scorer also makes it slightly pessimistic, as plain WER on this corpus always is: the
+corpus spells numbers out and whisper writes digits, and "eighteen fifty five" against "1855" counts as three
+errors (four of the 38 erring utterances have a digit in the transcript). On native speech Whisper's confidence
+does more: flagging words under 0.5 catches 16 of 54 wrong words at the cost of 32 of 2,067 right ones (1.5%), so a
+gate would be cheap there and still miss 70% of the errors; on this speaker it is useless, below. Results in
+[`asr-librispeech-small.json`](results/summaries/asr-librispeech-small.json) and
+[`asr-librispeech-medium.json`](results/summaries/asr-librispeech-medium.json).
 
 **Confidence is not a gate.** Whisper's per-word probability, `small.en`, first read, 31 wrong words and 140 right
 ones:
@@ -765,15 +796,23 @@ threshold that keeps low-confidence words out of quotes; these numbers are why i
 **Do the errors reach the answer?** Each human transcript (`small.en`) was added to the first diary as the entry
 for 2026-10-13 and the agent (Claude Sonnet, BM25) was asked that entry's question. Every kept claim that cites the
 entry is checked against the alignment: *tainted* if its quote covers any transcription error, *critically
-tainted* if it covers the place a critical phrase was lost. The first read was run twice, the second time together
-with the careful read, so the run-to-run noise is visible. Every claim counted here passed the verifier: each quote
-is verbatim in its transcript.
+tainted* if it covers the place a critical phrase was lost. Those two are quote-level: a sentence-long quote with
+one wrong word is tainted, which says the claim rests on bad text, not that it repeats it. So a third, finer check
+looks at the claim's own words: a statement *carries* an error if it contains a word the transcription introduced
+(a wrong word that is nowhere in the reference, function words excluded), and carries a critical one if that word
+sits where a critical phrase was lost. "Used the stick on the stairs, not on the flight" carries "flight"; "the
+last word is garbled" does not, though its quote is tainted. Carrying is still not asserting ("'No spelling' is most
+likely a typo for swelling" carries "spelling"), so it is the upper bound on what reached the reader, and the hedged
+cases are read by hand below. The first read was run twice, the second time together with the careful read, so the
+run-to-run noise is visible. Every claim counted here passed the verifier: each quote is verbatim in its transcript.
 
 | | First read, run 1 | First read, run 2 | Careful read |
 |---|---|---|---|
 | Claims citing the spoken entry | 15 | 15 | 14 |
-| Tainted | 11 | 11 | 10 |
-| Critically tainted | 4 | 5 | 5 |
+| Quote tainted | 11 | 11 | 10 |
+| Quote critically tainted | 4 | 5 | 4 |
+| Statement carries an introduced word | 8 | 6 | 7 |
+| Statement carries a critical one | 4 | 3 | 4 |
 | Agent cost, 10 questions | 47,483 tokens | 49,639 | 41,820 |
 
 Run 1's four critical ones are the point of the exercise. One passed straight through as fact: *"The patient wrote
@@ -786,22 +825,25 @@ the 50s" produced no date), so a transcription error more often cost the clinici
 one, in these ten. The seven non-critical taints are spelling-level: "exercise" for "exercises", "would" for
 "will", "that evening" for "by the evening".
 
-Run 2 saw the same ten transcripts and differed in one place: this time the model quoted the whole of "The physical
-changed the exercise on the 50s, heel slides are out, step ups are in" instead of the half without the date, which
-made that claim critical. One claim is the noise on these counts. The careful read is the finding: a third fewer
-word errors and two fewer clips with a lost phrase, and the same number of tainted claims. The model quotes whole
-sentences, so one wrong word anywhere in the sentence taints the claim, and eight of the ten careful transcripts
-still had one. Of its five critical claims, one is a wrong fact stated as fact ("glides were taken out", for heel
-slides); one the model read correctly through the error ("mobility of about 5 (written as 'above 5')"); two it
-hedged ("panciters", "ribs", both marked unclear); and one is the scorer's doing, not the model's: "Second, the
-follow-up" fails the verbatim check for "second follow-up" although the meaning is intact, so a correct claim is
-counted critical. Between one and four of five, depending on how a hedge is scored.
+Run 2 saw the same ten transcripts and differed in one place at the quote level: this time the model quoted the
+whole of "The physical changed the exercise on the 50s, heel slides are out, step ups are in" instead of the half
+without the date, which made that claim critical. At the statement level it carried fewer introduced words (6
+against 8), by wording differently. One or two claims is the noise on these counts. The careful read is the
+finding: a third fewer word errors and three fewer clips with a lost phrase, and the same number of tainted claims,
+at both levels. The model quotes whole sentences, so one wrong word anywhere in the sentence taints the quote, and
+eight of the ten careful transcripts still had one; and it tends to repeat the garbled word while saying it is
+garbled, which is what the statement level counts. Its four critical claims, read by hand: one is a wrong fact
+stated as fact ("glides were taken out", for heel slides); one the model read correctly through the error
+("mobility of about 5 (written as 'above 5')"); two it hedged ("panciters", "ribs", both marked unclear). Between
+one and three of four, depending on how a hedge is scored. An earlier version of the scorer counted a fifth, "Second,
+the follow-up" as a lost "second follow-up"; the phrase check now allows one inserted token, since the meaning
+survives it.
 
 What this does and does not show: one speaker, two readings, ten sentences, two model sizes, two agent runs on
 one reading and one on the other, all `small.en`. It shows
 that the speech path needs its own check, and that neither the verifier, the model's confidence nor Whisper's
 confidence provides it; the transcript has to be confirmed by the person who spoke it before it becomes a source,
-which is what `--audio` prints it for. It does not give an error rate for patients.
+which is why `--audio` now asks before adding it. It does not give an error rate for patients.
 
 ### Retrieval only, no model
 
@@ -857,7 +899,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 251 tests, no network (31 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 263 tests, no network (31 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -891,16 +933,19 @@ A spoken entry, transcribed on this machine and added to the diary for this run,
 brew install whisper.cpp                        # or build it; the model is a separate download
 export DIARY_AGENT_WHISPER_MODEL=~/whisper-models/ggml-small.en.bin
 python3 -m agent.cli "Was there any swelling on 2026-10-13?" \
-    --audio entry.wav --audio-date 2026-10-13 --pain 3 --mobility 7
+    --audio entry.wav --audio-date 2026-10-13 --pain 3 --mobility 7   # shows the transcript, asks y/N, then answers
 python3 -m evals.asr_eval --dry-run             # the script and the clips (CI runs this; whisper itself does not run in CI)
 python3 -m evals.asr_eval                       # transcribe the 60 clips and score them
 python3 -m evals.asr_eval --agent human         # then ask the agent about each human transcript (needs a model key)
 python3 -m evals.asr_eval --groups human --model ~/whisper-models/ggml-medium.en.bin \
     --out results/summaries/asr-human-medium.json   # the human takes through another model size, kept apart
+python3 -m evals.asr_reference --root ~/datasets/librispeech/LibriSpeech/test-clean \
+    --model ~/whisper-models/ggml-small.en.bin      # the native-speaker reference (download in the docstring)
 ```
 
-The transcript is printed first, with any word whisper gave less than 0.5, and the scores are typed, not
-transcribed. The diary file is not changed. whisper-cli reads wav, flac, mp3 and ogg; convert anything else first
+The transcript is printed first, with any word whisper gave less than 0.5, and the speaker is asked to confirm it;
+a "no" adds nothing and exits 3 (`--accept-transcript` skips the question). The scores are typed, not transcribed.
+The diary file is not changed. whisper-cli reads wav, flac, mp3 and ogg; convert anything else first
 (`ffmpeg -i in.m4a -ac 1 -ar 16000 out.wav`).
 
 `agent.cli` takes `--trace` to print the same for a single question. Both take `--retriever bm25|embed|hybrid`
@@ -989,9 +1034,10 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 - **Follow-ups measured on four conversations**, three short and one of eight turns, three runs each, on the
   clean diary. The eight-turn one was run at three budgets and showed one failure mode, fixed by announcing
   omitted turns; longer histories with several turns gone have not been tried.
-- **Speech was measured on one speaker.** Ten sentences read twice by one non-native speaker, plus TTS; whisper.cpp
-  `small.en` and `medium.en`. `large-v3`, other speakers, accents, real patient speech, and the dedicated speech
-  APIs were not tried, so the figures from 20% down to 12% are "these models on this speaker", not a rate. The speech
+- **Speech was measured on one speaker.** Ten sentences read twice by one non-native speaker, plus TTS and a
+  LibriSpeech sample as the native reference; whisper.cpp `small.en` and `medium.en`. `large-v3`, a second speaker
+  on the same script, real patient speech, and the dedicated speech APIs were not tried, so the figures from 20%
+  down to 12% are "these models on this speaker", not a rate. The speech
   path is offline and English only; it needs whisper.cpp installed, so CI checks the script and the clips but
   does not transcribe.
 - **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to
@@ -1021,12 +1067,13 @@ In order of what they would change:
    from, and that dropped turns are refused honestly. The next question is which turns to keep: a turn the
    clinician cited a claim from is worth more than one that abstained, so the recap could degrade by value rather
    than by age.
-7. **Speech: a second speaker, then confirmation.** Reading carefully and a bigger model each bought a third of
-   the errors back and together left 12% WER and two meaning flips, so the remaining variables are the speaker
-   (a native speaker, and real patient speech, which is neither read nor careful) and the microphone. `large-v3` is
-   a smaller question after that result. Then a speaker-confirmation step: the transcript read back before it becomes an entry, since no automatic signal
-   found here separates the wrong words. Real-time (streaming) transcription and text-to-speech are out of scope:
-   both are product features of a voice assistant, not checks on what reaches the clinician.
+7. **Speech: a second speaker.** Reading carefully and a bigger model each bought a third of the errors back and
+   together left 12% WER and two meaning flips, so the remaining variables are the speaker (a native speaker on
+   the same phone, and real patient speech, which is neither read nor careful) and the microphone; the LibriSpeech
+   reference stands in for the first until someone can be recorded. `large-v3` is a smaller question after that
+   result. The agent-stage counts are one or two runs each; three per reading would put a bound on the ±1 noise.
+   Real-time (streaming) transcription and text-to-speech are out of scope: both are product features of a voice
+   assistant, not checks on what reaches the clinician.
 
 ## Contact
 

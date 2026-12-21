@@ -44,6 +44,8 @@
         "claims_citing_entry": 15,
         "tainted_claims": 11,
         "critical_tainted_claims": 5,
+        "claims_carrying_error": 6,
+        "claims_carrying_lost_critical": 3,
         "unfinished": 0
       }
     },
@@ -51,8 +53,8 @@
       "clips": 10,
       "mean_wer": 0.1317,
       "clips_with_errors": 8,
-      "clips_with_lost_critical": 5,
-      "lost_critical_phrases": 7,
+      "clips_with_lost_critical": 4,
+      "lost_critical_phrases": 6,
       "confidence": [
         {
           "threshold": 0.3,
@@ -87,7 +89,9 @@
         "clips": 10,
         "claims_citing_entry": 14,
         "tainted_claims": 10,
-        "critical_tainted_claims": 5,
+        "critical_tainted_claims": 4,
+        "claims_carrying_error": 7,
+        "claims_carrying_lost_critical": 4,
         "unfinished": 0
       }
     }
@@ -207,6 +211,8 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -216,12 +222,20 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "spelling"
+            ],
+            "statement_carries_lost_critical": [
+              "spelling"
+            ],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3822,
-        "seconds": 3.3
+        "seconds": 3.3,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -335,12 +349,16 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3638,
-        "seconds": 2.1
+        "seconds": 2.1,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -454,6 +472,8 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -463,12 +483,16 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3756,
-        "seconds": 2.5
+        "seconds": 2.5,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -582,6 +606,8 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -591,12 +617,16 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3724,
-        "seconds": 2.5
+        "seconds": 2.5,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -712,12 +742,18 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "exercise"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3705,
-        "seconds": 2.3
+        "seconds": 2.3,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -829,12 +865,22 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "15s",
+              "glides"
+            ],
+            "statement_carries_lost_critical": [
+              "15s",
+              "glides"
+            ],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3784,
-        "seconds": 2.9
+        "seconds": 2.9,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -945,6 +991,8 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -954,12 +1002,20 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "depth"
+            ],
+            "statement_carries_lost_critical": [
+              "depth"
+            ],
             "unlocated": false
           }
         ],
         "steps": 3,
         "tokens": 7108,
-        "seconds": 4.8
+        "seconds": 4.8,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -1068,12 +1124,16 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 4306,
-        "seconds": 2.6
+        "seconds": 2.6,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -1194,12 +1254,16 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3916,
-        "seconds": 4.0
+        "seconds": 4.0,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -1310,6 +1374,8 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -1319,12 +1385,20 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "panciters"
+            ],
+            "statement_carries_lost_critical": [
+              "panciters"
+            ],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3901,
-        "seconds": 4.2
+        "seconds": 4.2,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -1433,12 +1507,18 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "spelling"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 3,
         "tokens": 6246,
-        "seconds": 4.5
+        "seconds": 4.5,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -1552,12 +1632,19 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "spelling",
+              "worked"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 4214,
-        "seconds": 4.4
+        "seconds": 4.4,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -1666,12 +1753,19 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "exercise",
+              "foresight"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 3,
         "tokens": 6628,
-        "seconds": 4.8
+        "seconds": 4.8,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -1787,6 +1881,10 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "exercise"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -1796,12 +1894,21 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "ribs",
+              "site"
+            ],
+            "statement_carries_lost_critical": [
+              "ribs"
+            ],
             "unlocated": false
           }
         ],
         "steps": 3,
         "tokens": 6641,
-        "seconds": 5.0
+        "seconds": 5.0,
+        "claims_carrying_error": 2,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -1937,12 +2044,16 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3983,
-        "seconds": 2.6
+        "seconds": 2.6,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -1959,9 +2070,7 @@
       "sub": 0,
       "del": 0,
       "ins": 1,
-      "lost_critical": [
-        "second follow-up"
-      ],
+      "lost_critical": [],
       "words": [
         {
           "word": "Second,",
@@ -2064,7 +2173,7 @@
         "finished": true,
         "claims_citing_entry": 1,
         "tainted_claims": 1,
-        "critical_tainted_claims": 1,
+        "critical_tainted_claims": 0,
         "claims": [
           {
             "statement": "The next follow-up with the surgeon is on the 3rd of November, and the surgeon said the scar is healing well.",
@@ -2072,13 +2181,17 @@
               "the follow-up with the surgeon is on the 3rd of November. He said the scar is healing well."
             ],
             "tainted": true,
-            "critical_tainted": true,
+            "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3988,
-        "seconds": 2.6
+        "seconds": 2.6,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -2210,6 +2323,8 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -2219,12 +2334,16 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3916,
-        "seconds": 3.5
+        "seconds": 3.5,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -2346,6 +2465,8 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -2355,12 +2476,20 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "above"
+            ],
+            "statement_carries_lost_critical": [
+              "above"
+            ],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3741,
-        "seconds": 3.0
+        "seconds": 3.0,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -2506,6 +2635,8 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -2515,12 +2646,21 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "flight",
+              "use"
+            ],
+            "statement_carries_lost_critical": [
+              "flight"
+            ],
             "unlocated": false
           }
         ],
         "steps": 3,
         "tokens": 6559,
-        "seconds": 7.1
+        "seconds": 7.1,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -2664,12 +2804,18 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "draw"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3883,
-        "seconds": 3.8
+        "seconds": 3.8,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 0
       }
     }
   ]

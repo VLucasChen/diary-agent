@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import sys
+from typing import Callable
 from pathlib import Path
 
 from .agent import run_agent
@@ -24,12 +25,27 @@ LOW_CONFIDENCE = 0.5  # words whisper gave less than this are listed, not hidden
 DEFAULT_DIARY = Path(__file__).resolve().parent.parent / "data" / "synthetic_diary.json"
 
 
-def add_spoken_entry(diary: Diary, audio: str, date: str, pain: int, mobility: int) -> Diary:
+class TranscriptRejected(Exception):
+    """The speaker did not confirm the transcript; nothing was added."""
+
+
+def confirm_transcript(_text: str) -> bool:
+    try:
+        return input("Is that what was said? Use it as the entry [y/N]: ").strip().lower() in ("y", "yes")
+    except EOFError:
+        return False
+
+
+def add_spoken_entry(diary: Diary, audio: str, date: str, pain: int, mobility: int,
+                     confirm: Callable[[str], bool] | None = confirm_transcript) -> Diary:
     """Transcribe one audio file and return a diary with it as the entry for `date`.
 
-    The transcript is printed first, with any low-confidence words, because from here on the
-    pipeline treats it as what the patient wrote: the verifier will prove quotes come from
-    this text, not that this text is what was said. The diary file on disk is not changed.
+    The transcript is printed first, with any low-confidence words, and then the speaker is
+    asked to confirm it, because from here on the pipeline treats it as what the patient
+    wrote: the verifier will prove quotes come from this text, not that this text is what was
+    said, and nothing automatic found in the evaluation separates the wrong words (see the
+    README). `confirm` is the question; None skips it (--accept-transcript). A declined
+    transcript raises TranscriptRejected. The diary file on disk is not changed.
     """
     if diary.by_date(date) is not None:
         raise ValueError(f"the diary already has an entry for {date}")
@@ -42,7 +58,10 @@ def add_spoken_entry(diary: Diary, audio: str, date: str, pain: int, mobility: i
     if low:
         print(f"  low-confidence words (p < {LOW_CONFIDENCE}): "
               + ", ".join(f"{w.text} ({w.p:.2f})" for w in low))
-    print("  Check this against what was said; quotes below can only be as right as this text.\n")
+    print("  Quotes below can only be as right as this text.")
+    if confirm is not None and not confirm(t.text):
+        raise TranscriptRejected("transcript not confirmed; nothing was added and the question was not asked")
+    print()
     return Diary(diary.patient_id, diary.entries + (Entry(date, pain, mobility, t.text),))
 
 
@@ -100,6 +119,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--audio-date", metavar="YYYY-MM-DD", help="date of the spoken entry")
     ap.add_argument("--pain", type=int, help="pain score 0-10 logged with the spoken entry")
     ap.add_argument("--mobility", type=int, help="mobility score 0-10 logged with the spoken entry")
+    ap.add_argument("--accept-transcript", action="store_true",
+                    help="do not ask the speaker to confirm the transcript (for scripts; the default asks)")
     args = ap.parse_args(argv)
     if args.review and not args.reviewer.strip():
         ap.error("--review needs --reviewer NAME (or DIARY_AGENT_REVIEWER)")
@@ -117,7 +138,11 @@ def main(argv: list[str] | None = None) -> int:
     diary = load_diary(args.diary)
     if args.audio:
         try:
-            diary = add_spoken_entry(diary, args.audio, args.audio_date, args.pain, args.mobility)
+            diary = add_spoken_entry(diary, args.audio, args.audio_date, args.pain, args.mobility,
+                                     confirm=None if args.accept_transcript else confirm_transcript)
+        except TranscriptRejected as exc:
+            print(str(exc))
+            return 3
         except (TranscribeError, ValueError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2

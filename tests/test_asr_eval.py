@@ -4,7 +4,8 @@ from unittest import mock
 
 from agent.transcribe import Transcript, Word
 from evals import asr_eval
-from evals.asr_eval import (align, confidence_table, critical_hyp_region, find_clips, judge_claims, load_script,
+from evals.asr_eval import (align, confidence_table, critical_hyp_region, find_clips, find_span_loose, introduced_words,
+                            judge_claims, load_script,
                             lost_critical, normalise, ordinal, quote_covers_lost_critical, quote_tainted, rescore,
                             score_clip, summarise, validate, wer, word_verdicts)
 
@@ -75,6 +76,16 @@ class CriticalAndTaintTest(unittest.TestCase):
         self.assertEqual(lost_critical(["no swelling", "pain 3", "walked to the shop"], self.hyp), ["pain 3"])
         self.assertEqual(lost_critical(["Pain three"], self.ref), [])  # writing differences do not count
 
+    def test_one_inserted_word_inside_a_phrase_does_not_lose_it(self):
+        hyp = normalise("Second, the follow-up with the surgeon is on the 3rd of November.")
+        self.assertEqual(lost_critical(["second follow-up"], hyp), [])
+        self.assertEqual(find_span_loose(hyp, normalise("second follow-up")), (0, 4))
+        self.assertEqual(lost_critical(["no painkillers"], normalise("no pain keep theirs before bed")), ["no painkillers"])
+        self.assertEqual(find_span_loose(["a", "x", "y", "b"], ["a", "b"]), None, "two insertions are too many")
+        self.assertEqual(find_span_loose(["a", "b"], ["a", "b"]), (0, 2))
+        self.assertEqual(find_span_loose(["x", "a", "b"], ["a"]), (1, 2))
+        self.assertEqual(find_span_loose(["a", "x", "b", "a", "b"], ["a", "b"]), (3, 5), "an exact match wins over a loose one")
+
     def test_quote_covering_the_error_is_tainted(self):
         self.assertTrue(quote_tainted("Pain free out of 10", self.hyp, self.ops))
         self.assertFalse(quote_tainted("No swelling today", self.hyp, self.ops))
@@ -134,6 +145,30 @@ class CriticalAndTaintTest(unittest.TestCase):
 
 
 class ConfidenceTest(unittest.TestCase):
+
+    def test_statement_level_carries_an_introduced_word(self):
+        entry = {"id": "s10", "text": "Drove for the first time, 15 minutes to the clinic and back. Used the stick on the stairs, not on the flat.",
+                 "critical": ["on the stairs, not on the flat"]}
+        hyp = "for the first time. 15 minutes to the clinic in the back. Use the stick on the stairs not on the flight."
+        scored = score_clip(entry, Transcript(hyp, ()))
+        self.assertEqual(introduced_words(scored["_ref"], scored["_hyp"], scored["_ops"]), {"use", "flight"},
+                         "'in' for 'and' is an error, but a function word carries no fact")
+        self.assertIn("no", normalise("no swelling"))
+        self.assertFalse({"no", "not", "never"} & asr_eval.FUNCTION_WORDS, "negations are facts")
+        claims = [
+            {"statement": "The patient wrote that they use the stick on the stairs, not on the flight.",
+             "citations": [{"date": "2026-10-13", "quote": "Use the stick on the stairs not on the flight."}]},
+            {"statement": "They used the stick on the stairs; the last word is garbled.",
+             "citations": [{"date": "2026-10-13", "quote": "Use the stick on the stairs not on the flight."}]},
+            {"statement": "A 15-minute trip to the clinic.",
+             "citations": [{"date": "2026-10-13", "quote": "15 minutes to the clinic in the back."}]},
+        ]
+        cited, tainted, critical, details = judge_claims(claims, "2026-10-13", scored, scored["lost_critical"])
+        self.assertEqual((cited, tainted, critical), (3, 3, 2))
+        self.assertEqual([d["statement_carries_error"] for d in details], [["flight", "use"], [], []])
+        self.assertEqual([d["statement_carries_lost_critical"] for d in details], [["flight"], [], []],
+                         "'use' is an error but outside the lost phrase's region")
+        self.assertEqual(asr_eval.carried_counts(details), {"claims_carrying_error": 1, "claims_carrying_lost_critical": 1})
     def test_word_verdicts_follow_the_alignment(self):
         t = Transcript("No swelling today. Pain free out of 10.",
                        (Word("No", 0.5, 0, 1), Word("swelling", 0.9, 1, 2), Word("today.", 0.98, 2, 3),

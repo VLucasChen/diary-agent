@@ -192,6 +192,8 @@
         "claims_citing_entry": 15,
         "tainted_claims": 11,
         "critical_tainted_claims": 4,
+        "claims_carrying_error": 8,
+        "claims_carrying_lost_critical": 4,
         "unfinished": 0
       }
     }
@@ -4395,6 +4397,8 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -4404,13 +4408,21 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "spelling"
+            ],
+            "statement_carries_lost_critical": [
+              "spelling"
+            ],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3844,
         "seconds": 3.6,
-        "critical_tainted_claims": 1
+        "critical_tainted_claims": 1,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -4523,6 +4535,8 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -4532,13 +4546,17 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3774,
         "seconds": 3.0,
-        "critical_tainted_claims": 0
+        "critical_tainted_claims": 0,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -4653,13 +4671,19 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "exercise"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3708,
         "seconds": 2.4,
-        "critical_tainted_claims": 0
+        "critical_tainted_claims": 0,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -4769,13 +4793,21 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "depth"
+            ],
+            "statement_carries_lost_critical": [
+              "depth"
+            ],
             "unlocated": false
           }
         ],
         "steps": 3,
         "tokens": 7082,
         "seconds": 4.6,
-        "critical_tainted_claims": 1
+        "critical_tainted_claims": 1,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -4895,13 +4927,17 @@
             ],
             "tainted": false,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3906,
         "seconds": 4.0,
-        "critical_tainted_claims": 0
+        "critical_tainted_claims": 0,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -5009,13 +5045,20 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "act",
+              "spelling"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 4078,
         "seconds": 4.1,
-        "critical_tainted_claims": 0
+        "critical_tainted_claims": 0,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -5123,6 +5166,10 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "exercise"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -5132,13 +5179,19 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [
+              "foresight"
+            ],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 3,
         "tokens": 6652,
         "seconds": 4.9,
-        "critical_tainted_claims": 0
+        "critical_tainted_claims": 0,
+        "claims_carrying_error": 2,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -5273,13 +5326,17 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3974,
         "seconds": 2.4,
-        "critical_tainted_claims": 0
+        "critical_tainted_claims": 0,
+        "claims_carrying_error": 0,
+        "claims_carrying_lost_critical": 0
       }
     },
     {
@@ -5410,6 +5467,8 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -5419,13 +5478,22 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "barrettes",
+              "more"
+            ],
+            "statement_carries_lost_critical": [
+              "barrettes"
+            ],
             "unlocated": false
           }
         ],
         "steps": 2,
         "tokens": 3971,
         "seconds": 3.8,
-        "critical_tainted_claims": 1
+        "critical_tainted_claims": 1,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     },
     {
@@ -5570,6 +5638,8 @@
             ],
             "tainted": true,
             "critical_tainted": false,
+            "statement_carries_error": [],
+            "statement_carries_lost_critical": [],
             "unlocated": false
           },
           {
@@ -5579,13 +5649,21 @@
             ],
             "tainted": true,
             "critical_tainted": true,
+            "statement_carries_error": [
+              "flight"
+            ],
+            "statement_carries_lost_critical": [
+              "flight"
+            ],
             "unlocated": false
           }
         ],
         "steps": 3,
         "tokens": 6494,
         "seconds": 5.6,
-        "critical_tainted_claims": 1
+        "critical_tainted_claims": 1,
+        "claims_carrying_error": 1,
+        "claims_carrying_lost_critical": 1
       }
     }
   ]
