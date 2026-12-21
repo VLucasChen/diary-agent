@@ -54,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(ROOT / "results" / "conversations.json"))
     ap.add_argument("--retriever", choices=RETRIEVERS, default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
     ap.add_argument("--judge", action="store_true")
+    ap.add_argument("--repair", action=argparse.BooleanOptionalAction, default=True,
+                    help="one repair turn for claims the code checks drop or mark; --no-repair to compare without it")
     ap.add_argument("--budget", type=int, default=DEFAULT_BUDGET, help="recap size in characters")
     args = ap.parse_args(argv)
 
@@ -78,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = []
     for c in convs:
         session = Session(diary, llm, retriever=args.retriever, embedder=embedder,
-                          judge=llm if args.judge else None, budget=args.budget)
+                          judge=llm if args.judge else None, budget=args.budget, repair=args.repair)
         for i, t in enumerate(c["turns"]):
             if args.pause and rows:
                 time.sleep(args.pause)

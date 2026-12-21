@@ -119,6 +119,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(ROOT / "results" / "latest.json"))
     ap.add_argument("--retriever", choices=RETRIEVERS,
                     default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
+    ap.add_argument("--repair", action=argparse.BooleanOptionalAction, default=True,
+                    help="one repair turn for claims the code checks drop or mark (the agent's default); "
+                         "--no-repair for a comparison without it")
     ap.add_argument("--judge", action="store_true",
                     help="also have the model check each verified claim's quotes against its statement")
     args = ap.parse_args(argv)
@@ -148,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         t0 = time.time()
         try:
             result = run_agent(q["question"], diary, llm, retriever=args.retriever, embedder=embedder,
-                               judge=llm if args.judge else None)
+                               judge=llm if args.judge else None, repair=args.repair)
         except (LLMError, EmbeddingError) as exc:
             print(f"error on {q['id']}: {exc}", file=sys.stderr)
             return 2
