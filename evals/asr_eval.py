@@ -3,6 +3,9 @@
   python -m evals.asr_eval --dry-run           check the script and list the clips (no whisper)
   python -m evals.asr_eval                     transcribe every clip, score it, write results
   python -m evals.asr_eval --agent human       also ask the agent about each transcribed entry
+  python -m evals.asr_eval --model ~/whisper-models/ggml-medium.en.bin --groups human \
+                           --out results/summaries/asr-medium.json
+                                               same clips, another model size, separate file
 
 Clips are evals/audio/synthetic/<id>_<condition>.flac (macOS TTS, four conditions, see
 evals/make_asr_audio.py) and evals/audio/human/<id>.flac (a person reading the same text; not
@@ -291,19 +294,22 @@ def validate(script: dict) -> list[str]:
 
 
 def find_clips(script: dict, groups: list[str]) -> list[dict]:
-    """[{id, group, condition, path}] for every clip on disk that matches an entry."""
+    """[{id, group, condition, path}] for every clip on disk that matches an entry.
+    path is relative to the repository, so the results file carries no local directory."""
     ids = {e["id"] for e in script["entries"]}
     clips = []
     if "synthetic" in groups:
         for p in sorted((AUDIO / "synthetic").glob("*.flac")):
             id_, _, cond = p.stem.partition("_")
             if id_ in ids and cond in CONDITIONS:
-                clips.append({"id": id_, "group": "synthetic", "condition": cond, "path": str(p)})
+                clips.append({"id": id_, "group": "synthetic", "condition": cond,
+                              "path": str(p.relative_to(ROOT))})
     if "human" in groups:
         for p in sorted((AUDIO / "human").glob("*.flac")):
             id_ = p.stem.split("_")[0]
             if id_ in ids:
-                clips.append({"id": id_, "group": "human", "condition": "human", "path": str(p)})
+                clips.append({"id": id_, "group": "human", "condition": "human",
+                              "path": str(p.relative_to(ROOT))})
     return clips
 
 
@@ -403,6 +409,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--groups", default="synthetic,human", help="comma list of synthetic,human")
     ap.add_argument("--agent", metavar="GROUP", help="run the agent on each transcribed clip of this group")
     ap.add_argument("--max-steps", type=int, default=8)
+    ap.add_argument("--model", metavar="GGML", help="whisper.cpp model file; default is $DIARY_AGENT_WHISPER_MODEL. "
+                    "Pair it with --out so a second model does not overwrite the first run")
     ap.add_argument("--out", default=str(RESULTS))
     ap.add_argument("--rescore", metavar="RESULTS", help="recompute the scores in an existing results file; no whisper, no model")
     args = ap.parse_args(argv)
@@ -443,7 +451,7 @@ def main(argv: list[str] | None = None) -> int:
     for clip in clips:
         entry = entries[clip["id"]]
         try:
-            t = transcribe(clip["path"])
+            t = transcribe(ROOT / clip["path"], model=args.model)
         except TranscribeError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2

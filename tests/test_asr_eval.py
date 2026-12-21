@@ -168,6 +168,8 @@ class ScriptTest(unittest.TestCase):
         for c in clips:
             self.assertIn(c["condition"], asr_eval.CONDITIONS + ("human",))
             self.assertIn(c["id"], {e["id"] for e in script["entries"]})
+            self.assertFalse(Path(c["path"]).is_absolute(), "results must not carry a local directory")
+            self.assertTrue((asr_eval.ROOT / c["path"]).is_file())
 
     def test_score_clip_and_summary(self):
         entry = load_script()["entries"][0]

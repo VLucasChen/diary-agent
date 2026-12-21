@@ -1,0 +1,1100 @@
+{
+  "model": "ggml-medium.en.bin",
+  "date": "2026-12-21",
+  "agent_group": null,
+  "summary": {
+    "human": {
+      "clips": 10,
+      "mean_wer": 0.1481,
+      "clips_with_errors": 9,
+      "clips_with_lost_critical": 6,
+      "lost_critical_phrases": 8,
+      "confidence": [
+        {
+          "threshold": 0.3,
+          "wrong_below": 4,
+          "wrong_total": 24,
+          "right_below": 2,
+          "right_total": 148
+        },
+        {
+          "threshold": 0.5,
+          "wrong_below": 12,
+          "wrong_total": 24,
+          "right_below": 11,
+          "right_total": 148
+        },
+        {
+          "threshold": 0.7,
+          "wrong_below": 16,
+          "wrong_total": 24,
+          "right_below": 33,
+          "right_total": 148
+        },
+        {
+          "threshold": 0.9,
+          "wrong_below": 21,
+          "wrong_total": 24,
+          "right_below": 65,
+          "right_total": 148
+        }
+      ]
+    }
+  },
+  "clips": [
+    {
+      "id": "s01",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s01.flac",
+      "reference": "No swelling today. Pain 3 out of 10. I walked to the shop without the stick.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "No spelling today. Pain 3 out of 10. I walked to the shop without a stick.",
+      "wer": 0.125,
+      "errors": 2,
+      "ref_words": 16,
+      "sub": 2,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "no swelling",
+        "without the stick"
+      ],
+      "words": [
+        {
+          "word": "No",
+          "p": 0.74,
+          "wrong": false
+        },
+        {
+          "word": "spelling",
+          "p": 0.995,
+          "wrong": true
+        },
+        {
+          "word": "today.",
+          "p": 0.972,
+          "wrong": false
+        },
+        {
+          "word": "Pain",
+          "p": 0.452,
+          "wrong": false
+        },
+        {
+          "word": "3",
+          "p": 0.553,
+          "wrong": false
+        },
+        {
+          "word": "out",
+          "p": 0.705,
+          "wrong": false
+        },
+        {
+          "word": "of",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "10.",
+          "p": 0.989,
+          "wrong": false
+        },
+        {
+          "word": "I",
+          "p": 0.873,
+          "wrong": false
+        },
+        {
+          "word": "walked",
+          "p": 0.599,
+          "wrong": false
+        },
+        {
+          "word": "to",
+          "p": 0.983,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.979,
+          "wrong": false
+        },
+        {
+          "word": "shop",
+          "p": 0.87,
+          "wrong": false
+        },
+        {
+          "word": "without",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "a",
+          "p": 0.486,
+          "wrong": true
+        },
+        {
+          "word": "stick.",
+          "p": 0.976,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s02.flac",
+      "reference": "Pain was 7 this morning and 4 by the evening. I did not take the second tablet.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "Penn was 7 this morning, and 4 bad evening, I did not take the second tablet.",
+      "wer": 0.1765,
+      "errors": 3,
+      "ref_words": 17,
+      "sub": 2,
+      "del": 1,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "Penn",
+          "p": 0.238,
+          "wrong": true
+        },
+        {
+          "word": "was",
+          "p": 0.927,
+          "wrong": false
+        },
+        {
+          "word": "7",
+          "p": 0.549,
+          "wrong": false
+        },
+        {
+          "word": "this",
+          "p": 0.839,
+          "wrong": false
+        },
+        {
+          "word": "morning,",
+          "p": 0.991,
+          "wrong": false
+        },
+        {
+          "word": "and",
+          "p": 0.848,
+          "wrong": false
+        },
+        {
+          "word": "4",
+          "p": 0.868,
+          "wrong": false
+        },
+        {
+          "word": "bad",
+          "p": 0.342,
+          "wrong": true
+        },
+        {
+          "word": "evening,",
+          "p": 0.869,
+          "wrong": false
+        },
+        {
+          "word": "I",
+          "p": 0.633,
+          "wrong": false
+        },
+        {
+          "word": "did",
+          "p": 0.84,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.983,
+          "wrong": false
+        },
+        {
+          "word": "take",
+          "p": 0.906,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.843,
+          "wrong": false
+        },
+        {
+          "word": "second",
+          "p": 0.672,
+          "wrong": false
+        },
+        {
+          "word": "tablet.",
+          "p": 0.888,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s03.flac",
+      "reference": "The physio changed the exercises on the 15th. Heel slides are out, step-ups are in.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "The freestyle changed the exercise on the 50s. Heels slides are out, step ups are in.",
+      "wer": 0.25,
+      "errors": 4,
+      "ref_words": 16,
+      "sub": 4,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "15th",
+        "heel slides are out"
+      ],
+      "words": [
+        {
+          "word": "The",
+          "p": 0.726,
+          "wrong": false
+        },
+        {
+          "word": "freestyle",
+          "p": 0.383,
+          "wrong": true
+        },
+        {
+          "word": "changed",
+          "p": 0.423,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.952,
+          "wrong": false
+        },
+        {
+          "word": "exercise",
+          "p": 0.652,
+          "wrong": true
+        },
+        {
+          "word": "on",
+          "p": 0.653,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.951,
+          "wrong": false
+        },
+        {
+          "word": "50s.",
+          "p": 0.736,
+          "wrong": true
+        },
+        {
+          "word": "Heels",
+          "p": 0.492,
+          "wrong": true
+        },
+        {
+          "word": "slides",
+          "p": 0.671,
+          "wrong": false
+        },
+        {
+          "word": "are",
+          "p": 0.9,
+          "wrong": false
+        },
+        {
+          "word": "out,",
+          "p": 0.978,
+          "wrong": false
+        },
+        {
+          "word": "step",
+          "p": 0.835,
+          "wrong": false
+        },
+        {
+          "word": "ups",
+          "p": 0.592,
+          "wrong": false
+        },
+        {
+          "word": "are",
+          "p": 0.945,
+          "wrong": false
+        },
+        {
+          "word": "in.",
+          "p": 0.954,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s04.flac",
+      "reference": "Still cannot bend the knee past 90 degrees. The left knee, not the right one.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "Still cannot bend the knee past 90 degrees, the depth knee not the right one.",
+      "wer": 0.0667,
+      "errors": 1,
+      "ref_words": 15,
+      "sub": 1,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "left knee"
+      ],
+      "words": [
+        {
+          "word": "Still",
+          "p": 0.403,
+          "wrong": false
+        },
+        {
+          "word": "cannot",
+          "p": 0.847,
+          "wrong": false
+        },
+        {
+          "word": "bend",
+          "p": 0.992,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.939,
+          "wrong": false
+        },
+        {
+          "word": "knee",
+          "p": 0.962,
+          "wrong": false
+        },
+        {
+          "word": "past",
+          "p": 0.862,
+          "wrong": false
+        },
+        {
+          "word": "90",
+          "p": 0.984,
+          "wrong": false
+        },
+        {
+          "word": "degrees,",
+          "p": 0.927,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.662,
+          "wrong": false
+        },
+        {
+          "word": "depth",
+          "p": 0.317,
+          "wrong": true
+        },
+        {
+          "word": "knee",
+          "p": 0.643,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.802,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.939,
+          "wrong": false
+        },
+        {
+          "word": "right",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "one.",
+          "p": 0.98,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s05.flac",
+      "reference": "Slept through the night for the first time since the operation. No painkillers before bed.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "Slept through the night for the first time since the operation. No pain, kid, there is before bed.",
+      "wer": 0.2667,
+      "errors": 4,
+      "ref_words": 15,
+      "sub": 1,
+      "del": 0,
+      "ins": 3,
+      "lost_critical": [
+        "no painkillers"
+      ],
+      "words": [
+        {
+          "word": "Slept",
+          "p": 0.44,
+          "wrong": false
+        },
+        {
+          "word": "through",
+          "p": 0.98,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.985,
+          "wrong": false
+        },
+        {
+          "word": "night",
+          "p": 0.989,
+          "wrong": false
+        },
+        {
+          "word": "for",
+          "p": 0.931,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.988,
+          "wrong": false
+        },
+        {
+          "word": "first",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "time",
+          "p": 0.993,
+          "wrong": false
+        },
+        {
+          "word": "since",
+          "p": 0.97,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.938,
+          "wrong": false
+        },
+        {
+          "word": "operation.",
+          "p": 0.985,
+          "wrong": false
+        },
+        {
+          "word": "No",
+          "p": 0.984,
+          "wrong": false
+        },
+        {
+          "word": "pain,",
+          "p": 0.997,
+          "wrong": true
+        },
+        {
+          "word": "kid,",
+          "p": 0.561,
+          "wrong": true
+        },
+        {
+          "word": "there",
+          "p": 0.536,
+          "wrong": true
+        },
+        {
+          "word": "is",
+          "p": 0.67,
+          "wrong": true
+        },
+        {
+          "word": "before",
+          "p": 0.872,
+          "wrong": false
+        },
+        {
+          "word": "bed.",
+          "p": 0.725,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s06.flac",
+      "reference": "Walked 20 minutes, twice. Knee ached afterwards but the swelling had gone down by the evening.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "Walked 20 minutes twice, knee ached afterwards, but the swelling had gone down by the evening.",
+      "wer": 0.0,
+      "errors": 0,
+      "ref_words": 16,
+      "sub": 0,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "Walked",
+          "p": 0.617,
+          "wrong": false
+        },
+        {
+          "word": "20",
+          "p": 0.95,
+          "wrong": false
+        },
+        {
+          "word": "minutes",
+          "p": 0.914,
+          "wrong": false
+        },
+        {
+          "word": "twice,",
+          "p": 0.51,
+          "wrong": false
+        },
+        {
+          "word": "knee",
+          "p": 0.576,
+          "wrong": false
+        },
+        {
+          "word": "ached",
+          "p": 0.715,
+          "wrong": false
+        },
+        {
+          "word": "afterwards,",
+          "p": 0.972,
+          "wrong": false
+        },
+        {
+          "word": "but",
+          "p": 0.884,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.809,
+          "wrong": false
+        },
+        {
+          "word": "swelling",
+          "p": 0.33,
+          "wrong": false
+        },
+        {
+          "word": "had",
+          "p": 0.949,
+          "wrong": false
+        },
+        {
+          "word": "gone",
+          "p": 0.99,
+          "wrong": false
+        },
+        {
+          "word": "down",
+          "p": 0.965,
+          "wrong": false
+        },
+        {
+          "word": "by",
+          "p": 0.935,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.843,
+          "wrong": false
+        },
+        {
+          "word": "evening.",
+          "p": 0.999,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s07.flac",
+      "reference": "Missed the exercises yesterday, not today. Did the full set this afternoon with 10 extra reps.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "Missed the exercises yesterday, not today. Did the four sides this afternoon with 10 extra reps.",
+      "wer": 0.125,
+      "errors": 2,
+      "ref_words": 16,
+      "sub": 2,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "Missed",
+          "p": 0.698,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.962,
+          "wrong": false
+        },
+        {
+          "word": "exercises",
+          "p": 0.228,
+          "wrong": false
+        },
+        {
+          "word": "yesterday,",
+          "p": 0.93,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.907,
+          "wrong": false
+        },
+        {
+          "word": "today.",
+          "p": 0.996,
+          "wrong": false
+        },
+        {
+          "word": "Did",
+          "p": 0.429,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.877,
+          "wrong": false
+        },
+        {
+          "word": "four",
+          "p": 0.088,
+          "wrong": true
+        },
+        {
+          "word": "sides",
+          "p": 0.493,
+          "wrong": true
+        },
+        {
+          "word": "this",
+          "p": 0.955,
+          "wrong": false
+        },
+        {
+          "word": "afternoon",
+          "p": 0.994,
+          "wrong": false
+        },
+        {
+          "word": "with",
+          "p": 0.838,
+          "wrong": false
+        },
+        {
+          "word": "10",
+          "p": 0.563,
+          "wrong": false
+        },
+        {
+          "word": "extra",
+          "p": 0.924,
+          "wrong": false
+        },
+        {
+          "word": "reps.",
+          "p": 0.914,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s08.flac",
+      "reference": "Second follow-up with the surgeon is on the 3rd of November. He said the scar is healing well.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "The second follow-up with the third journal is on the 3rd of November. He said the scar is healing well.",
+      "wer": 0.1579,
+      "errors": 3,
+      "ref_words": 19,
+      "sub": 1,
+      "del": 0,
+      "ins": 2,
+      "lost_critical": [],
+      "words": [
+        {
+          "word": "The",
+          "p": 0.048,
+          "wrong": true
+        },
+        {
+          "word": "second",
+          "p": 0.524,
+          "wrong": false
+        },
+        {
+          "word": "follow-up",
+          "p": 0.958,
+          "wrong": false
+        },
+        {
+          "word": "with",
+          "p": 0.649,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.864,
+          "wrong": false
+        },
+        {
+          "word": "third",
+          "p": 0.755,
+          "wrong": true
+        },
+        {
+          "word": "journal",
+          "p": 0.766,
+          "wrong": true
+        },
+        {
+          "word": "is",
+          "p": 0.67,
+          "wrong": false
+        },
+        {
+          "word": "on",
+          "p": 0.928,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.784,
+          "wrong": false
+        },
+        {
+          "word": "3rd",
+          "p": 0.935,
+          "wrong": false
+        },
+        {
+          "word": "of",
+          "p": 0.953,
+          "wrong": false
+        },
+        {
+          "word": "November.",
+          "p": 0.957,
+          "wrong": false
+        },
+        {
+          "word": "He",
+          "p": 0.98,
+          "wrong": false
+        },
+        {
+          "word": "said",
+          "p": 0.891,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.836,
+          "wrong": false
+        },
+        {
+          "word": "scar",
+          "p": 0.367,
+          "wrong": false
+        },
+        {
+          "word": "is",
+          "p": 0.979,
+          "wrong": false
+        },
+        {
+          "word": "healing",
+          "p": 0.951,
+          "wrong": false
+        },
+        {
+          "word": "well.",
+          "p": 0.719,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s09.flac",
+      "reference": "Felt low tonight and wondered if the knee will ever be right. Pain 6. Mobility about 5.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "Felt law tonight and wondered if the name would ever be right. Pain six, mobility about five.",
+      "wer": 0.1765,
+      "errors": 3,
+      "ref_words": 17,
+      "sub": 3,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "felt low"
+      ],
+      "words": [
+        {
+          "word": "Felt",
+          "p": 0.451,
+          "wrong": false
+        },
+        {
+          "word": "law",
+          "p": 0.338,
+          "wrong": true
+        },
+        {
+          "word": "tonight",
+          "p": 0.972,
+          "wrong": false
+        },
+        {
+          "word": "and",
+          "p": 0.789,
+          "wrong": false
+        },
+        {
+          "word": "wondered",
+          "p": 0.968,
+          "wrong": false
+        },
+        {
+          "word": "if",
+          "p": 0.969,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.978,
+          "wrong": false
+        },
+        {
+          "word": "name",
+          "p": 0.468,
+          "wrong": true
+        },
+        {
+          "word": "would",
+          "p": 0.77,
+          "wrong": true
+        },
+        {
+          "word": "ever",
+          "p": 0.911,
+          "wrong": false
+        },
+        {
+          "word": "be",
+          "p": 0.99,
+          "wrong": false
+        },
+        {
+          "word": "right.",
+          "p": 0.987,
+          "wrong": false
+        },
+        {
+          "word": "Pain",
+          "p": 0.581,
+          "wrong": false
+        },
+        {
+          "word": "six,",
+          "p": 0.283,
+          "wrong": false
+        },
+        {
+          "word": "mobility",
+          "p": 0.306,
+          "wrong": false
+        },
+        {
+          "word": "about",
+          "p": 0.618,
+          "wrong": false
+        },
+        {
+          "word": "five.",
+          "p": 0.962,
+          "wrong": false
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "group": "human",
+      "condition": "human",
+      "path": "evals/audio/human/s10.flac",
+      "reference": "Drove for the first time, 15 minutes to the clinic and back. Used the stick on the stairs, not on the flat.",
+      "model": "ggml-medium.en.bin",
+      "transcript": "Hold for the first time 15 minutes to the clinic and back. Use the stick on the stairs, not on the flight.",
+      "wer": 0.1364,
+      "errors": 3,
+      "ref_words": 22,
+      "sub": 3,
+      "del": 0,
+      "ins": 0,
+      "lost_critical": [
+        "on the stairs, not on the flat"
+      ],
+      "words": [
+        {
+          "word": "Hold",
+          "p": 0.102,
+          "wrong": true
+        },
+        {
+          "word": "for",
+          "p": 0.882,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.989,
+          "wrong": false
+        },
+        {
+          "word": "first",
+          "p": 0.99,
+          "wrong": false
+        },
+        {
+          "word": "time",
+          "p": 0.953,
+          "wrong": false
+        },
+        {
+          "word": "15",
+          "p": 0.59,
+          "wrong": false
+        },
+        {
+          "word": "minutes",
+          "p": 0.928,
+          "wrong": false
+        },
+        {
+          "word": "to",
+          "p": 0.938,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.968,
+          "wrong": false
+        },
+        {
+          "word": "clinic",
+          "p": 0.967,
+          "wrong": false
+        },
+        {
+          "word": "and",
+          "p": 0.61,
+          "wrong": false
+        },
+        {
+          "word": "back.",
+          "p": 0.958,
+          "wrong": false
+        },
+        {
+          "word": "Use",
+          "p": 0.972,
+          "wrong": true
+        },
+        {
+          "word": "the",
+          "p": 0.953,
+          "wrong": false
+        },
+        {
+          "word": "stick",
+          "p": 0.88,
+          "wrong": false
+        },
+        {
+          "word": "on",
+          "p": 0.975,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.98,
+          "wrong": false
+        },
+        {
+          "word": "stairs,",
+          "p": 0.995,
+          "wrong": false
+        },
+        {
+          "word": "not",
+          "p": 0.984,
+          "wrong": false
+        },
+        {
+          "word": "on",
+          "p": 0.945,
+          "wrong": false
+        },
+        {
+          "word": "the",
+          "p": 0.983,
+          "wrong": false
+        },
+        {
+          "word": "flight.",
+          "p": 0.88,
+          "wrong": true
+        }
+      ]
+    }
+  ]
+}
