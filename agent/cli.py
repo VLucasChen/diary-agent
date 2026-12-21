@@ -107,6 +107,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--judge", action=argparse.BooleanOptionalAction, default=True,
                     help="a second model call checks each verified claim's quotes against its statement; on by "
                          "default, --no-judge skips it (cheaper, and the claims are then unchecked for support)")
+    ap.add_argument("--repair", action=argparse.BooleanOptionalAction, default=True,
+                    help="when a code check drops or marks a claim, give the model one turn to cite the entry it "
+                         "relied on or reword; on by default")
     ap.add_argument("--review", metavar="SAVE_PATH",
                     help="approve or reject each claim, then save the signed-off report here")
     ap.add_argument("--reviewer", default=os.environ.get("DIARY_AGENT_REVIEWER", ""),
@@ -150,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     memory = None if args.no_memory else MemoryStore(args.memory)
     notes = memory.recall(args.question, diary.patient_id) if memory else []
     session = Session(diary, llm, max_steps=args.max_steps, retriever=args.retriever, embedder=embedder,
-                      judge=llm if args.judge else None, memory_notes=notes)
+                      judge=llm if args.judge else None, memory_notes=notes, repair=args.repair)
     r = session.ask(args.question)
     if notes:
         print("FROM EARLIER SESSIONS (reviewer decisions, not evidence):")

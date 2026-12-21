@@ -55,7 +55,7 @@ class AgentLoopTests(unittest.TestCase):
                  "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"}]},
             ])),
         ])
-        r = run_agent("How did it go between 2026-01-01 and 2026-01-03?", tiny_diary(), llm)
+        r = run_agent("How did it go between 2026-01-01 and 2026-01-03?", tiny_diary(), llm, repair=False)
         self.assertEqual(len(r.claims), 2)
         self.assertEqual(len(r.dropped), 0)
         self.assertEqual([c["statement"][:5] for c in r.flagged], ["Later"])
@@ -140,3 +140,116 @@ class SafetyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RepairTurnTests(unittest.TestCase):
+    """When a code check drops a claim for naming an uncited date, or marks a single-citation
+    claim for a relation word, the model gets one more turn to cite the entry or reword.
+    Revisions are verified like any claim and replace their originals only when they pass."""
+
+    def first_turn(self):
+        return [
+            reply(tool_use("a", "search_entries", query="swollen"), tool_use("a2", "search_entries", query="stick"),
+                  tool_use("a3", "search_entries", query="exercises")),
+            reply(tool_use("b", "submit_answer", claims=[
+                {"statement": "Swollen on 2026-01-01; by 2026-01-03 walking without the stick",   # names 01-03, cites 01-01
+                 "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"}]},
+                {"statement": "Later the patient walked without the stick",                      # relation word, one citation
+                 "citations": [{"date": "2026-01-03", "quote": "Walked without the stick"}]},
+                {"statement": "Did the exercises", "citations": [{"date": "2026-01-02", "quote": "Did the exercises twice"}]},
+            ], note="first")),
+        ]
+
+    def test_repair_cites_the_missing_entry_and_the_revisions_replace_the_originals(self):
+        llm = ScriptedLLM(self.first_turn() + [
+            reply(tool_use("c", "submit_answer", claims=[
+                {"statement": "Swollen on 2026-01-01; by 2026-01-03 walking without the stick",
+                 "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"},
+                               {"date": "2026-01-03", "quote": "Walked without the stick"}]},
+                {"statement": "Walked without the stick on 2026-01-03",
+                 "citations": [{"date": "2026-01-03", "quote": "Walked without the stick"}]},
+            ], note="revised")),
+        ])
+        r = run_agent("how did it go?", tiny_diary(), llm)
+        self.assertEqual(r.dropped, [])
+        self.assertEqual([len(c["citations"]) for c in r.claims], [1, 1, 2])   # untouched claim first, fixed ones follow
+        self.assertFalse(any("code_check" in c for c in r.claims))
+        self.assertEqual((r.repair["asked"], r.repair["fixed"], r.repair["steps"]), (2, 2, 1))
+        self.assertEqual(r.repair["outcome"], "2 of 2 fixed")
+        self.assertEqual(r.steps, 3)
+        self.assertEqual(r.trace[-1]["phase"], "repair")
+        self.assertEqual(r.note, "revised")
+        # the repair request answered the submit call's tool_use before asking, so the transcript stays valid
+        # (ScriptedLLM does not check, but a real API does): the second user message holds a tool_result then text
+        self.assertEqual(r.repair["before"][0]["reason"], "names 2026-01-03 but does not cite it")
+
+    def test_repair_may_search_first_and_then_fix(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "search_entries", query="swollen")),
+            reply(tool_use("b", "submit_answer", claims=[
+                {"statement": "Swollen on 2026-01-01, walking by 2026-01-03",
+                 "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"}]}])),
+            reply(tool_use("c", "get_entry", date="2026-01-03")),                       # repair step 1: retrieve it
+            reply(tool_use("d", "submit_answer", claims=[                                 # repair step 2: cite it
+                {"statement": "Swollen on 2026-01-01, walking by 2026-01-03",
+                 "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"},
+                               {"date": "2026-01-03", "quote": "Walked without the stick"}]}])),
+        ])
+        r = run_agent("how did it go?", tiny_diary(), llm)
+        self.assertEqual(len(r.claims), 1)
+        self.assertEqual(r.dropped, [])
+        self.assertEqual(r.repair["steps"], 2)
+        self.assertIn("2026-01-03", r.retrieved)   # retrieved during the repair turn counts
+
+    def test_failed_revisions_leave_the_originals_as_they_were(self):
+        llm = ScriptedLLM(self.first_turn() + [
+            reply(tool_use("c", "submit_answer", claims=[
+                {"statement": "Swollen on 2026-01-01; by 2026-01-03 walking",          # still names 01-03 uncited
+                 "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"}]},
+                {"statement": "Later the patient walked without the stick",               # unchanged: still marked
+                 "citations": [{"date": "2026-01-03", "quote": "Walked without the stick"}]},
+            ])),
+        ])
+        r = run_agent("how did it go?", tiny_diary(), llm)
+        self.assertEqual(len(r.dropped), 1)
+        self.assertEqual(len(r.claims), 2)
+        self.assertTrue("code_check" in r.claims[0])
+        self.assertEqual((r.repair["fixed"], r.repair["unfixed"]), (0, 2))
+        self.assertEqual([v["outcome"][:7] for v in r.repair["revisions"]], ["dropped", "still m"])
+
+    def test_wrong_number_of_revisions_or_no_resubmission_changes_nothing(self):
+        llm = ScriptedLLM(self.first_turn() + [
+            reply(tool_use("c", "submit_answer", claims=[
+                {"statement": "Only one revision", "citations": [{"date": "2026-01-02", "quote": "Did the exercises twice"}]}])),
+        ])
+        r = run_agent("how did it go?", tiny_diary(), llm)
+        self.assertEqual((len(r.claims), len(r.dropped), r.repair["fixed"]), (2, 1, 0))
+        self.assertIn("1 revision(s) for 2 claim(s)", r.repair["outcome"])
+        llm = ScriptedLLM(self.first_turn() + [reply({"type": "text", "text": "I cannot."})])
+        r = run_agent("how did it go?", tiny_diary(), llm)
+        self.assertEqual((len(r.claims), len(r.dropped), r.repair["outcome"]), (2, 1, "no resubmission"))
+        self.assertTrue(r.finished)   # the first submission stands
+
+    def test_no_repair_turn_without_a_problem_and_none_when_disabled(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "search_entries", query="swollen")),
+            reply(tool_use("b", "submit_answer", claims=[
+                {"statement": "Swelling after a walk", "citations": [{"date": "2026-01-01", "quote": "Knee swollen and warm"}]}])),
+        ])
+        r = run_agent("when was it swollen?", tiny_diary(), llm)      # a third call would raise: no replies left
+        self.assertIsNone(r.repair)
+        self.assertEqual(r.steps, 2)
+        llm = ScriptedLLM(self.first_turn())
+        r = run_agent("how did it go?", tiny_diary(), llm, repair=False)
+        self.assertIsNone(r.repair)
+        self.assertEqual((len(r.claims), len(r.dropped)), (2, 1))
+
+    def test_fabricated_quotes_get_no_second_chance(self):
+        llm = ScriptedLLM([
+            reply(tool_use("a", "search_entries", query="swollen")),
+            reply(tool_use("b", "submit_answer", claims=[
+                {"statement": "Needed a scan", "citations": [{"date": "2026-01-01", "quote": "The doctor ordered a scan"}]}])),
+        ])
+        r = run_agent("q", tiny_diary(), llm)
+        self.assertIsNone(r.repair)
+        self.assertEqual(r.dropped[0]["reason"], "quote not found in the cited entry")

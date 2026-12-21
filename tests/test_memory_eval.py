@@ -23,8 +23,11 @@ class MemoryEvalTests(unittest.TestCase):
         # control cites the watched entry; the memory arm does not. Both arms search first.
         replies = []
         for statement, cites in (("Later resumed the exercises", [Q20, Q06]), ("Did the full set in October", [Q20, Q06])):
+            claims = [{"statement": statement, "citations": [c]} for c in cites]
             replies += [reply(tool_use("a", "search_entries", query="physio exercises full set")),
-                        reply(tool_use("b", "submit_answer", claims=[{"statement": statement, "citations": [c]} for c in cites]))]
+                        reply(tool_use("b", "submit_answer", claims=claims))]
+            if "Later" in statement:   # "later" with one citation is code-marked, so a repair turn follows: resubmit unchanged
+                replies.append(reply(tool_use("c", "submit_answer", claims=[claims[0]])))
         llm = ScriptedLLM(replies)
         seen = []
         orig = llm.complete
@@ -35,7 +38,7 @@ class MemoryEvalTests(unittest.TestCase):
         self.assertEqual((rows["control"]["recurred_date"], rows["memory"]["recurred_date"]), (True, True))
         self.assertEqual((rows["control"]["recurred_wording"], rows["memory"]["recurred_wording"]), (True, False))
         self.assertNotIn("not evidence", seen[0])       # control prompt has no notes
-        self.assertIn("REJECTED \"Resumed later.\"", seen[2])   # memory prompt carries the recalled rejection
+        self.assertIn("REJECTED \"Resumed later.\"", seen[3])   # memory prompt carries the recalled rejection (seen[2] is the control arm's repair turn)
         s = memory_eval.summarise([out])["t"]
         self.assertEqual((s["control"]["recurred_wording"], s["memory"]["recurred_wording"]), (1, 0))
         self.assertEqual((s["control"]["recurred_date"], s["memory"]["recurred_date"]), (1, 1))

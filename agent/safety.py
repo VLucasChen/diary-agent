@@ -8,13 +8,19 @@ deployment would need a clinically reviewed method.
 """
 from __future__ import annotations
 
+import re
+
 from .corpus import Diary, Entry
 
 _TERMS = (
     "hopeless", "no point", "giving up", "give up", "can't go on", "cant go on",
     "want to die", "end it all", "kill myself", "suicid", "self-harm", "hurt myself",
 )
+# Whole words, so "no pointer" or "pinpoint" do not match; "suicid" is a stem and may
+# continue ("suicidal"); straight and curly apostrophes both count.
+_ALTERNATIVES = [re.escape(t).replace("'", "['\u2019]") + ("[a-z]*" if t == "suicid" else "") for t in _TERMS]
+_PATTERN = re.compile(r"(?<![a-z])(?:" + "|".join(_ALTERNATIVES) + r")(?![a-z])")
 
 
 def attention_entries(diary: Diary) -> list[Entry]:
-    return [e for e in diary.entries if any(t in e.text.lower() for t in _TERMS)]
+    return [e for e in diary.entries if _PATTERN.search(e.text.lower())]

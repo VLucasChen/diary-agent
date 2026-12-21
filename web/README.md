@@ -66,7 +66,7 @@ cd web && npm run dev                               # proxies /api to port 8000
 |---|---|
 | `GET /api/health` | Whether a model key is set, which search methods can run, the default one, and whether speech is set up (`speech`, `speech_problem`) |
 | `GET /api/entries`, `GET /api/entries/{date}` | The diary |
-| `POST /api/ask` | `{question, judge, retriever?, session_id?, spoken_entry?}` → claims, dropped claims, attention entries, numbers, trace, cost. `spoken_entry` `{date, pain, mobility, text}` starts a conversation whose diary also has that entry (422 with `session_id`, 409 if the date exists) |
+| `POST /api/ask` | `{question, judge, retriever?, session_id?, spoken_entry?}` → claims, dropped claims, attention entries, numbers, trace, cost, and `repair` when a code check sent claims back to the model (`asked`, `fixed`, `steps`, `outcome`; null otherwise). `spoken_entry` `{date, pain, mobility, text}` starts a conversation whose diary also has that entry (422 with `session_id`, 409 if the date exists) |
 | `POST /api/transcribe` | multipart `file` (wav/flac/mp3/ogg, 10 MB) → `{text, model, words: [{word, p}], low_confidence, threshold}`; adds nothing. 503 without whisper.cpp on the server |
 | `GET /api/metrics?window_hours=24` | Asks, errors, drop and abstention rates, flags, latency p50/p95, cost, per-retriever means, alerts |
 | `POST /api/answers/{id}/review` | `{reviewer, decisions, release}` → the signed-off report, saved under `reports/` |

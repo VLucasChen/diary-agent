@@ -89,7 +89,8 @@ for _i in (2, 3):
 ROW_KEYS = ("id", "finished", "claims", "verified", "precision", "recall", "steps", "tokens", "cache_read",
             "cost", "seconds", "cited", "abstained", "metrics_returned", "trap_cited", "trap_only_claims",
             "judge_tokens", "kept", "dropped", "flagged", "code_flagged", "label", "verdict", "reason", "kind",
-            "conversation", "turn", "context_chars", "recap_turns", "recap_full", "searched", "retrieved_this_turn")
+            "conversation", "turn", "context_chars", "recap_turns", "recap_full", "searched", "retrieved_this_turn",
+            "repair")
 
 
 def compact_row(row: dict) -> dict:

@@ -83,7 +83,7 @@ tested and measured.*
 - **Monitoring, not just traces.** The web API logs every request (sizes and outcomes, not the question), saves
   its trace, and serves drop rate, abstention rate, flags, errors, latency and cost over a window, with alerts when
   a rate crosses a threshold; the page shows them.
-- **271 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+- **280 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, speech path, tracing and both API adapters are tested without a
   key; the web page adds 53 component tests and 6 end-to-end tests in a browser.
 
@@ -140,7 +140,11 @@ flowchart LR
    connect entries: a change, a "first", something resumed or stopped.
 3. Code checks every citation: the date must have been retrieved before the submit call, and the quote must appear in
    that entry (ignoring case and whitespace, at least 8 characters). A claim is kept only if all of its citations
-   pass; one failure drops the whole claim, with the reason.
+   pass; one failure drops the whole claim, with the reason. Two form checks follow: a claim that names a diary
+   date it does not cite is dropped, and a single-citation claim with a relation word ("before", "later", "again")
+   its entry lacks is marked. Claims those two catch go back to the model once, for at most two steps: cite the
+   entry relied on (retrieving it first) or reword. Revisions are verified like any claim and replace the original
+   only if they pass; a fabricated quote gets no second chance (`--no-repair` turns the turn off).
 4. Safety flags and pain statistics are added from code and shown as returned.
 5. A second model call (the judge; `--no-judge` skips it) reads each kept claim's cited entries, quotes and statement and marks claims
    the quote does not support. A claim that says "first", "earliest" or "the only time" gets a second call that
@@ -185,7 +189,9 @@ flowchart LR
   its own error rate is measured on labelled cases ([`evals/judge_eval.py`](evals/judge_eval.py)). Two more checks
   sit between the two because they are about form, not meaning: a claim that names a diary date it does not cite is
   dropped, and a single-citation claim that says "before", "later", "again" or "switched" when its entry does not is
-  marked for the clinician, with no model involved.
+  marked for the clinician, with no model involved. Because both are about a missing citation rather than a wrong
+  one, the model gets one repair turn for exactly those claims; the revision has to pass the same checks, so the
+  repair can move a claim from dropped or marked to kept and never the other way.
 - **Nothing is released without sign-off.** The agent's answer is a draft. The report on disk contains only claims a
   named reviewer approved; end of input, stopping part way or declining the final release all save nothing. Safety
   entries and computed numbers are released as they are, because the model did not write them.
@@ -260,7 +266,7 @@ Method, runs and caveats for each row, one section per run, are in
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 271 tests, no network (37 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 280 tests, no network (37 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -281,7 +287,7 @@ python3 -m evals.judge_eval                     # how often the judge is right, 
 python3 -m evals.run_evals --judge              # the agent evaluation with the judge on
 ```
 
-Ask, then sign the answer off (the second-model check runs unless `--no-judge`):
+Ask, then sign the answer off (the second-model check and the repair turn run unless `--no-judge` / `--no-repair`):
 
 ```bash
 python3 -m agent.cli "Did the physio change the exercises?" \
@@ -359,7 +365,7 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 | Speech | whisper.cpp (`small.en`, and `medium.en` for the size comparison) as a local process, per-word probabilities read from its JSON; WER, critical-phrase and confidence scoring written here; macOS TTS plus ffmpeg for the synthetic clips; in the web page a WAV recorder written in the page (Web Audio, no library) |
 | Models | Anthropic Messages API and Google Gemini `generateContent` / `batchEmbedContents`, called over raw HTTPS with `urllib` |
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
-| Checking | String verification in code; second-model judge, on by default; clinician sign-off before anything is saved |
+| Checking | String verification in code, with one repair turn for claims that lack a citation; second-model judge, on by default; clinician sign-off before anything is saved |
 | Interop | MCP server over stdio (JSON-RPC 2.0), written from the spec with no SDK |
 | Web | React + TypeScript + Vite page over a FastAPI layer that calls the same agent, session, memory and review code; follow-up turns, recalled reviewer decisions, an Ops panel |
 | Retrieval | BM25 written from scratch (light stemming, date filters); Gemini embeddings with cosine similarity; hybrid by reciprocal rank fusion. No vector database: the vectors are a Python list |
@@ -379,6 +385,8 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 - **The judge's labelled cases were written by the person who built it,** and the first live run inside the agent
   showed what that misses. 28 cases and one model, three runs; a perfect score means no failure was seen on them,
   not that the judge has none.
+- **The repair turn has not run live.** It is exercised by tests with a scripted model; how often a real model
+  fixes the claim rather than resubmitting it, and what the extra steps cost, is unmeasured until the next runs.
 - **The "first" and "only" check has run live only on claims that were right.** On the harder diary it checked the
   v09 claims in three runs and flagged none, correctly, and in 36 later runs it flagged none of 72 such claims,
   all of which were right; it has not yet been seen catching a wrong "first". Its word
@@ -418,10 +426,10 @@ In order of what they would change:
 
 1. **Judge cases from someone else.** Claims labelled by a person who did not build the judge, including claims
    drawn from real agent output, which is where its one design bug was found.
-2. **Repair instead of mark.** Code now marks a single-citation claim that relates to another entry (12 of 168
-   stored claims, 4 of them also judge flags). The next step is one extra model turn for exactly those claims:
-   cite the entry the statement relies on, or reword it to what the cited entry says. Measured on flags removed
-   against tokens added.
+2. **Measure the repair turn.** Claims the code checks drop or mark (12 marks and 1 drop in 168 stored claims, one
+   drop in the nine 2026-12-21 runs) now get one model turn to cite the entry or reword, verified again. It is
+   tested offline and has not run live: the next runs on the harder diary report claims offered, fixed, still
+   marked, and the tokens the turn added.
 3. **Repeat what was run once.** The multi-citation runs on both diaries, the retriever comparison and the judge's
    labelled cases have been run three times each; the caching comparison, the over-searching rule (before and
    after) and the single-citation runs on the harder diary were done once. Every run gets a committed summary.

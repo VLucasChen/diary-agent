@@ -28,10 +28,12 @@ def tool_reply(*calls):
             "stop_reason": "tool_use", "usage": {"input_tokens": 100, "output_tokens": 10}}
 
 
-def answer_replies(claims, verdicts=()):
-    """One search, one submit, then one judge verdict per verdict given."""
+def answer_replies(claims, verdicts=(), repair=None):
+    """One search, one submit, then (if repair is given: the revisions a repair turn resubmits,
+    for claims the code checks mark) and one judge verdict per verdict given."""
     return ([tool_reply(("search_entries", {"query": "physio exercises"})),
              tool_reply(("submit_answer", {"claims": copy.deepcopy(claims), "note": "n"}))]
+            + ([tool_reply(("submit_answer", {"claims": copy.deepcopy(repair), "note": "n"}))] if repair else [])
             + [tool_reply(("record_verdict", {"verdict": v, "reason": "r"})) for v in verdicts])
 
 
@@ -131,7 +133,7 @@ class ServerTests(_ApiCase):
     def test_release_saves_only_approved_claims_with_reviewer(self):
         second = {**GOOD, "statement": "The patient kept going after the change.",
                   "quote": "Sore the next morning but I kept going."}
-        client = self.make(answer_replies([GOOD, second], ["supported", "supported"]))
+        client = self.make(answer_replies([GOOD, second], ["supported", "supported"], repair=[second]))   # "after": marked, resubmitted as is
         body = self.ask(client)
         r = self.review(client, body["id"], ["approve", "reject"])
         self.assertEqual(r.status_code, 200, r.text)
@@ -180,7 +182,7 @@ class ServerTests(_ApiCase):
 
     def test_code_mark_is_flagged_without_a_judge(self):
         later = {"statement": "Later the physio added single leg raises.", "date": "2026-09-20", "quote": QUOTE}
-        body = self.ask(self.make(answer_replies([later])), judge=False)
+        body = self.ask(self.make(answer_replies([later], repair=[later])), judge=False)
         self.assertTrue(body["claims"][0]["flagged"])
         self.assertEqual(body["claims"][0]["code_check"]["kind"], "relation")
 

@@ -163,3 +163,55 @@ class MakeLLMTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SameNameCallsTest(unittest.TestCase):
+    """Gemini has no tool-call ids: a functionResponse is paired with its call by order, so two
+    search_entries calls in one step must come back in the order they were made, and the
+    agent loop must produce the tool_results in that order."""
+
+    def test_two_calls_of_one_name_keep_their_order_in_both_directions(self):
+        reply = from_gemini_response({"candidates": [{"content": {"parts": [
+            {"functionCall": {"name": "search_entries", "args": {"query": "swollen"}}},
+            {"functionCall": {"name": "search_entries", "args": {"query": "stick"}}}]}}],
+            "usageMetadata": {}})
+        self.assertEqual([b["id"] for b in reply["content"]], ["call_1", "call_2"])
+        messages = [
+            {"role": "user", "content": "q"},
+            {"role": "assistant", "content": reply["content"]},
+            {"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": "call_1", "content": "swollen results"},
+                {"type": "tool_result", "tool_use_id": "call_2", "content": "stick results"}]},
+        ]
+        body = to_gemini_request("SYS", messages, TOOL_SCHEMAS)
+        responses = [p["functionResponse"]["response"]["result"] for p in body["contents"][2]["parts"]]
+        self.assertEqual(responses, ["swollen results", "stick results"])
+
+    def test_loop_answers_same_name_calls_in_call_order(self):
+        from agent.llm import ScriptedLLM
+        from tests.helpers import reply, tiny_diary, tool_use
+        seen_messages = []
+
+        class Spy(ScriptedLLM):
+            def complete(self, system, messages, tools):
+                seen_messages.append([dict(m) for m in messages])
+                return super().complete(system, messages, tools)
+
+        llm = Spy([
+            reply(tool_use("call_1", "search_entries", query="swollen"), tool_use("call_2", "search_entries", query="stick")),
+            reply(tool_use("call_3", "submit_answer", claims=[])),
+        ])
+        run_agent("q", tiny_diary(), llm)
+        results = seen_messages[1][-1]["content"]
+        self.assertEqual([r["tool_use_id"] for r in results], ["call_1", "call_2"])
+        self.assertIn("2026-01-01", results[0]["content"])     # swollen -> the first entry
+        self.assertIn("2026-01-03", results[1]["content"])     # stick -> the third
+
+    def test_repair_turn_message_translates_to_function_responses_then_text(self):
+        body = to_gemini_request("SYS", [
+            {"role": "assistant", "content": [{"type": "tool_use", "id": "call_1", "name": "submit_answer", "input": {"claims": []}}]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "call_1", "content": "received"},
+                                         {"type": "text", "text": "Code checked your claims."}]}], TOOL_SCHEMAS)
+        parts = body["contents"][1]["parts"]
+        self.assertEqual(list(parts[0]), ["functionResponse"])
+        self.assertEqual(parts[1], {"text": "Code checked your claims."})

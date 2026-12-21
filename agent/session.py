@@ -95,10 +95,11 @@ def build_recap(turns: list[Turn], budget: int = DEFAULT_BUDGET) -> Recap:
 
 class Session:
     def __init__(self, diary: Diary, llm: LLM, max_steps: int = 8, retriever: str = "bm25",
-                 embedder=None, judge: LLM | None = None, budget: int = DEFAULT_BUDGET,
+                 embedder=None, judge: LLM | None = None, budget: int = DEFAULT_BUDGET, repair: bool = True,
                  memory_notes: list[str] | None = None):
         self.diary, self.llm, self.max_steps = diary, llm, max_steps
         self.retriever, self.embedder, self.judge, self.budget = retriever, embedder, judge, budget
+        self.repair = repair
         self.memory_notes = list(memory_notes or [])
         self.turns: list[Turn] = []
         self.seen: set[str] = set()
@@ -118,7 +119,8 @@ class Session:
         established = {d for t in self.turns for c in t.result.claims for d in claim_dates(c)}
         result = run_agent(question, self.diary, self.llm, max_steps=self.max_steps,
                            retriever=self.retriever, embedder=self.embedder, judge=self.judge,
-                           context=context, prior_seen=frozenset(self.seen), exempt_dates=established)
+                           context=context, prior_seen=frozenset(self.seen), exempt_dates=established,
+                           repair=self.repair)
         self.seen.update(result.retrieved)
         self.turns.append(Turn(question, result))
         return result

@@ -20,6 +20,8 @@ Metrics, per question and in total:
                       on the trap. The stricter measure (questions with trap_dates only)
   kept / dropped      every verified claim (statement, citations, judge verdict) and every
                       dropped one, so a run can be audited without re-running it
+  repair              when a code check dropped or marked a claim: how many were offered a
+                      repair turn, how many it fixed, and the steps it took
   code_flagged        verified claims code marked: one citation plus a relation word
                       ("before", "later", "again") the cited entry does not contain
   flagged             with --judge: verified claims the judge says their quotes do not support,
@@ -95,6 +97,8 @@ def score(q: dict, result, seconds: float, model: str = "") -> dict:
         row["abstained"] = result.finished and not result.claims
     if q.get("expect_metrics"):
         row["metrics_returned"] = bool(result.metrics)
+    if result.repair:
+        row["repair"] = {k: result.repair[k] for k in ("asked", "fixed", "steps", "outcome")}
     row["code_flagged"] = [{"dates": claim_dates(c), "statement": c["statement"],
                             "reason": c["code_check"]["reason"]} for c in result.claims if "code_check" in c]
     if any("judge" in c for c in result.claims):

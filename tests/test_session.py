@@ -48,6 +48,9 @@ class SessionTests(unittest.TestCase):
             reply(tool_use("d", "submit_answer", claims=[{
                 "statement": "Before the walk without the stick (2026-01-03), the knee was swollen on 2026-01-01",
                 "citations": [SWOLLEN]}])),
+            reply(tool_use("e", "submit_answer", claims=[{                      # the repair turn: resubmitted unchanged
+                "statement": "Before the walk without the stick (2026-01-03), the knee was swollen on 2026-01-01",
+                "citations": [SWOLLEN]}])),
         ])
         s = Session(tiny_diary(), llm)
         s.ask("When did they first walk without the stick?")

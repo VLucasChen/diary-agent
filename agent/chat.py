@@ -28,6 +28,8 @@ def main(argv: list[str] | None = None, stdin=sys.stdin) -> int:
     ap.add_argument("--retriever", choices=RETRIEVERS, default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
     ap.add_argument("--judge", action=argparse.BooleanOptionalAction, default=True,
                     help="second-model check of each claim; on by default")
+    ap.add_argument("--repair", action=argparse.BooleanOptionalAction, default=True,
+                    help="one repair turn for claims the code checks drop or mark; on by default")
     ap.add_argument("--budget", type=int, default=DEFAULT_BUDGET, help="recap size in characters")
     ap.add_argument("--memory", default=str(DEFAULT_DIARY.parent.parent / "reports" / "memory.json"))
     ap.add_argument("--no-memory", action="store_true")
@@ -41,7 +43,7 @@ def main(argv: list[str] | None = None, stdin=sys.stdin) -> int:
     diary = load_diary(args.diary)
     memory = None if args.no_memory else MemoryStore(args.memory)
     session = Session(diary, llm, max_steps=args.max_steps, retriever=args.retriever,
-                      embedder=embedder, judge=llm if args.judge else None, budget=args.budget)
+                      embedder=embedder, judge=llm if args.judge else None, budget=args.budget, repair=args.repair)
     while True:
         try:
             question = input("\nquestion> " if stdin is sys.stdin else "").strip()
