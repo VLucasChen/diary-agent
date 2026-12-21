@@ -167,7 +167,7 @@ class ScriptTest(unittest.TestCase):
         script = load_script()
         clips = find_clips(script, ["synthetic", "human"])
         for c in clips:
-            self.assertIn(c["condition"], asr_eval.CONDITIONS + ("human",))
+            self.assertTrue(c["condition"] in asr_eval.CONDITIONS or c["condition"].startswith("human"))
             self.assertIn(c["id"], {e["id"] for e in script["entries"]})
             self.assertFalse(Path(c["path"]).is_absolute(), "results must not carry a local directory")
             self.assertTrue((asr_eval.ROOT / c["path"]).is_file())

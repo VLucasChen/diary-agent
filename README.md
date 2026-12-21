@@ -228,7 +228,7 @@ flowchart LR
 | Prompt caching | Cost −45% at the same token count (6 questions with equal steps) |
 | Harder diary (v2), retrieval | recall@1 on 10 paraphrased or misspelt queries: BM25 0.00, embeddings 0.90, hybrid 0.40 |
 | Harder diary (v2), agent | 14 questions: citation precision 1.0 with every retriever; gold recall BM25 0.955, others 1.0 |
-| Speech input (whisper.cpp) | WER 1.6–3.5% on 40 synthetic clips; on 10 human clips 20.5% with `small.en`, 14.8% with `medium.en`; 7 and 6 clips lost a critical phrase |
+| Speech input (whisper.cpp) | WER 1.6–3.5% on 40 synthetic clips; one non-native speaker, 10 sentences: 20.5% first read with `small.en`, 11.9% careful read with `medium.en`; 7 and 2 of the 10 lost a meaning-bearing phrase |
 | Transcription errors reaching the answer | 11 of 15 verified claims quoted an error; 4 quoted a lost negation, number or side |
 
 Details, method and caveats for each follow.
@@ -679,18 +679,20 @@ Everything above assumes the entry is text the patient typed. A spoken entry has
 step can be wrong in a way nothing downstream can see: the verifier checks that a quote is in the transcript, so a
 mis-heard word passes it. `--audio` adds that path (whisper.cpp, run locally); this evaluation measures what it
 costs. `python3 -m evals.asr_eval` with `small.en`, then `--agent human` for the last table, then the human clips
-again with `--model` pointing at `medium.en`.
+again with `--model` pointing at `medium.en`, after a second reading was added.
 
 **Data.** Ten diary entries written to be spoken ([`evals/asr_script.json`](evals/asr_script.json)), each with
 phrases that flip the meaning if mis-heard: a negation ("no swelling"), a number ("pain 3", "90 degrees"), a date
 ("the 15th"), a side ("left knee"), a near-neighbour ("without the stick"). Every entry exists as five clips: macOS
 text-to-speech in four conditions (as is; brown noise mixed in; 1.35× speed; a 300–3400 Hz phone band), made by
 [`evals/make_asr_audio.py`](evals/make_asr_audio.py), and one human reading, a single non-native English speaker
-on a phone in a quiet room. The TTS matrix gives control: when a word is lost, the other three clips of the same
-sentence say whether the condition or the sentence is to blame. The human clips are the only speech here; one
-speaker, one take each, reading the script for the first time. They are not committed (a voice is personal data);
-their transcripts and scores are, in [`results/summaries/asr.json`](results/summaries/asr.json), so the synthetic
-half can be re-run from a checkout and the human half can be read but not re-run.
+on a phone in a quiet room, twice: a first read at normal pace, and later the same day a careful read, slow and
+deliberate, as someone who has been told the machine mis-hears them would speak. The TTS matrix gives control: when
+a word is lost, the other three clips of the same sentence say whether the condition or the sentence is to blame.
+The two human takes are the only speech here, and the only two conditions that were not manufactured. They are not
+committed (a voice is personal data); their transcripts and scores are, in
+[`results/summaries/asr.json`](results/summaries/asr.json) and the two `asr-human-*.json` files beside it, so the
+synthetic half can be re-run from a checkout and the human half can be read but not re-run.
 
 **Scoring.** Reference and transcript go through the same normalisation (lower case, punctuation off, hyphens split,
 contractions expanded, number words to digits, ordinal words to `1st`/`15th`), because whisper writes "seven" where
@@ -708,8 +710,8 @@ the script says "7" and that is not an error. Then:
 | TTS, noise | 10 | 2.3% | 4 | 1 |
 | TTS, 1.35× speed | 10 | 1.7% | 3 | 1 |
 | TTS, phone band | 10 | 3.5% | 4 | 2 |
-| **Human, non-native** | 10 | **20.5%** | **10** | **7** |
-| Human, non-native, `medium.en` | 10 | 14.8% | 9 | 6 |
+| **Human, non-native, first read** | 10 | **20.5%** | **10** | **7** |
+| Human, non-native, careful read | 10 | 13.2% | 8 | 5 |
 
 The degradations barely moved the TTS numbers; the speaker did. The one TTS loss that survived all four conditions
 is "Pain **3**" → "Pain **free**" (British "three"), a meaning flip at one error in sixteen words. The human clips
@@ -717,20 +719,31 @@ lost, among others: "No **swelling**" → "No **spelling**", "No **painkillers**
 "**left** knee" → "**depth** knee", "on the **15th**" → "on the **50s**", "**Second** follow-up" → "**Si can** follow
 up", "**Felt low**" → "**Filled law**" (the phrase the safety check keys on), "not on the **flat**" → "not on the
 **flight**". Patients include non-native speakers; a model at 2% on studio TTS and 20% on one of them is the
-deployment case, not an outlier.
+deployment case, not an outlier. The careful read is what a patient would do after being burned once, and it
+bought a third of the errors back, no more.
 
-**Model size.** The same ten human clips through `medium.en` (769M parameters against `small.en`'s 244M; both
-official whisper.cpp files, checksums verified) took the mean WER from 20.5% to 14.8%, so about a quarter of the
-errors were the model's capacity and the rest were not. The lost phrases that survived the bigger model are the
-informative ones: "No **spelling**", "the **depth** knee", "on the **50s**", "not on the **flight**", "Felt **law**",
-and "no pain **kid, there is**" for "no painkillers" are the same mis-hearings in both sizes, which puts them on
-the speaker and the recording, not the model. `medium.en` repaired the worst clip entirely (s06, 31% to 0%),
-recovered "Second follow-up" and "mobility about 5", and was worse on two sentences ("physio" became
-"freestyle", and "Heels slides" cost "heel slides are out"). Its confidence table looks the same: at 0.5, 12 of 24
-wrong words flagged against 11 of 148 right ones. Results in
-[`results/summaries/asr-medium.json`](results/summaries/asr-medium.json), transcription only; the agent stage was
-not repeated. `large-v3` was not run. On this laptop the ten clips took 23 seconds with `medium.en`, which is not
-the obstacle; the file is 1.5 GB against 470 MB.
+**Speaker or model?** Two things could be changed without new sentences: how the speaker read, and the model's
+size. Both takes went through `small.en` (244M parameters) and `medium.en` (769M; both official whisper.cpp files,
+checksums verified). Mean WER, and in brackets the clips out of ten that lost a critical phrase:
+
+| | `small.en` | `medium.en` |
+|---|---|---|
+| First read | 20.5% (7) | 14.8% (6) |
+| Careful read | 13.2% (5) | **11.9% (2)** |
+
+Each lever alone gets about a third of the way; together they leave 12% WER, still six times the TTS figure, but
+only two meaning flips: "10 extra **ribs**" and "mobility **above** 5". What the careful read fixed and the bigger
+model could not is the list that mattered: "No **spelling**", "the **depth** knee" and "not on the **flight**"
+are right in the second take with either model, so they were the speaker's and the recording's, not the model's
+capacity. "On the **50s**" and "no pain **kid, there is**" needed both: `small.en` still heard "15s" and
+"panciters" on the careful read, `medium.en` put "15th" and "no painkillers" back. The bigger model's own
+contribution shows on the first read too: it repaired the worst clip entirely (s06, 31% to 0%) and recovered
+"Second follow-up" and "mobility about 5", and was worse on two sentences ("physio" became "freestyle"). The confidence table does not improve
+with either lever: careful read with `medium.en`, 17 wrong words and 150 right, flagging below 0.5 catches 7 of
+the 17 and 9 of the 150. Results in [`asr-human-small.json`](results/summaries/asr-human-small.json) and
+[`asr-human-medium.json`](results/summaries/asr-human-medium.json), transcription only; the agent stage was run
+once, on the first read with `small.en`, and not repeated. `large-v3` was not run. Ten clips through `medium.en`
+took 23 seconds on this laptop, so speed is not the obstacle; the file is 1.5 GB against 470 MB.
 
 **Confidence is not a gate.** Whisper's per-word probability, `small.en`, human clips, 31 wrong words and 140 right
 ones:
@@ -769,7 +782,8 @@ the 50s" produced no date), so a transcription error more often cost the clinici
 one, in these ten. The seven non-critical taints are spelling-level: "exercise" for "exercises", "would" for
 "will", "that evening" for "by the evening".
 
-What this does and does not show: one speaker, ten sentences, two model sizes, one agent run per clip. It shows
+What this does and does not show: one speaker, two readings, ten sentences, two model sizes, one agent run per
+clip. It shows
 that the speech path needs its own check, and that neither the verifier, the model's confidence nor Whisper's
 confidence provides it; the transcript has to be confirmed by the person who spoke it before it becomes a source,
 which is what `--audio` prints it for. It does not give an error rate for patients.
@@ -867,7 +881,7 @@ python3 -m evals.asr_eval --dry-run             # the script and the clips (CI r
 python3 -m evals.asr_eval                       # transcribe the 50 clips and score them
 python3 -m evals.asr_eval --agent human         # then ask the agent about each human transcript (needs a model key)
 python3 -m evals.asr_eval --groups human --model ~/whisper-models/ggml-medium.en.bin \
-    --out results/summaries/asr-medium.json     # the same clips through another model size, kept apart
+    --out results/summaries/asr-human-medium.json   # the human takes through another model size, kept apart
 ```
 
 The transcript is printed first, with any word whisper gave less than 0.5, and the scores are typed, not
@@ -960,9 +974,9 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 - **Follow-ups measured on four conversations**, three short and one of eight turns, three runs each, on the
   clean diary. The eight-turn one was run at three budgets and showed one failure mode, fixed by announcing
   omitted turns; longer histories with several turns gone have not been tried.
-- **Speech was measured on one speaker.** Ten sentences read once by one non-native speaker, plus TTS; whisper.cpp
+- **Speech was measured on one speaker.** Ten sentences read twice by one non-native speaker, plus TTS; whisper.cpp
   `small.en` and `medium.en`. `large-v3`, other speakers, accents, real patient speech, and the dedicated speech
-  APIs were not tried, so the 20% and 15% are "these models on this speaker", not a rate. The speech
+  APIs were not tried, so the figures from 20% down to 12% are "these models on this speaker", not a rate. The speech
   path is offline and English only; it needs whisper.cpp installed, so CI checks the script and the clips but
   does not transcribe.
 - **The review is a terminal prompt with a typed name,** not authentication. A real deployment would tie sign-off to
@@ -992,10 +1006,10 @@ In order of what they would change:
    from, and that dropped turns are refused honestly. The next question is which turns to keep: a turn the
    clinician cited a claim from is worth more than one that abstained, so the recap could degrade by value rather
    than by age.
-7. **Speech: a second speaker, then confirmation.** `medium.en` took the same 10 sentences from 20.5% to 14.8%
-   and left the meaning-flipping errors in place, so the next variable is the speaker: a second reading, ideally by
-   a native speaker, and a careful second take by the same speaker, kept as separate groups rather than replacing
-   the first take. `large-v3` is a smaller question after that result. Then a speaker-confirmation step: the transcript read back before it becomes an entry, since no automatic signal
+7. **Speech: a second speaker, then confirmation.** Reading carefully and a bigger model each bought a third of
+   the errors back and together left 12% WER and two meaning flips, so the remaining variables are the speaker
+   (a native speaker, and real patient speech, which is neither read nor careful) and the microphone. `large-v3` is
+   a smaller question after that result. Then a speaker-confirmation step: the transcript read back before it becomes an entry, since no automatic signal
    found here separates the wrong words. Real-time (streaming) transcription and text-to-speech are out of scope:
    both are product features of a voice assistant, not checks on what reaches the clinician.
 

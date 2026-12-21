@@ -4,11 +4,12 @@
   python -m evals.asr_eval                     transcribe every clip, score it, write results
   python -m evals.asr_eval --agent human       also ask the agent about each transcribed entry
   python -m evals.asr_eval --model ~/whisper-models/ggml-medium.en.bin --groups human \
-                           --out results/summaries/asr-medium.json
+                           --out results/summaries/asr-human-medium.json
                                                same clips, another model size, separate file
 
 Clips are evals/audio/synthetic/<id>_<condition>.flac (macOS TTS, four conditions, see
-evals/make_asr_audio.py) and evals/audio/human/<id>.flac (a person reading the same text; not
+evals/make_asr_audio.py) and evals/audio/human/<id>.flac, or <id>_<take>.flac for a later reading
+of the same sentence, reported as its own condition "human-<take>" (a person reading the same text; not
 committed, since they are someone's voice, so only the synthetic clips can be re-run from a
 checkout. The human transcripts and scores are in results/summaries/asr.json).
 The reference for each clip is its entry's `text` in evals/asr_script.json.
@@ -306,9 +307,11 @@ def find_clips(script: dict, groups: list[str]) -> list[dict]:
                               "path": str(p.relative_to(ROOT))})
     if "human" in groups:
         for p in sorted((AUDIO / "human").glob("*.flac")):
-            id_ = p.stem.split("_")[0]
+            id_, _, take = p.stem.partition("_")
             if id_ in ids:
-                clips.append({"id": id_, "group": "human", "condition": "human",
+                # <id>.flac is the first take ("human"); <id>_b.flac a later one ("human-b")
+                cond = "human" + (f"-{take}" if take else "")
+                clips.append({"id": id_, "group": "human", "condition": cond,
                               "path": str(p.relative_to(ROOT))})
     return clips
 
@@ -380,7 +383,8 @@ def rescore(path: Path, script: dict) -> dict:
 
 def summarise(rows: list[dict]) -> dict:
     by_cond: dict[str, dict] = {}
-    for cond in CONDITIONS + ("human",):
+    conds = list(CONDITIONS) + sorted({r["condition"] for r in rows} - set(CONDITIONS))
+    for cond in conds:
         sub = [r for r in rows if r["condition"] == cond]
         if not sub:
             continue
@@ -431,7 +435,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print(f"script ok: {len(script['entries'])} entries; {len(clips)} clips: "
               + ", ".join(f"{c}={sum(1 for x in clips if x['condition'] == c)}"
-                          for c in CONDITIONS + ("human",) if any(x["condition"] == c for x in clips)))
+                          for c in dict.fromkeys([*CONDITIONS, *(x["condition"] for x in clips)])
+                          if any(x["condition"] == c for x in clips)))
         return 0
     if not clips:
         print("no clips found; run python -m evals.make_asr_audio", file=sys.stderr)
