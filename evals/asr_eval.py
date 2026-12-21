@@ -41,6 +41,8 @@ clinician as a verified claim.
 
 --rescore FILE recomputes every derived number in a results file from the stored
 transcripts and claims, so the scoring can change without paying for the run again.
+--agent-runs FILE... prints, per condition, the mean and range of the agent counts across
+several runs (the model is not deterministic; one run is one sample).
 
 Synthetic clips are TTS: spoken too well to stand in for a patient, but the same sentence
 exists in four conditions, so a lost word can be blamed on the condition or the sentence.
@@ -451,6 +453,38 @@ def rescore(path: Path, script: dict) -> dict:
 
 # ---- main ----------------------------------------------------------------------------
 
+AGENT_KEYS = ("claims_citing_entry", "tainted_claims", "critical_tainted_claims",
+              "claims_carrying_error", "claims_carrying_lost_critical")
+
+
+def agent_runs(paths: list[Path]) -> dict:
+    """{condition: {key: {"runs": [..], "mean": x, "min": a, "max": b}, "tokens": {...}}} across
+    results files that each hold one agent run (a condition missing from a file is skipped)."""
+    out: dict[str, dict] = {}
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for cond, s in data["summary"].items():
+            if "agent" not in s:
+                continue
+            slot = out.setdefault(cond, {k: [] for k in AGENT_KEYS + ("tokens",)})
+            for k in AGENT_KEYS:
+                slot[k].append(s["agent"].get(k))
+            slot["tokens"].append(sum(c["agent"]["tokens"] for c in data["clips"]
+                                      if c["condition"] == cond and c.get("agent")))
+    return {cond: {k: {"runs": v, "mean": round(sum(v) / len(v), 1), "min": min(v), "max": max(v)}
+                   for k, v in slot.items() if v and None not in v}
+            for cond, slot in out.items()}
+
+
+def print_agent_runs(table: dict) -> None:
+    for cond, keys in table.items():
+        n = len(next(iter(keys.values()))["runs"])
+        print(f"{cond}: {n} run{'s' if n != 1 else ''}")
+        for k, v in keys.items():
+            spread = f"{v['min']}" if v["min"] == v["max"] else f"{v['min']}–{v['max']}"
+            print(f"  {k:32} mean {v['mean']:>8}  range {spread:>14}  {v['runs']}")
+
+
 def summarise(rows: list[dict]) -> dict:
     by_cond: dict[str, dict] = {}
     conds = list(CONDITIONS) + sorted({r["condition"] for r in rows} - set(CONDITIONS))
@@ -489,7 +523,12 @@ def main(argv: list[str] | None = None) -> int:
                     "Pair it with --out so a second model does not overwrite the first run")
     ap.add_argument("--out", default=str(RESULTS))
     ap.add_argument("--rescore", metavar="RESULTS", help="recompute the scores in an existing results file; no whisper, no model")
+    ap.add_argument("--agent-runs", metavar="RESULTS", nargs="+",
+                    help="mean and range of the agent counts across these results files")
     args = ap.parse_args(argv)
+    if args.agent_runs:
+        print_agent_runs(agent_runs([Path(f) for f in args.agent_runs]))
+        return 0
 
     script = load_script()
     problems = validate(script)

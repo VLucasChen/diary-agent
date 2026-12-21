@@ -803,17 +803,21 @@ looks at the claim's own words: a statement *carries* an error if it contains a 
 sits where a critical phrase was lost. "Used the stick on the stairs, not on the flight" carries "flight"; "the
 last word is garbled" does not, though its quote is tainted. Carrying is still not asserting ("'No spelling' is most
 likely a typo for swelling" carries "spelling"), so it is the upper bound on what reached the reader, and the hedged
-cases are read by hand below. The first read was run twice, the second time together with the careful read, so the
-run-to-run noise is visible. Every claim counted here passed the verifier: each quote is verbatim in its transcript.
+cases are read by hand below. The model is not deterministic, so the first read was run four times and the careful
+read three (`--agent-runs` gives the mean and range); every claim counted passed the verifier, each quote verbatim
+in its transcript.
 
-| | First read, run 1 | First read, run 2 | Careful read |
-|---|---|---|---|
-| Claims citing the spoken entry | 15 | 15 | 14 |
-| Quote tainted | 11 | 11 | 10 |
-| Quote critically tainted | 4 | 5 | 4 |
-| Statement carries an introduced word | 8 | 6 | 7 |
-| Statement carries a critical one | 4 | 3 | 4 |
-| Agent cost, 10 questions | 47,483 tokens | 49,639 | 41,820 |
+| Per 10 questions, mean (range) | First read, 4 runs | Careful read, 3 runs |
+|---|---|---|
+| Claims citing the spoken entry | 15.2 (15–16) | 14.3 (14–15) |
+| Quote tainted | 11.2 (11–12) | 10.0 (10) |
+| Quote critically tainted | 4.5 (4–5) | 4.0 (4) |
+| Statement carries an introduced word | 7.0 (6–8) | 7.0 (7) |
+| Statement carries a critical one | 3.2 (3–4) | 4.0 (4) |
+| Agent cost | 49,313 tokens (47,483–50,346) | 43,260 (41,820–44,191) |
+
+Results: [`asr.json`](results/summaries/asr.json) (run 1) and `asr-human-small-agent*.json` (the other three, each
+with both readings).
 
 Run 1's four critical ones are the point of the exercise. One passed straight through as fact: *"The patient wrote
 that they used the stick on the stairs, not on the flight."* Two the model noticed and said so: it called "No spelling
@@ -825,12 +829,11 @@ the 50s" produced no date), so a transcription error more often cost the clinici
 one, in these ten. The seven non-critical taints are spelling-level: "exercise" for "exercises", "would" for
 "will", "that evening" for "by the evening".
 
-Run 2 saw the same ten transcripts and differed in one place at the quote level: this time the model quoted the
-whole of "The physical changed the exercise on the 50s, heel slides are out, step ups are in" instead of the half
-without the date, which made that claim critical. At the statement level it carried fewer introduced words (6
-against 8), by wording differently. One or two claims is the noise on these counts. The careful read is the
-finding: a third fewer word errors and three fewer clips with a lost phrase, and the same number of tainted claims,
-at both levels. The model quotes whole sentences, so one wrong word anywhere in the sentence taints the quote, and
+The runs differ by one or two claims, in where the model cuts a quote (the whole of "The physical changed the
+exercise on the 50s, heel slides are out, step ups are in", or the half without the date) and how it words a
+statement; the careful read came out identical three times. That is the noise, and the careful read's result is
+outside it: a third fewer word errors and three fewer clips with a lost phrase, and the same number of tainted
+claims at both levels. The model quotes whole sentences, so one wrong word anywhere in the sentence taints the quote, and
 eight of the ten careful transcripts still had one; and it tends to repeat the garbled word while saying it is
 garbled, which is what the statement level counts. Its four critical claims, read by hand: one is a wrong fact
 stated as fact ("glides were taken out", for heel slides); one the model read correctly through the error
@@ -839,8 +842,8 @@ one and three of four, depending on how a hedge is scored. An earlier version of
 the follow-up" as a lost "second follow-up"; the phrase check now allows one inserted token, since the meaning
 survives it.
 
-What this does and does not show: one speaker, two readings, ten sentences, two model sizes, two agent runs on
-one reading and one on the other, all `small.en`. It shows
+What this does and does not show: one speaker, two readings, ten sentences, two model sizes, three or four agent
+runs per reading, all `small.en`. It shows
 that the speech path needs its own check, and that neither the verifier, the model's confidence nor Whisper's
 confidence provides it; the transcript has to be confirmed by the person who spoke it before it becomes a source,
 which is why `--audio` now asks before adding it. It does not give an error rate for patients.
@@ -899,7 +902,7 @@ new questions. What it shows is the failure each change fixed: q1 missed on "wal
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 263 tests, no network (31 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 269 tests, no network (37 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -945,7 +948,9 @@ python3 -m evals.asr_reference --root ~/datasets/librispeech/LibriSpeech/test-cl
 
 The transcript is printed first, with any word whisper gave less than 0.5, and the speaker is asked to confirm it;
 a "no" adds nothing and exits 3 (`--accept-transcript` skips the question). The scores are typed, not transcribed.
-The diary file is not changed. whisper-cli reads wav, flac, mp3 and ogg; convert anything else first
+The diary file is not changed. The web page has the same path: record or upload, read the transcript with the
+unsure words marked, correct it, confirm, and the entry exists for that conversation
+([`web/README.md`](web/README.md)). whisper-cli reads wav, flac, mp3 and ogg; convert anything else first
 (`ffmpeg -i in.m4a -ac 1 -ar 16000 out.wav`).
 
 `agent.cli` takes `--trace` to print the same for a single question. Both take `--retriever bm25|embed|hybrid`
@@ -968,7 +973,8 @@ cd web && npm install && npm run dev:demo       # recorded answers, no server an
 ```
 
 The live version runs the FastAPI layer (`pip install -r server/requirements.txt`, then `uvicorn server.app:app`)
-beside the dev server; see [`web/README.md`](web/README.md) for both, the API and the tests.
+beside the dev server; with `DIARY_AGENT_WHISPER_MODEL` set it also takes spoken entries, transcribed on the server
+and confirmed by the speaker in the page. See [`web/README.md`](web/README.md) for both, the API and the tests.
 
 ### As an MCP server
 
@@ -1071,8 +1077,7 @@ In order of what they would change:
    together left 12% WER and two meaning flips, so the remaining variables are the speaker (a native speaker on
    the same phone, and real patient speech, which is neither read nor careful) and the microphone; the LibriSpeech
    reference stands in for the first until someone can be recorded. `large-v3` is a smaller question after that
-   result. The agent-stage counts are one or two runs each; three per reading would put a bound on the ±1 noise.
-   Real-time (streaming) transcription and text-to-speech are out of scope: both are product features of a voice
+   result. Real-time (streaming) transcription and text-to-speech are out of scope: both are product features of a voice
    assistant, not checks on what reaches the clinician.
 
 ## Contact

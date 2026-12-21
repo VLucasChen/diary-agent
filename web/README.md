@@ -32,6 +32,13 @@ line. The agent itself stays standard-library Python; only the web layer has dep
   conversation" starts over. Entries retrieved earlier in the conversation may be cited again.
 - **From earlier sessions**: decisions reviewers made on similar questions before (rejections first), shown to
   you and given to the model as notes that are not evidence.
+- **Spoken entry** (live mode, when the server has whisper.cpp): record in the browser (16 kHz WAV, written by
+  the page, no ffmpeg) or upload a wav/flac/mp3/ogg, and the server transcribes it. The transcript comes back
+  word by word with whisper's probability; words under 0.5 are marked, and the page says whisper is often sure of
+  the wrong word too, because the evaluation in the main README found that it is. You correct the text, type the
+  pain and mobility scores, pick a date the diary does not have, and confirm "this is what I said"; only then does
+  the entry exist, and only for the conversation you start next, never in the diary file. The agent can then quote
+  it like any entry, which is the point: a mis-heard word that you let through becomes a verified source.
 - **Ops** (live mode): the request log aggregated over 1 h, 24 h or 7 d with alerts; see `/api/metrics` below.
 - **Run log**: the search method, steps, tool calls with arguments and outcomes, tokens, cache share and an
   estimated cost.
@@ -50,15 +57,17 @@ cd web && npm install && npm run dev:demo           # http://localhost:5173
 # for embedding and hybrid search (the answering model can still be Claude).
 read -s "GEMINI_API_KEY?Gemini key: " && export GEMINI_API_KEY   # zsh; in bash: read -sp "Gemini key: " GEMINI_API_KEY
 pip install -r server/requirements.txt
+export DIARY_AGENT_WHISPER_MODEL=~/whisper-models/ggml-small.en.bin   # optional: spoken entries (brew install whisper.cpp)
 uvicorn server.app:app --port 8000                  # from the repository root
 cd web && npm run dev                               # proxies /api to port 8000
 ```
 
 | Endpoint | |
 |---|---|
-| `GET /api/health` | Whether a model key is set, which search methods can run, the default one |
+| `GET /api/health` | Whether a model key is set, which search methods can run, the default one, and whether speech is set up (`speech`, `speech_problem`) |
 | `GET /api/entries`, `GET /api/entries/{date}` | The diary |
-| `POST /api/ask` | `{question, judge, retriever?, session_id?}` → claims, dropped claims, attention entries, numbers, trace, cost |
+| `POST /api/ask` | `{question, judge, retriever?, session_id?, spoken_entry?}` → claims, dropped claims, attention entries, numbers, trace, cost. `spoken_entry` `{date, pain, mobility, text}` starts a conversation whose diary also has that entry (422 with `session_id`, 409 if the date exists) |
+| `POST /api/transcribe` | multipart `file` (wav/flac/mp3/ogg, 10 MB) → `{text, model, words: [{word, p}], low_confidence, threshold}`; adds nothing. 503 without whisper.cpp on the server |
 | `GET /api/metrics?window_hours=24` | Asks, errors, drop and abstention rates, flags, latency p50/p95, cost, per-retriever means, alerts |
 | `POST /api/answers/{id}/review` | `{reviewer, decisions, release}` → the signed-off report, saved under `reports/` |
 

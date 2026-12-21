@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { demoApi, physio } from "./fixtures";
 
 describe("demo api", () => {
@@ -36,5 +36,32 @@ describe("demo api", () => {
   it("saves nothing when not released", async () => {
     const r = await demoApi().review(physio.id, "Dr Lee", [], false);
     expect(r).toEqual({ released: false, report: null, path: null });
+  });
+});
+
+describe("live api, spoken entries", () => {
+  it("posts the audio as multipart and the confirmed entry with a new question", async () => {
+    const { liveApi } = await import("../../src/api");
+    const calls: { url: string; init?: RequestInit }[] = [];
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await liveApi.transcribe!(new Blob(["RIFF"], { type: "audio/wav" }), "entry.wav");
+      expect(calls[0].url).toBe("/api/transcribe");
+      const form = calls[0].init?.body as FormData;
+      expect(form).toBeInstanceOf(FormData);
+      expect((form.get("file") as File).name).toBe("entry.wav");
+
+      const spoken = { date: "2026-10-13", pain: 3, mobility: 7, text: "No swelling today." };
+      await liveApi.ask("Any swelling?", true, "bm25", undefined, spoken);
+      expect(JSON.parse(calls[1].init?.body as string)).toEqual({
+        question: "Any swelling?", judge: true, retriever: "bm25", session_id: undefined, spoken_entry: spoken,
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

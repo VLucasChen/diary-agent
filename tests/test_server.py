@@ -342,3 +342,88 @@ class RetrieverTests(_ApiCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipIf(TestClient is None, "pip install -r server/requirements.txt")
+class SpeechTests(_ApiCase):
+    """POST /api/transcribe returns the transcript for the speaker to confirm; a confirmed
+    spoken_entry is this conversation's entry and nothing else's."""
+
+    SPOKEN = "No swelling today. Walked to the shop without the stick."
+
+    def fake_transcript(self):
+        from agent.transcribe import Transcript, Word
+        return Transcript(self.SPOKEN, (Word("No", 0.9, 0, 1), Word("swelling", 0.42, 1, 2),
+                                        Word("today.", 0.95, 2, 3)), "small.en")
+
+    def test_health_says_whether_speech_is_set_up(self):
+        with mock.patch("server.app.speech_configured", return_value=None):
+            self.assertEqual(self.make().get("/api/health").json()["speech"], True)
+        with mock.patch("server.app.speech_configured", return_value="set DIARY_AGENT_WHISPER_MODEL"):
+            h = self.make().get("/api/health").json()
+            self.assertEqual((h["speech"], h["speech_problem"]), (False, "set DIARY_AGENT_WHISPER_MODEL"))
+
+    def test_transcribe_returns_words_with_probabilities_and_adds_nothing(self):
+        client = self.make()
+        with mock.patch("server.app.speech_configured", return_value=None), \
+                mock.patch("server.app.transcribe", return_value=self.fake_transcript()) as t:
+            r = client.post("/api/transcribe", files={"file": ("entry.wav", b"RIFF....WAVEfmt ", "audio/wav")})
+        self.assertEqual(r.status_code, 200, r.text)
+        body = r.json()
+        self.assertEqual(body["text"], self.SPOKEN)
+        self.assertEqual(body["low_confidence"], ["swelling"])
+        self.assertEqual(body["words"][1], {"word": "swelling", "p": 0.42})
+        self.assertEqual(body["threshold"], 0.5)
+        self.assertEqual(Path(t.call_args.args[0]).suffix, ".wav")   # whisper-cli goes by the extension
+        self.assertEqual(len(client.get("/api/entries").json()), len(load_diary(DIARY).entries), "transcribing adds no entry")
+
+    def test_transcribe_without_whisper_is_503_and_bad_uploads_are_refused(self):
+        client = self.make()
+        with mock.patch("server.app.speech_configured", return_value="whisper-cli not on PATH"):
+            r = client.post("/api/transcribe", files={"file": ("a.wav", b"x", "audio/wav")})
+        self.assertEqual(r.status_code, 503)
+        self.assertIn("whisper-cli not on PATH", r.json()["detail"])
+        with mock.patch("server.app.speech_configured", return_value=None), \
+                mock.patch("server.app.transcribe", side_effect=AssertionError("must not run")):
+            self.assertEqual(client.post("/api/transcribe", files={"file": ("a.webm", b"x", "audio/webm")}).status_code, 415)
+            self.assertEqual(client.post("/api/transcribe", files={"file": ("a.wav", b"", "audio/wav")}).status_code, 422)
+            with mock.patch("server.app.MAX_AUDIO_BYTES", 4):
+                self.assertEqual(client.post("/api/transcribe", files={"file": ("a.wav", b"12345", "audio/wav")}).status_code, 413)
+
+    def test_transcription_failure_is_422(self):
+        from agent.transcribe import TranscribeError
+        with mock.patch("server.app.speech_configured", return_value=None), \
+                mock.patch("server.app.transcribe", side_effect=TranscribeError("whisper-cli exited 3")):
+            r = self.make().post("/api/transcribe", files={"file": ("a.wav", b"x", "audio/wav")})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("exited 3", r.json()["detail"])
+
+    def spoken(self, date="2026-10-13"):
+        return {"date": date, "pain": 3, "mobility": 7, "text": self.SPOKEN}
+
+    def test_spoken_entry_is_citable_in_its_conversation_only(self):
+        claim = {"statement": "No swelling that day.", "citations": [{"date": "2026-10-13", "quote": "No swelling today."}]}
+        turn = [tool_reply(("search_entries", {"query": "swelling shop stick"})),
+                tool_reply(("submit_answer", {"claims": [copy.deepcopy(claim)], "note": "n"})),
+                tool_reply(("record_verdict", {"verdict": "supported", "reason": "r"}))]
+        client = self.make(turn + turn)
+        body = self.ask(client, spoken_entry=self.spoken())
+        self.assertEqual([c["citations"] for c in body["claims"]], [[{"date": "2026-10-13", "quote": "No swelling today."}]])
+        self.assertEqual(len(client.get("/api/entries").json()), len(load_diary(DIARY).entries),
+                         "the diary on disk and for others is unchanged")
+        self.assertEqual(client.get("/api/entries/2026-10-13").status_code, 404)
+        # A new conversation without the entry cannot cite it: the same claim is dropped by code.
+        other = self.ask(client)
+        self.assertEqual(other["claims"], [])
+        self.assertEqual(len(other["dropped"]), 1)
+
+    def test_spoken_entry_follows_the_rules(self):
+        client = self.make(answer_replies([GOOD], ["supported"]))
+        first = self.ask(client)
+        r = client.post("/api/ask", json={"question": "q", "session_id": first["session"]["id"],
+                                          "spoken_entry": self.spoken()})
+        self.assertEqual(r.status_code, 422, "a spoken entry starts a conversation, it cannot join one")
+        r = client.post("/api/ask", json={"question": "q", "spoken_entry": self.spoken("2026-09-20")})
+        self.assertEqual(r.status_code, 409, "the diary already has that day")
+        for bad in ({**self.spoken(), "pain": 11}, {**self.spoken(), "date": "13/10/2026"}, {**self.spoken(), "text": ""}):
+            self.assertEqual(client.post("/api/ask", json={"question": "q", "spoken_entry": bad}).status_code, 422, bad)

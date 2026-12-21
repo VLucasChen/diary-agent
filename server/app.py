@@ -19,12 +19,20 @@ claims the server produced, not whatever a browser sends back. A restart forgets
 Follow-up questions: POST /api/ask with the session_id an earlier answer returned continues
 that conversation (agent.session): the model sees a recap of the earlier turns and may cite
 entries retrieved earlier in the session. Each turn is still its own answer to sign off.
+
+Spoken entries: POST /api/transcribe takes an audio file and returns whisper.cpp's transcript
+with a probability per word; it adds nothing. The client shows that to the speaker to confirm
+or correct, then sends the confirmed text as spoken_entry with a new question, and the
+conversation's diary has that entry for its turns. Only that conversation: the diary on disk
+and other conversations do not see it, the same as --audio on the command line. Needs
+whisper.cpp and DIARY_AGENT_WHISPER_MODEL on the server; /api/health says whether it has them.
 """
 from __future__ import annotations
 
 import copy
 import json
 import os
+import tempfile
 import time
 import threading
 import uuid
@@ -33,17 +41,18 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Callable, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from agent.agent import Result, run_agent
-from agent.corpus import Diary, load_diary
+from agent.corpus import Diary, Entry, load_diary
 from agent.embeddings import Embedder, EmbeddingError, live_embedder
 from agent.llm import LLM, LLMError, estimate_cost, make_llm
 from agent.memory import MemoryStore
 from agent.review import APPROVE, REJECT, review
 from agent.session import DEFAULT_BUDGET, Session
+from agent.transcribe import TranscribeError, configured as speech_configured, transcribe
 from .monitor import RequestLog, metrics as metrics_for
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,7 +60,18 @@ DEFAULT_DIARY = ROOT / "data" / "synthetic_diary.json"
 DEFAULT_REPORTS = ROOT / "reports"
 MAX_KEPT_ANSWERS = 100
 MAX_SESSIONS = 50
+MAX_AUDIO_BYTES = 10 * 1024 * 1024
+AUDIO_SUFFIXES = (".wav", ".flac", ".mp3", ".ogg")
+LOW_CONFIDENCE = 0.5   # as agent/cli.py: words under this are pointed out, never removed
 Retriever = Literal["bm25", "embed", "hybrid"]
+
+
+class SpokenEntry(BaseModel):
+    """A transcribed entry the speaker has confirmed, for this conversation only."""
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    pain: int = Field(ge=0, le=10)
+    mobility: int = Field(ge=0, le=10)
+    text: str = Field(min_length=1, max_length=2000)
 
 
 class AskRequest(BaseModel):
@@ -60,6 +80,7 @@ class AskRequest(BaseModel):
     retriever: Retriever | None = None   # None: the server's default (see /api/health)
     session_id: str | None = None        # continue an earlier conversation
     max_steps: int = Field(default=8, ge=1, le=12)
+    spoken_entry: SpokenEntry | None = None   # only with a new conversation
 
 
 class Decision(BaseModel):
@@ -152,11 +173,13 @@ def create_app(diary: Diary | None = None,
         except LLMError as exc:
             live, problem = False, str(exc)
         embed_ok, embed_problem = can_embed()
+        speech_problem = speech_configured()
         return {"ok": True, "live": live, "problem": problem,
                 "patient_id": diary.patient_id, "entries": len(diary.entries),
                 "retrievers": {"bm25": True, "embed": embed_ok, "hybrid": embed_ok},
                 "retriever_problem": embed_problem,
-                "default_retriever": default_retriever()}
+                "default_retriever": default_retriever(),
+                "speech": speech_problem is None, "speech_problem": speech_problem}
 
     @app.get("/api/entries")
     def list_entries() -> list[dict]:
@@ -172,6 +195,33 @@ def create_app(diary: Diary | None = None,
     def get_metrics(window_hours: float = 24.0) -> dict:
         """Rates, latency, cost and alerts over the request log for the last window_hours."""
         return metrics_for(log, max(0.01, min(window_hours, 24 * 365)))
+
+    @app.post("/api/transcribe")
+    def transcribe_audio(file: UploadFile) -> dict:
+        """whisper.cpp on one uploaded file. Returns the transcript and each word's probability;
+        the client shows it to the speaker, who confirms or corrects it before it is used."""
+        problem = speech_configured()
+        if problem:
+            raise HTTPException(503, f"transcription is not set up on this server: {problem}")
+        suffix = Path(file.filename or "").suffix.lower()
+        if suffix not in AUDIO_SUFFIXES:
+            raise HTTPException(415, f"send one of {', '.join(AUDIO_SUFFIXES)}; got {suffix or 'no extension'}")
+        data = file.file.read(MAX_AUDIO_BYTES + 1)
+        if len(data) > MAX_AUDIO_BYTES:
+            raise HTTPException(413, f"audio over {MAX_AUDIO_BYTES // (1024 * 1024)} MB")
+        if not data:
+            raise HTTPException(422, "empty file")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"upload{suffix}"
+            path.write_bytes(data)
+            try:
+                t = transcribe(path)
+            except TranscribeError as exc:
+                raise HTTPException(422, f"could not transcribe: {exc}") from exc
+        return {"text": t.text, "model": t.model,
+                "words": [{"word": w.text, "p": round(w.p, 3)} for w in t.words],
+                "low_confidence": [w.text for w in t.low_confidence(LOW_CONFIDENCE)],
+                "threshold": LOW_CONFIDENCE}
 
     def fail(question: str, status: int, detail: str, t0: float) -> HTTPException:
         log.error(question, status, detail, time.perf_counter() - t0)
@@ -194,6 +244,8 @@ def create_app(diary: Diary | None = None,
                 raise fail(req.question, 503, str(exc), t0) from exc
         with lock:
             if req.session_id is not None:
+                if req.spoken_entry is not None:
+                    raise fail(req.question, 422, "a spoken entry starts a new conversation; do not send session_id with it", t0)
                 session = sessions.get(req.session_id)
                 if session is None:
                     raise fail(req.question, 404, "unknown session id (the server may have restarted)", t0)
@@ -202,7 +254,15 @@ def create_app(diary: Diary | None = None,
                 session_id = req.session_id
                 sessions.move_to_end(session_id)
             else:
-                session = Session(diary, llm, max_steps=req.max_steps, retriever=retriever, embedder=emb,
+                conversation_diary = diary
+                if req.spoken_entry is not None:
+                    se = req.spoken_entry
+                    if se.date in entries:
+                        raise fail(req.question, 409, f"the diary already has an entry for {se.date}", t0)
+                    # This conversation's diary only: the file and other conversations are unchanged.
+                    conversation_diary = Diary(diary.patient_id,
+                                               diary.entries + (Entry(se.date, se.pain, se.mobility, se.text),))
+                session = Session(conversation_diary, llm, max_steps=req.max_steps, retriever=retriever, embedder=emb,
                                   judge=llm if req.judge else None, budget=DEFAULT_BUDGET,
                                   memory_notes=memory.recall(req.question, diary.patient_id))
                 session_id = uuid.uuid4().hex[:12]

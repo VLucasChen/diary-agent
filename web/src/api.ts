@@ -2,14 +2,17 @@
 // bundled into the page (the demo, which needs no server and no API key). Components
 // only see Api, so they do not know which one they are talking to.
 
-import type { Answer, Decision, Entry, Health, Metrics, Report, Retriever, ReviewResponse } from "./types";
+import type { Answer, Decision, Entry, Health, Metrics, Report, Retriever, ReviewResponse, SpokenEntry, Transcript } from "./types";
 
 export interface Api {
   mode: "live" | "demo";
   health(): Promise<Health>;
   // retriever undefined: the server picks its default. sessionId: continue that conversation.
-  ask(question: string, judge: boolean, retriever?: Retriever, sessionId?: string): Promise<Answer>;
+  // spokenEntry: start a conversation whose diary also has this confirmed spoken entry.
+  ask(question: string, judge: boolean, retriever?: Retriever, sessionId?: string, spokenEntry?: SpokenEntry): Promise<Answer>;
   entries(): Promise<Entry[]>;
+  // Live only: whisper.cpp on the server. The speaker confirms the result before it is used.
+  transcribe?(file: Blob, filename: string): Promise<Transcript>;
   review(answerId: string, reviewer: string, decisions: Decision[], release: boolean): Promise<ReviewResponse>;
   // Live only: the request log aggregated over the last windowHours.
   metrics?(windowHours: number): Promise<Metrics>;
@@ -50,9 +53,14 @@ const post = (body: unknown): RequestInit => ({
 export const liveApi: Api = {
   mode: "live",
   health: () => call<Health>("/api/health"),
-  ask: (question, judge, retriever, sessionId) =>
-    call<Answer>("/api/ask", post({ question, judge, retriever, session_id: sessionId })),
+  ask: (question, judge, retriever, sessionId, spokenEntry) =>
+    call<Answer>("/api/ask", post({ question, judge, retriever, session_id: sessionId, spoken_entry: spokenEntry })),
   entries: () => call<Entry[]>("/api/entries"),
+  transcribe: (file, filename) => {
+    const form = new FormData();
+    form.append("file", file, filename);
+    return call<Transcript>("/api/transcribe", { method: "POST", body: form });
+  },
   review: (answerId, reviewer, decisions, release) =>
     call<ReviewResponse>(`/api/answers/${encodeURIComponent(answerId)}/review`, post({ reviewer, decisions, release })),
   metrics: (windowHours) => call<Metrics>(`/api/metrics?window_hours=${windowHours}`),
@@ -79,6 +87,8 @@ export function makeDemoApi(data: DemoData, diary: { patient_id: string; entries
       retrievers: { bm25: true, embed: false, hybrid: false },
       retriever_problem: "The demo was recorded with BM25 search. Run the server with GEMINI_API_KEY for the others.",
       default_retriever: "bm25",
+      speech: false,
+      speech_problem: "Spoken entries need the server (whisper.cpp runs there).",
     }),
     ask: async (question, judge) => {
       const found = byQuestion.get(question.trim().toLowerCase());

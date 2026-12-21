@@ -105,6 +105,23 @@ button:disabled { cursor: not-allowed; opacity: 0.4; }
 .chip:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .fineprint { font-size: 0.8rem; color: var(--muted); margin: 0.8rem 0 0; max-width: 720px; }
 .fineprint.warn { color: var(--flag); }
+.speech-toggle { margin-top: 0.6rem; }
+.speech { margin-top: 0.7rem; padding: 0.8rem 1rem; border: 1px dashed var(--rule); border-radius: 14px; background: var(--sheet); }
+.speech-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.3rem 0; }
+.speech-row label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--ink-2); }
+.speech-row input[type="number"] { width: 3.2rem; }
+.speech-row input { border: 1px solid var(--rule); border-radius: 8px; padding: 0.2rem 0.4rem; background: var(--paper); font: inherit; font-size: 0.85rem; }
+.speech-row input[aria-invalid="true"] { border-color: var(--alert); }
+.chip.recording { border-color: var(--alert); color: var(--alert); }
+.chip.file { cursor: pointer; }
+.chip.file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.transcript { margin-top: 0.6rem; }
+.transcript-words { font-family: var(--serif); font-size: 1.05rem; line-height: 1.5; margin: 0.2rem 0; }
+.lowconf { background: var(--flag-soft); border-bottom: 2px solid var(--flag); }
+.transcript textarea { width: 100%; border: 1px solid var(--rule); border-radius: 10px; padding: 0.5rem 0.7rem; font: inherit; font-size: 0.95rem; background: var(--paper); margin-top: 0.3rem; }
+.speech-confirmed { margin: 0.7rem 0 0; font-size: 0.85rem; color: var(--ink-2); }
+.speech-confirmed p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0; }
+.speech-confirmed q { display: block; font-family: var(--serif); font-size: 1rem; margin-top: 0.2rem; }
 .working { display: flex; align-items: center; gap: 0.6rem; color: var(--ink-2); font-family: var(--serif); font-style: italic; }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite alternate; }
 @keyframes pulse { from { opacity: 0.25; } to { opacity: 1; } }

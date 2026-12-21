@@ -69,6 +69,15 @@ def _config(model: str | None, binary: str | None) -> tuple[str, str]:
     return model, binary
 
 
+def configured(model: str | None = None, binary: str | None = None) -> str | None:
+    """None if transcription can run here, else what is missing (for a health check)."""
+    try:
+        _config(model, binary)
+        return None
+    except TranscribeError as exc:
+        return str(exc)
+
+
 def words_from_tokens(tokens: list[dict]) -> list[Word]:
     """Group whisper's sub-word tokens into words.
 

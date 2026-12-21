@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Api } from "./api";
-import type { Answer, Decision, DecisionKind, Entry, Health, Retriever, ReviewResponse } from "./types";
+import type { Answer, Decision, DecisionKind, Entry, Health, Retriever, ReviewResponse, SpokenEntry } from "./types";
 import AskForm from "./components/AskForm";
 import AttentionPanel from "./components/AttentionPanel";
 import ClaimCard from "./components/ClaimCard";
@@ -11,6 +11,7 @@ import NumbersPanel from "./components/NumbersPanel";
 import SignOff from "./components/SignOff";
 import TracePanel from "./components/TracePanel";
 import OpsPanel from "./components/OpsPanel";
+import SpeechEntry from "./components/SpeechEntry";
 
 const fmtDay = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
@@ -31,8 +32,14 @@ export default function App({ api }: { api: Api }) {
   const [tab, setTab] = useState<"evidence" | "run">("evidence");
   const [glance, setGlance] = useState<string | null>(null);
   const [ops, setOps] = useState(false);
-  const glanceEntry = entries.find((e) => e.date === glance);
-  const focusEntry = entries.find((e) => e.date === focus?.date);
+  // A confirmed spoken entry belongs to the next conversation; the diary file never has it.
+  const [spoken, setSpoken] = useState<SpokenEntry | null>(null);
+  const shownEntries = useMemo<Entry[]>(
+    () => (spoken ? [...entries, spoken].sort((a, b) => a.date.localeCompare(b.date)) : entries),
+    [entries, spoken],
+  );
+  const glanceEntry = shownEntries.find((e) => e.date === glance);
+  const focusEntry = shownEntries.find((e) => e.date === focus?.date);
 
   useEffect(() => {
     api.health().then(setHealth, (e: Error) => setError(e.message));
@@ -67,6 +74,7 @@ export default function App({ api }: { api: Api }) {
     setSignedOff(null);
     setFocus(null);
     setError(null);
+    setSpoken(null);
   }
 
   async function ask(question: string, judge: boolean, retriever?: Retriever) {
@@ -77,7 +85,7 @@ export default function App({ api }: { api: Api }) {
     const previous = answer;
     setAnswer(null);
     try {
-      const a = await api.ask(question, judge, retriever, sessionId);
+      const a = await api.ask(question, judge, retriever, sessionId, sessionId ? undefined : (spoken ?? undefined));
       // A follow-up keeps the earlier turns above it; a fresh question starts over.
       setEarlier(a.session && previous?.session?.id === a.session.id ? [...earlier, previous] : []);
       setAnswer(a);
@@ -110,8 +118,8 @@ export default function App({ api }: { api: Api }) {
     }
   }
 
-  const first = entries[0]?.date;
-  const last = entries[entries.length - 1]?.date;
+  const first = shownEntries[0]?.date;
+  const last = shownEntries[shownEntries.length - 1]?.date;
   const locked = signedOff?.released === true;
 
   return (
@@ -126,7 +134,7 @@ export default function App({ api }: { api: Api }) {
           </h1>
         </div>
         <p className="meta">
-          {health ? health.patient_id : "…"} · {entries.length} entries
+          {health ? health.patient_id : "…"} · {shownEntries.length} entries
           {first && last && ` · ${fmtDay(first)} – ${fmtDay(last)}`}
         </p>
         {api.metrics && (
@@ -158,6 +166,18 @@ export default function App({ api }: { api: Api }) {
           onAsk={ask}
           onNewConversation={newConversation}
         />
+        {api.transcribe && health && (
+          <SpeechEntry
+            transcribe={api.transcribe}
+            available={health.speech}
+            problem={health.speech_problem}
+            takenDates={entries.map((e) => e.date)}
+            confirmed={spoken}
+            disabled={loading || !!sessionId}
+            onConfirm={setSpoken}
+            onClear={() => setSpoken(null)}
+          />
+        )}
         {api.mode === "demo" && (
           <p className="fineprint" role="note" title={api.sourceNote}>
             Demo · scripted answers · nothing is saved
@@ -173,7 +193,7 @@ export default function App({ api }: { api: Api }) {
         <aside className="preview-card" aria-label="The diary at a glance">
           <p className="eyebrow">The diary at a glance</p>
           <DiaryTimeline
-            entries={entries}
+            entries={shownEntries}
             cited={new Map()}
             attention={new Set()}
             ranges={[]}
@@ -312,7 +332,7 @@ export default function App({ api }: { api: Api }) {
             {tab === "evidence" ? (
               <div role="tabpanel" aria-label="Evidence">
                 <DiaryTimeline
-                  entries={entries}
+                  entries={shownEntries}
                   cited={cited}
                   attention={new Set(answer.attention.map((a) => a.date))}
                   ranges={ranges}

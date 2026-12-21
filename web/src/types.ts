@@ -172,4 +172,24 @@ export interface Health {
   retrievers: Record<Retriever, boolean>; // embedding and hybrid need GEMINI_API_KEY
   retriever_problem: string | null;
   default_retriever: Retriever;
+  speech: boolean; // whisper.cpp and a model on the server
+  speech_problem: string | null;
+}
+
+// POST /api/transcribe: what whisper heard, with its probability per word. Nothing is added
+// until the speaker confirms it as a SpokenEntry.
+export interface Transcript {
+  text: string;
+  model: string;
+  words: { word: string; p: number }[];
+  low_confidence: string[]; // words with p below threshold, pointed out, never removed
+  threshold: number;
+}
+
+// A confirmed spoken entry, sent with a new question; the conversation's diary has it.
+export interface SpokenEntry {
+  date: string;
+  pain: number;
+  mobility: number;
+  text: string;
 }
