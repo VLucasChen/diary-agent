@@ -78,5 +78,8 @@ Each file holds the run's summary block, a compact row per question and the SHA-
 | `v1-retriever-hybrid-run1` | First diary, retriever comparison with the current code, judge off: hybrid run 1 (2026-12-21) | claude-sonnet-5-5 | hybrid | 9 | 1.0 | 1.0 |  | 62,619 | 0.083 |
 | `v1-retriever-hybrid-run2` | First diary, retriever comparison with the current code, judge off: hybrid run 2 (2026-12-21) | claude-sonnet-5-5 | hybrid | 9 | 1.0 | 1.0 |  | 64,250 | 0.0727 |
 | `v1-retriever-hybrid-run3` | First diary, retriever comparison with the current code, judge off: hybrid run 3 (2026-12-21) | claude-sonnet-5-5 | hybrid | 9 | 1.0 | 1.0 |  | 64,011 | 0.0619 |
+| `v2-repair-bm25-run1` | Harder diary, judge on, BM25, with the repair turn for code-checked claims: run 1 (2026-12-21) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 100,811 | 0.1196 |
+| `v2-repair-bm25-run2` | Harder diary, judge on, BM25, with the repair turn for code-checked claims: run 2 (2026-12-21) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 90,680 | 0.0921 |
+| `v2-repair-bm25-run3` | Harder diary, judge on, BM25, with the repair turn for code-checked claims: run 3 (2026-12-21) | claude-sonnet-5-5 | bm25 | 14 | 1.0 | 1.0 | 0 | 88,809 | 0.0878 |
 | `v1-judge-cases-28-run2` | Judge on 28 labelled claims, repeat run 2 (2026-12-21) | claude-sonnet-5-5 |  | 28 |  |  |  |  |  |
 | `v1-judge-cases-28-run3` | Judge on 28 labelled claims, repeat run 3 (2026-12-21) | claude-sonnet-5-5 |  | 28 |  |  |  |  |  |

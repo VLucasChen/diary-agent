@@ -98,7 +98,7 @@ def score(q: dict, result, seconds: float, model: str = "") -> dict:
     if q.get("expect_metrics"):
         row["metrics_returned"] = bool(result.metrics)
     if result.repair:
-        row["repair"] = {k: result.repair[k] for k in ("asked", "fixed", "steps", "outcome")}
+        row["repair"] = result.repair   # asked, fixed, steps, outcome, the originals and each revision's outcome
     row["code_flagged"] = [{"dates": claim_dates(c), "statement": c["statement"],
                             "reason": c["code_check"]["reason"]} for c in result.claims if "code_check" in c]
     if any("judge" in c for c in result.claims):

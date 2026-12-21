@@ -241,6 +241,7 @@ flowchart LR
 | Harder diary (v2), agent | 14 questions: citation precision 1.0 with every retriever; gold recall BM25 0.955, others 1.0 |
 | Speech input (whisper.cpp) | WER 1.6–3.5% on 40 synthetic clips; one non-native speaker, 10 sentences: 20.5% first read with `small.en`, 11.9% careful read with `medium.en`; 7 and 2 of the 10 lost a meaning-bearing phrase. Native-speaker reference, 100 LibriSpeech utterances on the same machine: 3.0% and 2.5% |
 | Transcription errors reaching the answer | 11 of 15 verified claims quoted an error; 4 quoted a lost negation, number or side |
+| Repair turn for code-checked claims | Harder diary, 3 runs: 5 claims sent back, 5 fixed in one step each by citing the second entry, about 3,500 tokens apiece; 0 code marks and 0 judge flags left |
 
 Method, runs and caveats for each row, one section per run, are in
 [`docs/evaluation.md`](docs/evaluation.md):
@@ -258,6 +259,7 @@ Method, runs and caveats for each row, one section per run, are in
 - [Does memory change the answer? (2026-12-15)](docs/evaluation.md#does-memory-change-the-answer-2026-12-15)
 - [Speech input: what transcription does to a diary entry (2026-12-21)](docs/evaluation.md#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)
 - [The retriever comparison and the judge cases, three runs each (2026-12-21)](docs/evaluation.md#the-retriever-comparison-and-the-judge-cases-three-runs-each-2026-12-21)
+- [The repair turn, live (2026-12-21)](docs/evaluation.md#the-repair-turn-live-2026-12-21)
 - [Retrieval only, no model](docs/evaluation.md#retrieval-only-no-model)
 
 
@@ -385,8 +387,10 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 - **The judge's labelled cases were written by the person who built it,** and the first live run inside the agent
   showed what that misses. 28 cases and one model, three runs; a perfect score means no failure was seen on them,
   not that the judge has none.
-- **The repair turn has not run live.** It is exercised by tests with a scripted model; how often a real model
-  fixes the claim rather than resubmitting it, and what the extra steps cost, is unmeasured until the next runs.
+- **The repair turn has fixed only the easy case.** In three live runs every claim sent back was one the model
+  could fix from entries it had already read, and it did, five of five. A claim that names a date it never
+  retrieved, a model that resubmits unchanged, and the turn under embeddings or the hybrid have been exercised
+  only by the tests.
 - **The "first" and "only" check has run live only on claims that were right.** On the harder diary it checked the
   v09 claims in three runs and flagged none, correctly, and in 36 later runs it flagged none of 72 such claims,
   all of which were right; it has not yet been seen catching a wrong "first". Its word
@@ -428,10 +432,10 @@ In order of what they would change:
 
 1. **Judge cases from someone else.** Claims labelled by a person who did not build the judge, including claims
    drawn from real agent output, which is where its one design bug was found.
-2. **Measure the repair turn.** Claims the code checks drop or mark (12 marks and 1 drop in 168 stored claims, one
-   drop in the nine 2026-12-21 runs) now get one model turn to cite the entry or reword, verified again. It is
-   tested offline and has not run live: the next runs on the harder diary report claims offered, fixed, still
-   marked, and the tokens the turn added.
+2. **The repair turn on the hard cases.** Three live runs fixed five of five code-marked claims by adding the
+   citation the model already had. Not yet seen live: a claim dropped for naming a date the model never retrieved
+   (the turn allows a search first), and a revision that fails again. Plant such cases, as the harder diary planted
+   its traps, and measure them.
 3. **Repeat what was run once.** The multi-citation runs on both diaries, the retriever comparison and the judge's
    labelled cases have been run three times each; the caching comparison, the over-searching rule (before and
    after) and the single-citation runs on the harder diary were done once. Every run gets a committed summary.

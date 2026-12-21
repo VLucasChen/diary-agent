@@ -82,6 +82,9 @@ for _r in ("bm25", "embed", "hybrid"):
     for _i in (1, 2, 3):
         MANIFEST[f"v1-retriever-{_r}-run{_i}"] = (
             f"v1_cmp_{_r}_run{_i}.json", f"First diary, retriever comparison with the current code, judge off: {_r} run {_i} (2026-12-21)")
+for _i in (1, 2, 3):
+    MANIFEST[f"v2-repair-bm25-run{_i}"] = (
+        f"v2_repair_run{_i}.json", f"Harder diary, judge on, BM25, with the repair turn for code-checked claims: run {_i} (2026-12-21)")
 for _i in (2, 3):
     MANIFEST[f"v1-judge-cases-28-run{_i}"] = (
         f"judge_run{_i}.json", f"Judge on 28 labelled claims, repeat run {_i} (2026-12-21)")

@@ -17,6 +17,7 @@ run are in [`results/summaries/`](../results/summaries/); the scripts are under 
 - [Does memory change the answer? (2026-12-15)](#does-memory-change-the-answer-2026-12-15)
 - [Speech input: what transcription does to a diary entry (2026-12-21)](#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)
 - [The retriever comparison and the judge cases, three runs each (2026-12-21)](#the-retriever-comparison-and-the-judge-cases-three-runs-each-2026-12-21)
+- [The repair turn, live (2026-12-21)](#the-repair-turn-live-2026-12-21)
 - [Retrieval only, no model](#retrieval-only-no-model)
 
 ### End to end, live model
@@ -682,6 +683,41 @@ written to do, and the user got no answer. That is the cost of the check, seen o
 and `run3`: 14/14 wrong claims caught and 0/14 false alarms in both, the same as on 2026-12-11, at 27,520 and
 27,529 tokens against 25,216. Three runs on 28 hand-written cases say the judge is consistent on these cases; they
 do not say more about the cases it has not seen than the first run did.
+
+### The repair turn, live (2026-12-21)
+
+`python3 -m evals.run_evals --judge --diary data/synthetic_diary_v2.json --questions evals/questions_v2.json`,
+three times, BM25, `claude-sonnet-5-5`, with the repair turn on (its default): a claim the code checks drop for
+naming an uncited date, or mark for a relation word with one citation, goes back to the model once, for at most
+two steps, to cite the entry it relied on or reword; the revision is verified again and replaces the original
+only if it passes. Files `results/v2_repair_run<n>.json`, summaries `v2-repair-bm25-*`. Tokens are the agent's,
+as in every table here; the judge's are separate.
+
+| Run | Precision · recall · abstentions | Claims sent back | Fixed | Repair steps | Tokens in repair | Agent tokens (without repair) | Code marks left | Judge flags |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1.0 · 1.0 · 2/2 | 3 (v01, v03, v09) | 3 | 1 each | 10,597 | 100,811 (90,214) | 0 | 0 |
+| 2 | 1.0 · 1.0 · 2/2 | 1 (v03) | 1 | 1 | 3,542 | 90,680 (87,138) | 0 | 0 |
+| 3 | 1.0 · 1.0 · 2/2 | 1 (v03) | 1 | 1 | 3,534 | 88,809 (85,275) | 0 | 0 |
+
+- **Five of five fixed, each in one step, by citing the second entry.** All five were relation marks, the familiar
+  shapes: "the GP switched them from codeine to ibuprofen" citing 09-11 alone (v01), "after the patient reported
+  codeine side effects ... switched" citing 09-06 alone (v03, in all three runs), "repeated the crutch-free shop
+  walk on 2026-10-08, after first doing it on 2026-10-03" citing one of the two (v09). In every case the model
+  had already retrieved the other entry, so it resubmitted the claim with both citations and no search; the
+  revision passed the verifier, carried no mark, and the judge passed it. No claim was dropped for naming an
+  uncited date in these runs, so that path has still only been seen offline.
+- **What it cost: 3,500 to 3,900 tokens per repaired claim**, about 4% of a run with one repair and 12% with
+  three. Without the repair steps the three runs are 85,275 to 90,214 agent tokens, against 81,919 to 85,704 in
+  the nine runs with the checks on and no repair (above); the difference is within the spread one more search
+  makes, and the judge now reads two-citation claims, which is where part of it goes.
+- **The marks are gone, and so are the judge's flags.** The nine earlier runs left 1 to 3 code marks and 0 to 1
+  judge flags per BM25 run; these three leave none. A mark was a claim the clinician had to read with suspicion;
+  the same claim now shows the entry it leaned on. That is the trade the repair makes: a few thousand tokens for
+  a citation instead of a warning.
+- **Three runs, one retriever, one model, and the easy case.** Every claim sent back was one the model could fix
+  from what it had already read. A claim that names a date it never retrieved, or a model that resubmits
+  unchanged, has been exercised only by the tests; with embeddings and the hybrid the marks were already rare
+  (0 to 1 per run), so there is less for the turn to do there.
 
 ### Retrieval only, no model
 
