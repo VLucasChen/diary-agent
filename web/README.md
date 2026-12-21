@@ -96,7 +96,7 @@ file it only checks for shape, since it cannot be regenerated.
 ```bash
 python -m unittest tests.test_server   # API: 37 tests (skipped if FastAPI is not installed)
 cd web && npm test                     # components and page flow: Vitest + Testing Library
-npm run test:e2e                       # Playwright on the demo build, in Chromium
+npm run test:e2e                       # Playwright, Chromium: the demo build, and the live page with /api played by the test (the speech path)
 ```
 
 ## Limits

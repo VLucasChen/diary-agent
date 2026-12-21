@@ -75,5 +75,5 @@ jobs:
         run: npm test
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: End-to-end tests on the demo build (Playwright)
+      - name: End-to-end tests, demo build and live page (Playwright)
         run: npm run test:e2e
