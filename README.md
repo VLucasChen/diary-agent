@@ -222,7 +222,7 @@ flowchart LR
 - **Measure retrieval apart from the model.** A retrieval-only evaluation separates "the search never found it" from
   "the model ignored it", and costs nothing to run.
 - **No framework, no dependencies.** The tool-use protocol, the two API formats and the translation between them are
-  visible in about 2,000 lines of standard-library Python, MCP server, sessions and memory included. The optional web layer (`server/`,
+  visible in about 2,300 lines of standard-library Python, MCP server, sessions and memory included. The optional web layer (`server/`,
   `web/`) has its own dependencies; the agent package does not.
 
 ## Evaluation
@@ -391,7 +391,7 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   v09 claims in three runs and flagged none, correctly, and in 36 later runs it flagged none of 72 such claims,
   all of which were right; it has not yet been seen catching a wrong "first". Its word
   list is matched loosely, so some claims get an extra call they do not need. The labelled-case numbers and the
-  first diary's agent numbers are from before it.
+  first diary's runs 1 to 5 are from before it.
 - **The agent still searches with BM25 by default.** Over three runs each of 9 questions, embeddings used a quarter
   fewer tool calls and 8% fewer tokens, the hybrid 4% more tokens, every answer correct in eight of nine runs. BM25
   needs no key and no network, and a saving that small does not show either alternative is worth that dependency yet.
@@ -401,12 +401,14 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   text, and a judge that ignored an instruction, so treat the adapter as working, not as measured.
 - **Monitoring of a service nobody runs yet.** The request log, metrics and alerts work on the local server and
   are tested, but there is no deployment and so no traffic; the thresholds come from the evaluation runs.
-- **Memory measured on two cases.** Five runs per arm showed the rejected inference and the rejected style
-  disappearing (4/5 and 5/5 → 0/5); two cases, one model, the same question wording as the recorded review. A
-  wrong rejection steering the model wrong has not been tested.
-- **Follow-ups measured on four conversations**, three short and one of eight turns, three runs each, on the
-  clean diary. The eight-turn one was run at three budgets and showed one failure mode, fixed by announcing
-  omitted turns; longer histories with several turns gone have not been tried.
+- **Memory measured on four cases.** Five runs per arm showed the rejected inference and the rejected style
+  disappearing (4/5 and 5/5 → 0/5), and two wrong rejections that contradict the diary left the true claim in
+  place (5/5 → 5/5); one model, and the same question wording as the recorded review, so recall by word overlap
+  always found the note. A reworded question has not been tried.
+- **Follow-ups measured on five conversations**, three short, one of eight turns and one of fourteen, three runs
+  each, on the clean diary. The eight-turn one was run at three budgets and showed one failure mode, fixed by
+  announcing omitted turns; the fourteen-turn one, with three turns dropped at the smaller budget, was refused
+  honestly. Conversations on the harder diary, and real clinicians' follow-ups, have not been tried.
 - **Speech was measured on one speaker.** Ten sentences read twice by one non-native speaker, plus TTS and a
   LibriSpeech sample as the native reference; whisper.cpp `small.en` and `medium.en`. `large-v3`, a second speaker
   on the same script, real patient speech, and the dedicated speech APIs were not tried, so the figures from 20%
@@ -435,9 +437,9 @@ In order of what they would change:
    after) and the single-citation runs on the harder diary were done once. Every run gets a committed summary.
 4. **A similarity threshold for embedding search,** so irrelevant entries are not returned. Measured on both cost
    (tokens) and the retrieval evaluation (recall).
-5. **A wrong memory.** The memory experiment recorded correct rejections. Record a wrong one (a rejection of a
-   claim the diary supports) and measure whether the model drops a true claim to please the note; the design says
-   memory steers but does not testify, and that is the case that would show whether the model treats it that way.
+5. **Memory that survives rewording.** Notes are recalled by word overlap with the recorded question, so the
+   experiments asked the question in the same words and always found the note. Ask the same cases in other words
+   and measure how often the note is recalled; if it rarely is, recall needs embeddings or a looser match.
 6. **Budgets by what a turn is worth.** Fourteen turns showed the one-line form of a turn is enough to answer
    from, and that dropped turns are refused honestly. The next question is which turns to keep: a turn the
    clinician cited a claim from is worth more than one that abstained, so the recap could degrade by value rather

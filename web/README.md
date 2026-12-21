@@ -105,8 +105,7 @@ npm run test:e2e                       # Playwright, Chromium: the demo build, a
 - One question at a time per conversation; answers and open conversations kept in memory; one synthetic patient.
 - Memory, the request log and traces are files under `reports/`; nothing is authenticated.
 - The demo answers only its three suggested questions, with BM25.
-- Each method was run once on each synthetic diary (9 and 14 questions). The harder one has
-  drug names, doses and typos, and embedding search still did best; real notes have not been
-  measured.
+- Every method has three runs on each synthetic diary (9 and 14 questions), all with one model. The harder
+  one has drug names, doses and typos, and embedding search still did best; real notes have not been measured.
 - On Gemini's free tier, Google may use requests to improve its products. Only the
   synthetic diary is ever sent; do not point this at real patient data.
