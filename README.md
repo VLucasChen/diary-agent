@@ -50,8 +50,8 @@ tested and measured.*
   the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
   shows why. Inside the agent, over three runs each, embeddings used a quarter fewer tool calls and 8% fewer
   tokens than BM25, every answer correct in eight of nine runs; the hybrid used the most tokens.
-- **Three layers of trust, each doing what it can do reliably.** Code drops claims that cannot show a source; an
-  optional second model call (`--judge`) flags claims whose real quote does not support what they say, and caught 14
+- **Three layers of trust, each doing what it can do reliably.** Code drops claims that cannot show a source; a
+  second model call (the judge, on by default) flags claims whose real quote does not support what they say, and caught 14
   of 14 such cases with no false alarms in each of three runs, after its first live run inside the agent exposed a
   gap the hand-written cases had missed; a clinician approves each claim before anything is saved (`--review`), and the report records
   who decided.
@@ -83,7 +83,7 @@ tested and measured.*
 - **Monitoring, not just traces.** The web API logs every request (sizes and outcomes, not the question), saves
   its trace, and serves drop rate, abstention rate, flags, errors, latency and cost over a window, with alerts when
   a rate crosses a threshold; the page shows them.
-- **269 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
+- **271 offline Python tests** (the core ones mutation-checked), with a scripted stand-in model and mocked HTTP, so the loop,
   verification, judge, review, MCP server, web API, speech path, tracing and both API adapters are tested without a
   key; the web page adds 53 component tests and 6 end-to-end tests in a browser.
 
@@ -120,7 +120,7 @@ flowchart LR
     S[Safety keywords over whole diary] --> O[Draft answer]
     K --> O
     M[pain_trend / compare_periods numbers, from code] --> O
-    K -.->|"--judge"| J{"Second model: does the quote<br/>support the statement?"}
+    K -.->|"judge (default on)"| J{"Second model: does the quote<br/>support the statement?"}
     J -.->|flag, never delete| O
     O -.->|"--review"| R{"Clinician approves<br/>each claim, then releases"}
     R -.-> F[Signed-off report]
@@ -142,7 +142,7 @@ flowchart LR
    that entry (ignoring case and whitespace, at least 8 characters). A claim is kept only if all of its citations
    pass; one failure drops the whole claim, with the reason.
 4. Safety flags and pain statistics are added from code and shown as returned.
-5. Optionally (`--judge`), a second model call reads each kept claim's cited entries, quotes and statement and marks claims
+5. A second model call (the judge; `--no-judge` skips it) reads each kept claim's cited entries, quotes and statement and marks claims
    the quote does not support. A claim that says "first", "earliest" or "the only time" gets a second call that
    shows the judge the other entries that matter (earlier ones, or all of them) and asks whether any describes the
    same event. Marked claims stay in the answer with the judge's reason.
@@ -260,7 +260,7 @@ Method, runs and caveats for each row, one section per run, are in
 Python 3.10 or later, nothing to install. No key is needed for the tests or the retrieval evaluation:
 
 ```bash
-python3 -m unittest discover -s tests -t .      # 269 tests, no network (37 web API tests skip without FastAPI)
+python3 -m unittest discover -s tests -t .      # 271 tests, no network (37 web API tests skip without FastAPI)
 python3 -m evals.run_evals --dry-run            # check the question file against the diary
 python3 -m evals.judge_eval --dry-run           # check the judge's labelled cases
 python3 -m evals.retrieval_eval                 # BM25 vs embeddings vs hybrid, from the committed cache
@@ -281,11 +281,11 @@ python3 -m evals.judge_eval                     # how often the judge is right, 
 python3 -m evals.run_evals --judge              # the agent evaluation with the judge on
 ```
 
-Ask with a second-model check, then sign the answer off:
+Ask, then sign the answer off (the second-model check runs unless `--no-judge`):
 
 ```bash
-python3 -m agent.cli "Did the physio change the exercises?" --judge \
-    --review reports/physio.json --reviewer "Dr Lee"
+python3 -m agent.cli "Did the physio change the exercises?" \
+    --review reports/physio.json --reviewer "Dr Lee"   # the judge is on by default; --no-judge skips it
 ```
 
 A spoken entry, transcribed on this machine and added to the diary for this run, then the question:
@@ -359,7 +359,7 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
 | Speech | whisper.cpp (`small.en`, and `medium.en` for the size comparison) as a local process, per-word probabilities read from its JSON; WER, critical-phrase and confidence scoring written here; macOS TTS plus ffmpeg for the synthetic clips; in the web page a WAV recorder written in the page (Web Audio, no library) |
 | Models | Anthropic Messages API and Google Gemini `generateContent` / `batchEmbedContents`, called over raw HTTPS with `urllib` |
 | Agent | Hand-written tool-use loop with a step limit; tool errors returned to the model as data |
-| Checking | String verification in code; optional second-model judge; clinician sign-off before anything is saved |
+| Checking | String verification in code; second-model judge, on by default; clinician sign-off before anything is saved |
 | Interop | MCP server over stdio (JSON-RPC 2.0), written from the spec with no SDK |
 | Web | React + TypeScript + Vite page over a FastAPI layer that calls the same agent, session, memory and review code; follow-up turns, recalled reviewer decisions, an Ops panel |
 | Retrieval | BM25 written from scratch (light stemming, date filters); Gemini embeddings with cosine similarity; hybrid by reciprocal rank fusion. No vector database: the vectors are a Python list |
@@ -374,8 +374,8 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   questions, 33 retrieval queries each. The second adds typos, negation and repeated events, but they were planted
   by the person who built the system, who also wrote the queries; real notes will fail in ways nobody planned.
 - **A verbatim quote is not proof of support.** The verifier checks that a quote exists, not that it supports its
-  statement; a real quote attached to a wrong claim passes it. The judge exists for this, but it is off by default,
-  only flags, and is itself a model.
+  statement; a real quote attached to a wrong claim passes it. The judge exists for this and is on by default, but
+  it only flags, costs about 18% more tokens, and is itself a model.
 - **The judge's labelled cases were written by the person who built it,** and the first live run inside the agent
   showed what that misses. 28 cases and one model, three runs; a perfect score means no failure was seen on them,
   not that the judge has none.

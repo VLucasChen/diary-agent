@@ -1,6 +1,6 @@
 """Ask follow-up questions in one session from the command line.
 
-  python3 -m agent.chat [--judge] [--retriever bm25|embed|hybrid] [--budget N]
+  python3 -m agent.chat [--no-judge] [--retriever bm25|embed|hybrid] [--budget N]
 
 Each answer prints like agent.cli; the next question sees a recap of the earlier turns and
 may cite entries retrieved earlier in the session (agent.session). Ctrl-D ends it.
@@ -26,7 +26,8 @@ def main(argv: list[str] | None = None, stdin=sys.stdin) -> int:
     ap.add_argument("--diary", default=str(DEFAULT_DIARY))
     ap.add_argument("--max-steps", type=int, default=8)
     ap.add_argument("--retriever", choices=RETRIEVERS, default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
-    ap.add_argument("--judge", action="store_true")
+    ap.add_argument("--judge", action=argparse.BooleanOptionalAction, default=True,
+                    help="second-model check of each claim; on by default")
     ap.add_argument("--budget", type=int, default=DEFAULT_BUDGET, help="recap size in characters")
     ap.add_argument("--memory", default=str(DEFAULT_DIARY.parent.parent / "reports" / "memory.json"))
     ap.add_argument("--no-memory", action="store_true")

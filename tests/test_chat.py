@@ -20,7 +20,7 @@ class ChatTests(unittest.TestCase):
         with mock.patch("agent.chat.make_llm", return_value=llm), \
              mock.patch("builtins.input", side_effect=["When was it swollen?", "What did they do that day?", EOFError]), \
              mock.patch("sys.stdout", out):
-            code = chat.main(["--no-memory"])
+            code = chat.main(["--no-memory", "--no-judge"])
         text = out.getvalue()
         self.assertEqual(code, 0)
         self.assertIn("Swollen on 09-09", text)
@@ -32,3 +32,38 @@ class ChatTests(unittest.TestCase):
         from agent.llm import LLMError
         with mock.patch("agent.chat.make_llm", side_effect=LLMError("set a key")):
             self.assertEqual(chat.main(["--no-memory"]), 2)
+
+class JudgeDefaultTests(unittest.TestCase):
+    """The judge runs unless --no-judge: the claims' support is checked by default, in both entry points."""
+
+    class _Stop(Exception):
+        pass
+
+    def session_kwargs(self, module, argv):
+        seen = {}
+
+        def capture(*a, **kw):
+            seen.update(kw)
+            raise self._Stop()
+
+        llm = ScriptedLLM([])
+        with mock.patch.object(module, "make_llm", return_value=llm), \
+             mock.patch.object(module, "Session", side_effect=capture), \
+             mock.patch("sys.stdout", io.StringIO()):
+            with self.assertRaises(self._Stop):
+                module.main(argv)
+        return seen, llm
+
+    def test_cli_judge_on_by_default_and_off_with_no_judge(self):
+        from agent import cli
+        seen, llm = self.session_kwargs(cli, ["q", "--no-memory"])
+        self.assertIs(seen["judge"], llm)
+        seen, _ = self.session_kwargs(cli, ["q", "--no-memory", "--no-judge"])
+        self.assertIsNone(seen["judge"])
+
+    def test_chat_judge_on_by_default_and_off_with_no_judge(self):
+        seen, llm = self.session_kwargs(chat, ["--no-memory"])
+        self.assertIs(seen["judge"], llm)
+        seen, _ = self.session_kwargs(chat, ["--no-memory", "--no-judge"])
+        self.assertIsNone(seen["judge"])
+

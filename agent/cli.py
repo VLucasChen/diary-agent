@@ -104,8 +104,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--trace", action="store_true", help="print every step and tool call")
     ap.add_argument("--retriever", choices=RETRIEVERS,
                     default=os.environ.get("DIARY_AGENT_RETRIEVER", "bm25"))
-    ap.add_argument("--judge", action="store_true",
-                    help="have the model check each verified claim's quotes against its statement")
+    ap.add_argument("--judge", action=argparse.BooleanOptionalAction, default=True,
+                    help="a second model call checks each verified claim's quotes against its statement; on by "
+                         "default, --no-judge skips it (cheaper, and the claims are then unchecked for support)")
     ap.add_argument("--review", metavar="SAVE_PATH",
                     help="approve or reject each claim, then save the signed-off report here")
     ap.add_argument("--reviewer", default=os.environ.get("DIARY_AGENT_REVIEWER", ""),

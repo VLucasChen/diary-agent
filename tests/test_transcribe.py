@@ -156,7 +156,7 @@ class CliAudioTest(unittest.TestCase):
                 mock.patch.object(cli, "load_diary", return_value=tiny_diary()), \
                 mock.patch.object(cli, "Session", side_effect=capture), \
                 mock.patch("sys.stdout") as out:
-            code = cli.main(argv)
+            code = cli.main(argv + ["--no-judge"])   # the scripted model has no judge replies
         printed = "".join(str(c.args[0]) if c.args else "" for c in out.write.call_args_list)
         return code, seen_diaries, t, printed
 
@@ -208,7 +208,7 @@ class CliAudioTest(unittest.TestCase):
                 mock.patch.object(cli, "load_diary", return_value=tiny_diary()), \
                 mock.patch("sys.stdout"), mock.patch("sys.stderr") as err:
             code = cli.main(["q", "--audio", "x.wav", "--audio-date", "2026-01-04", "--pain", "6", "--mobility", "3", "--accept-transcript",
-                             "--no-memory"])
+                             "--no-memory", "--no-judge"])
         self.assertEqual(code, 2)
         self.assertIn("whisper-cli not on PATH", "".join(str(c.args[0]) for c in err.write.call_args_list if c.args))
 
