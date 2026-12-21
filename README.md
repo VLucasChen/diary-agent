@@ -48,12 +48,12 @@ tested and measured.*
   is how the evaluation's weak spots were diagnosed rather than guessed.
 - **BM25, embeddings and hybrid retrieval measured side by side** on 33 queries. On the 13 that share no word with
   the answer, BM25 finds none and embeddings find all 13 in the top 5; the hybrid comes second, and the evaluation
-  shows why. Inside the agent, all three answered identically; embeddings cut tool calls by a quarter at the same
-  token cost, and the hybrid used the most tokens.
+  shows why. Inside the agent, over three runs each, embeddings used a quarter fewer tool calls and 8% fewer
+  tokens than BM25, every answer correct in eight of nine runs; the hybrid used the most tokens.
 - **Three layers of trust, each doing what it can do reliably.** Code drops claims that cannot show a source; an
   optional second model call (`--judge`) flags claims whose real quote does not support what they say, and caught 14
-  of 14 such cases with no false alarms, after its first live run inside the agent exposed a gap the hand-written
-  cases had missed; a clinician approves each claim before anything is saved (`--review`), and the report records
+  of 14 such cases with no false alarms in each of three runs, after its first live run inside the agent exposed a
+  gap the hand-written cases had missed; a clinician approves each claim before anything is saved (`--review`), and the report records
   who decided.
 - **The tools are also an MCP server,** so Claude Desktop, Claude Code or any MCP client can search the diary, with a
   `check_claims` tool that applies the same verifier.
@@ -227,8 +227,8 @@ flowchart LR
 | Unanswerable questions (3) | Refused in every run that asked them, with every retriever |
 | Prompt rule against over-searching | q6 tokens 19,363 → 10,892 (−44%), held-out q8 and q9 stop in 3 steps |
 | Retrieval, paraphrased queries (13) | recall@5: BM25 0.00, embeddings 1.00, hybrid 0.92 |
-| BM25 / embeddings / hybrid inside the agent | Same answers; tool calls 41 / 31 / 33 (with submit), tokens 44,720 / 44,644 / 48,147 |
-| Judge on labelled claims (28) | 14/14 wrong claims caught, 0/14 false alarms |
+| BM25 / embeddings / hybrid inside the agent | Three runs each: tool calls 40–44 / 31–32 / 33, mean tokens 61,173 / 56,447 / 63,627; every answer correct in 8 of 9 runs, in the ninth the named-date check dropped a true claim |
+| Judge on labelled claims (28) | 14/14 wrong claims caught, 0/14 false alarms, in each of three runs |
 | Judge inside the agent | First run: 2 false alarms, a design bug, fixed; second run: 1 flag, defensible |
 | Prompt caching | Cost −45% at the same token count (6 questions with equal steps) |
 | Harder diary (v2), retrieval | recall@1 on 10 paraphrased or misspelt queries: BM25 0.00, embeddings 0.90, hybrid 0.40 |
@@ -251,6 +251,7 @@ Method, runs and caveats for each row, one section per run, are in
 - [When the recap runs out of room (2026-12-15)](docs/evaluation.md#when-the-recap-runs-out-of-room-2026-12-15)
 - [Does memory change the answer? (2026-12-15)](docs/evaluation.md#does-memory-change-the-answer-2026-12-15)
 - [Speech input: what transcription does to a diary entry (2026-12-21)](docs/evaluation.md#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)
+- [The retriever comparison and the judge cases, three runs each (2026-12-21)](docs/evaluation.md#the-retriever-comparison-and-the-judge-cases-three-runs-each-2026-12-21)
 - [Retrieval only, no model](docs/evaluation.md#retrieval-only-no-model)
 
 
@@ -383,9 +384,9 @@ tested: Claude Code connected, called `search_entries` and `check_claims`, and g
   all of which were right; it has not yet been seen catching a wrong "first". Its word
   list is matched loosely, so some claims get an extra call they do not need. The labelled-case numbers and the
   first diary's agent numbers are from before it.
-- **The agent still searches with BM25 by default.** With embeddings and with the hybrid it gave the same answers
-  (runs 4 and 5, one run each of 9 questions); embeddings used fewer tool calls at the same cost, the hybrid used more
-  tokens. BM25 needs no key and no network, and nothing here shows either alternative is worth that dependency yet.
+- **The agent still searches with BM25 by default.** Over three runs each of 9 questions, embeddings used a quarter
+  fewer tool calls and 8% fewer tokens, the hybrid 4% more tokens, every answer correct in eight of nine runs. BM25
+  needs no key and no network, and a saving that small does not show either alternative is worth that dependency yet.
 - **The Gemini chat adapter has been run live once** (2026-12-15, `gemini-3.5-flash-lite`, in
   [`docs/evaluation.md`](docs/evaluation.md#the-gemini-chat-adapter-live-for-the-first-time-2026-12-15)); every
   other agent number here is from Claude. That one run found an adapter bug, a model that wrote a tool call as

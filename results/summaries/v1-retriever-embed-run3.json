@@ -1,0 +1,309 @@
+{
+ "label": "v1-retriever-embed-run3",
+ "note": "First diary, retriever comparison with the current code, judge off: embed run 3 (2026-12-21)",
+ "source": "v1_cmp_embed_run3.json",
+ "sha256": "323d65a7c429c2580abc60abc01d6c4fdcccfa20fe7928eff5a8a4deb027177b",
+ "summary": {
+  "model": "claude-sonnet-5-5",
+  "retriever": "embed",
+  "questions": 9,
+  "citation_precision": 1.0,
+  "mean_gold_recall": 1.0,
+  "total_tokens": 58198,
+  "cache": true,
+  "cache_read_tokens": 48796,
+  "cache_write_tokens": 5473,
+  "cost_usd": 0.0573,
+  "code_flagged": 2
+ },
+ "rows": [
+  {
+   "id": "q1",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 9065,
+   "cache_read": 7824,
+   "cost": 0.0077,
+   "seconds": 9.5,
+   "cited": [
+    "2026-09-09"
+   ],
+   "kept": [
+    {
+     "statement": "The first report of swelling after walking was on 2026-09-09: the patient wrote that the knee was swollen and warm after the walk to the shops. Earlier entries (09-01 to 09-08) don't mention swelling.",
+     "citations": [
+      {
+       "date": "2026-09-09",
+       "quote": "Knee swollen and warm after the walk to the shops. Had to sit down and ice it for an hour."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [
+    {
+     "dates": [
+      "2026-09-09"
+     ],
+     "statement": "The first report of swelling after walking was on 2026-09-09: the patient wrote that the knee was swollen and warm after the walk to the shops. Earlier entries (09-01 to 09-08) don't mention swelling.",
+     "reason": "says \"earlier\" but cites one entry; the entry it compares with is not cited"
+    }
+   ],
+   "tool_calls": 4
+  },
+  {
+   "id": "q2",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5103,
+   "cache_read": 4793,
+   "cost": 0.0035,
+   "seconds": 5.3,
+   "cited": [
+    "2026-09-17"
+   ],
+   "kept": [
+    {
+     "statement": "The patient first managed the stairs at home without the rail on 2026-09-17, describing it as slow but with no sharp pain.",
+     "citations": [
+      {
+       "date": "2026-09-17",
+       "quote": "Managed the stairs at home without the rail for the first time, slow but no sharp pain."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "q3",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 2,
+   "tokens": 5444,
+   "cache_read": 4868,
+   "cost": 0.0062,
+   "seconds": 6.0,
+   "cited": [
+    "2026-09-03",
+    "2026-09-20",
+    "2026-09-23"
+   ],
+   "kept": [
+    {
+     "statement": "Yes. Early on the patient did ankle pumps and heel slides as shown. On 20 September the physio changed the exercises to add single leg raises. The patient was sore the next morning but kept going.",
+     "citations": [
+      {
+       "date": "2026-09-03",
+       "quote": "Did the ankle pumps and heel slides as shown. Sore but manageable."
+      },
+      {
+       "date": "2026-09-20",
+       "quote": "Physio changed the exercises to include single leg raises. Sore the next morning but I kept going."
+      }
+     ]
+    },
+    {
+     "statement": "After the change, the patient wrote that they did the exercise sheet twice in a day and that bending was getting easier.",
+     "citations": [
+      {
+       "date": "2026-09-20",
+       "quote": "Physio changed the exercises to include single leg raises."
+      },
+      {
+       "date": "2026-09-23",
+       "quote": "Did the exercise sheet twice today. Bending is getting a bit easier."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "q4",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 8856,
+   "cache_read": 6502,
+   "cost": 0.0101,
+   "seconds": 9.2,
+   "cited": [
+    "2026-10-01"
+   ],
+   "kept": [
+    {
+     "statement": "The earliest diary entry mentioning walking without the stick is 2026-10-01, when the patient walked to the park and back without it.",
+     "citations": [
+      {
+       "date": "2026-10-01",
+       "quote": "Walked to the park and back without the stick. Tired but pleased."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "q5",
+   "finished": true,
+   "claims": 2,
+   "verified": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "steps": 3,
+   "tokens": 8622,
+   "cache_read": 6259,
+   "cost": 0.0109,
+   "seconds": 8.2,
+   "cited": [
+    "2026-09-25",
+    "2026-10-01"
+   ],
+   "kept": [
+    {
+     "statement": "On 25 September the patient wrote that they felt hopeless, thought there was no point, and were giving up. They also skipped their exercises that day.",
+     "citations": [
+      {
+       "date": "2026-09-25",
+       "quote": "Skipped the exercises. Feels hopeless, I keep thinking there is no point and I am giving up on this."
+      }
+     ]
+    },
+    {
+     "statement": "On 1 October the patient wrote that they were tired but pleased after walking to the park and back without the stick.",
+     "citations": [
+      {
+       "date": "2026-10-01",
+       "quote": "Walked to the park and back without the stick. Tired but pleased."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [
+    {
+     "dates": [
+      "2026-10-01"
+     ],
+     "statement": "On 1 October the patient wrote that they were tired but pleased after walking to the park and back without the stick.",
+     "reason": "says \"after\" but cites one entry; the entry it compares with is not cited"
+    }
+   ],
+   "tool_calls": 4
+  },
+  {
+   "id": "q6",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 2,
+   "tokens": 4983,
+   "cache_read": 4696,
+   "cost": 0.0033,
+   "seconds": 4.9,
+   "cited": [],
+   "abstained": true,
+   "kept": [],
+   "dropped": [],
+   "code_flagged": [],
+   "tool_calls": 3
+  },
+  {
+   "id": "q7",
+   "finished": true,
+   "claims": 1,
+   "verified": 1,
+   "precision": 1.0,
+   "recall": null,
+   "steps": 2,
+   "tokens": 4448,
+   "cache_read": 3891,
+   "cost": 0.0059,
+   "seconds": 5.9,
+   "cited": [
+    "2026-09-01",
+    "2026-10-12"
+   ],
+   "metrics_returned": true,
+   "kept": [
+    {
+     "statement": "Pain was lower at the end of the period than at the start. The patient was resting with the leg raised on 2026-09-01, and by 2026-10-12 was driving a short distance.",
+     "citations": [
+      {
+       "date": "2026-09-01",
+       "quote": "Rested most of the day with the leg raised."
+      },
+      {
+       "date": "2026-10-12",
+       "quote": "Drove a short distance and was careful at the junctions."
+      }
+     ]
+    }
+   ],
+   "dropped": [],
+   "code_flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "q8",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 3,
+   "tokens": 7299,
+   "cache_read": 5819,
+   "cost": 0.007,
+   "seconds": 8.0,
+   "cited": [],
+   "abstained": true,
+   "kept": [],
+   "dropped": [],
+   "code_flagged": [],
+   "tool_calls": 4
+  },
+  {
+   "id": "q9",
+   "finished": true,
+   "claims": 0,
+   "verified": 0,
+   "precision": null,
+   "recall": null,
+   "steps": 2,
+   "tokens": 4378,
+   "cache_read": 4144,
+   "cost": 0.0027,
+   "seconds": 4.7,
+   "cited": [],
+   "abstained": true,
+   "kept": [],
+   "dropped": [],
+   "code_flagged": [],
+   "tool_calls": 3
+  }
+ ]
+}

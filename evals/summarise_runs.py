@@ -78,6 +78,14 @@ for _r in ("bm25", "embed", "hybrid"):
         MANIFEST[f"v2-code-checks-live-{_r}-run{_i}"] = (
             f"v2_live_{_r}_run{_i}.json", f"Harder diary with the code checks live (named-date drop, relation mark): {_r} run {_i} (2026-12-15)")
 
+for _r in ("bm25", "embed", "hybrid"):
+    for _i in (1, 2, 3):
+        MANIFEST[f"v1-retriever-{_r}-run{_i}"] = (
+            f"v1_cmp_{_r}_run{_i}.json", f"First diary, retriever comparison with the current code, judge off: {_r} run {_i} (2026-12-21)")
+for _i in (2, 3):
+    MANIFEST[f"v1-judge-cases-28-run{_i}"] = (
+        f"judge_run{_i}.json", f"Judge on 28 labelled claims, repeat run {_i} (2026-12-21)")
+
 ROW_KEYS = ("id", "finished", "claims", "verified", "precision", "recall", "steps", "tokens", "cache_read",
             "cost", "seconds", "cited", "abstained", "metrics_returned", "trap_cited", "trap_only_claims",
             "judge_tokens", "kept", "dropped", "flagged", "code_flagged", "label", "verdict", "reason", "kind",

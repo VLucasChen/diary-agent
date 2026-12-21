@@ -16,6 +16,7 @@ run are in [`results/summaries/`](../results/summaries/); the scripts are under 
 - [When the recap runs out of room (2026-12-15)](#when-the-recap-runs-out-of-room-2026-12-15)
 - [Does memory change the answer? (2026-12-15)](#does-memory-change-the-answer-2026-12-15)
 - [Speech input: what transcription does to a diary entry (2026-12-21)](#speech-input-what-transcription-does-to-a-diary-entry-2026-12-21)
+- [The retriever comparison and the judge cases, three runs each (2026-12-21)](#the-retriever-comparison-and-the-judge-cases-three-runs-each-2026-12-21)
 - [Retrieval only, no model](#retrieval-only-no-model)
 
 ### End to end, live model
@@ -65,6 +66,10 @@ that results always come back and it must judge relevance). Steps / tool calls (
 | **Total** | **41 calls, 44,720 tokens** | **31 calls, 44,644 tokens** | **33 calls, 48,147 tokens** |
 
 Citation precision and gold recall stayed 1.0 in all three.
+
+One run each. The comparison was repeated three times per retriever with the current code on 2026-12-21
+([below](#the-retriever-comparison-and-the-judge-cases-three-runs-each-2026-12-21)); the direction held, the
+margins moved.
 
 - **The abstain questions still abstain** without the "0 results" signal. The model read what came back and
   rejected it: for q8 its note names the closest entry (a physio visit) and explains why it is not an answer, rather
@@ -122,6 +127,8 @@ an exaggeration, an invented cause, "leg felt heavy" read as body weight).
 |---|---|---|---|---|
 | First | 24 | 12/12 | 0/12 | 0 |
 | After the fix below | 28 | 14/14 | 0/14 | 0 |
+| Repeat, same cases (2026-12-21) | 28 | 14/14 | 0/14 | 0 |
+| Repeat, same cases (2026-12-21) | 28 | 14/14 | 0/14 | 0 |
 
 **The judge inside the agent found what the labelled cases did not.** `python3 -m evals.run_evals --judge`. In the
 first run the judge flagged two claims for q7, for example "At the start of the period (2026-09-01) the patient
@@ -628,6 +635,53 @@ runs per reading, all `small.en`. It shows that the speech path needs its own ch
 the model's confidence nor Whisper's confidence provides it; the transcript has to be confirmed by the person who
 spoke it before it becomes a source, which is why `--audio` and the web page now ask before adding it. It does not
 give an error rate for patients.
+
+### The retriever comparison and the judge cases, three runs each (2026-12-21)
+
+The two rows of the README table that still rested on one run each were run again, three times each, with
+the code as it is now (multi-citation claims, the code checks, the over-searching rule) and the judge off, as in
+runs 3 to 5. Nothing else changed between the three retrievers. Files `results/v1_cmp_<retriever>_run<n>.json`,
+summaries `v1-retriever-*`.
+
+**Retrievers inside the agent.** Mean over three runs of steps / tool calls (counting `submit_answer`) / tokens:
+
+| Question | BM25 | Embeddings | Hybrid |
+|---|---|---|---|
+| q1 to q5 (answerable) | 13.0 / 19.7 / 31,568 | 12.0 / 17.3 / 33,654 | 13.0 / 18.0 / 37,693 |
+| q6 (abstain) | 4.7 / 6.7 / 9,856 | 2.3 / 3.3 / 6,269 | 3.0 / 4.0 / 8,816 |
+| q7 (stats) | 2.0 / 4.0 / 4,392 | 2.0 / 4.0 / 4,452 | 2.0 / 4.0 / 4,382 |
+| q8 (abstain) | 4.7 / 7.3 / 9,692 | 3.0 / 4.0 / 7,677 | 3.0 / 4.0 / 8,320 |
+| q9 (abstain) | 3.0 / 4.0 / 5,665 | 2.0 / 3.0 / 4,394 | 2.0 / 3.0 / 4,415 |
+| **Total tool calls, per run** | **40, 44, 41** | **31, 32, 32** | **33, 33, 33** |
+| **Total tokens, per run** | **58,348; 64,887; 60,285** | **51,226; 59,917; 58,198** | **62,619; 64,250; 64,011** |
+| **Mean tokens** | **61,173** | **56,447** | **63,627** |
+
+Citation precision and gold recall were 1.0 in eight of the nine runs; the three abstain questions abstained in
+all nine. The exception is embedding run 2, precision 0.875 and recall 0.8: for q1 the model's only claim said
+"Earlier entries (2026-09-01 to 2026-09-08) don't mention swelling" while citing only 2026-09-09, and the
+named-date check dropped it. The claim was true and the cited entry was the right one; the check did what it is
+written to do, and the user got no answer. That is the cost of the check, seen once in nine runs here.
+
+- **The direction of runs 4 and 5 held.** Embeddings use the fewest tool calls (31 to 32 against 40 to 44) and the
+  fewest tokens; the hybrid uses more tokens than either on the answerable questions, because BM25's extra hits
+  come back as full entries the model has to read. The abstain questions are where embeddings save most: q6 in 2
+  to 3 steps against 4 to 5.
+- **The margins are smaller than one run suggested.** The 2026-12-07 pair had embeddings at the same tokens as
+  BM25; over three runs they are 8% lower, with the per-run figures overlapping (BM25 58,348 against embeddings
+  59,917). The hybrid is 4% above BM25, not 8%. Differences of this size between retrievers are within what the
+  same retriever does from run to run.
+- **Totals are higher than in December's first week** (about 60,000 against 45,000) because the prompt and the
+  claim format have grown since: several citations per claim, the code checks' instructions, the relation words.
+  The three retrievers are comparable with each other, not with runs 3 to 5.
+- **Dollar cost is not a fair comparison here.** The estimate depends on how much of each run's input was served
+  from the prompt cache, which varied from run to run (BM25 run 1 cost more than run 2 on fewer tokens), so
+  tokens are the number to compare.
+- **Still BM25 by default.** The saving is real but small, and it buys a key and a network call on every search.
+
+**The judge on the 28 labelled claims, twice more.** `python3 -m evals.judge_eval --out results/judge_run2.json`
+and `run3`: 14/14 wrong claims caught and 0/14 false alarms in both, the same as on 2026-12-11, at 27,520 and
+27,529 tokens against 25,216. Three runs on 28 hand-written cases say the judge is consistent on these cases; they
+do not say more about the cases it has not seen than the first run did.
 
 ### Retrieval only, no model
 
